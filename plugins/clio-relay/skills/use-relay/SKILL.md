@@ -209,7 +209,8 @@ check that raised the message, read what it requires, and change the input to
 meet it. An input changed by a guess and submitted again spends a job and its
 queue wait to learn what reading would have told you, and a guess that passes
 can still be wrong. When the research does not settle the rule, say so and
-bring it to the person.
+bring it to the person. Writing the package itself is the `jarvis-package`
+skill.
 
 ## Size a real run
 

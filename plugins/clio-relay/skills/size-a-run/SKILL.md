@@ -9,8 +9,9 @@ A pilot is the real case run for a few steps on fewer nodes, to measure what
 the real run will cost. Only the node count and the step count change: the
 input, resolution, physics, time step and solver settings are the real run's.
 
-- Choose a few node counts below the target, enough to see how the cost per
-  step changes with nodes. Take the bounds from `describe`: partitions, idle
+- Choose node counts well below the target, such as a quarter and a half of
+  it, so the pilots stay cheap while still showing how the cost per step
+  changes with nodes. Take the bounds from `describe`: partitions, idle
   nodes, cores and memory per node, and per-job node limits.
 - Submit the pilots together, in the site's test or debug queue when the
   site's skill names one, on whole nodes (`resources.exclusive_node_use:
