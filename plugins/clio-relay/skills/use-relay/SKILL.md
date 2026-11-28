@@ -238,94 +238,142 @@ or offer is derived from the facts below.
   the queue's limits is a candidate; idle nodes say how soon it can start.
 - When the person's budget or allocation is known (node-hours left, a
   reservation, a cap they gave), it bounds the range too.
-- A pilot is a sample of the application, not a rehearsal of the production
-  run: a short run of production's own problem that measures how the code
-  uses compute, so what it finds carries to layouts it did not run. A run's
-  wall time is its startup, its steps at that layout's cost per step, and its
-  output writes; measure each, timing the steps that write output apart from
-  the rest. The code or its documentation can say how its work should scale;
-  a real run gives the constants and shows what that reading missed. Run
-  production's problem, not a smaller stand-in, so each rank's share at a
-  pilot's size is what production's would be at that size.
-- Choose the pilots' sizes from what the queue can start now (`idle` in
-  `describe`), so sizing does not wait behind the run it sizes. Span the
-  regimes the production layout crosses: within one node, across the
-  network between nodes, and as near the layout you expect to offer as the
-  idle nodes allow, since a pilot near the target tells more than any model
-  stretched from far below it. Repeating a pilot shows how much the same run
-  varies on this machine.
+- A pilot measures cost, not results: a short job of a few steps past the
+  code's warm-up, and then it ends. Most parallel simulation codes are
+  iterative and settle into regular steps after a short startup, so the mean
+  cost per step over their first settled steps predicts the whole run's at the
+  same layout and problem: Yang, Ma and Mueller (SC'05) predicted full runs to
+  97 to 99 percent from partial runs of 1 percent of the run or less, leaving
+  out the first step. Further steps teach nothing more. A pilot carried on
+  toward the problem's end spends production's cost on a small layout, hours
+  or days of nodes for a number its first minutes gave, and is the waste
+  sizing exists to avoid. End it through a step count in its input well short
+  of the problem's, or with `cancel` once its pace has settled. A run whose
+  result the question needs (a calibration, a reference case) is a run, sized
+  from pilots and approved like one, not a pilot.
+- The first steps leave out what sets in later or changes the cost per step as
+  the run goes: output and checkpoint steps (time them apart: a run's wall
+  time is its startup, its steps and its writes), a load balancer or
+  auto-tuner still converging (GROMACS and NAMD tune over their first hundreds
+  to thousands of steps), work that grows (particles, adaptive refinement:
+  GENx's cost per step grew 1.8 times and its early-step prediction fell to
+  about 85 percent), a solver whose iterations per step change, a time step
+  that adapts. Find which of these the application has from its code when it
+  is available, its documentation, or what is published about it, and measure
+  or model each apart. How often a run fails is not in the first steps either.
+- A partial run predicts its own layout and problem: reused at another
+  processor count SC'05 lost 12 to 26 percent, at another input size 5 to 38.
+  Another layout needs its own pilot or a scaling fit. Keep what sets a step's
+  cost the same as production: the resolution, the physics and its options,
+  the time step, the solver settings, the decomposition's shape. What a pilot
+  changes is the nodes, and with them each rank's share of the work, and the
+  share decides the regime: Fischer and colleagues found strong scaling's
+  limits set by grid points per rank, not by the rank count. Production's
+  whole problem on far fewer nodes gives each rank far more than production
+  will, which may not fit in memory and measures another regime; a projection
+  from it holds only a few times past the pilot's nodes. When production is
+  far beyond what pilots can take (a run of a day on hundreds of nodes), keep
+  production's share per rank and shrink the domain to the pilot's nodes, a
+  weak-scaling series. Each rank then computes what it will in production, and
+  the series measures how communication and synchronization grow as nodes are
+  added, the part left to project. Calotoiu and colleagues (SC'13, Extra-P)
+  projected such series about a hundred times past their largest run within 7
+  kernel; a behaviour that appears only beyond the sampled range (HOMME's
+  solver iterations past 15,000 processes) is invisible to any fit.
+- Choose the pilots' layouts from what the queue can start now (`idle` in
+  `describe`): several small layouts as short jobs side by side, so sizing
+  costs a small part of production and does not wait behind the run it sizes.
+  Span the regimes production crosses: within one node, across the network
+  between nodes, and as near the expected layout as the idle nodes allow,
+  since a pilot near the target tells more than any model stretched from far
+  below it. Repeating a pilot shows how much the same run varies on this
+  machine; on a shared network a communication-heavy code ran from 28 percent
+  faster to 41 percent slower than its average (Bhatele and colleagues,
+  SC'13).
 - A timing measures the code only when nothing else shares its resources:
   schedulers such as Slurm give a job's free cores and memory bandwidth to
-  other jobs unless it keeps its nodes. Run a pilot, and any run you will
-  size from, with `resources.exclusive_node_use: true`. The first steps carry
-  warm-up (caches filling, memory allocated, load balancing settling) and are
-  not the steady cost: leave them out, read the cost per step as the mean
-  over blocks of steps rather than from single steps, and run long enough
-  that those block means agree closely. Use wall-clock time, not CPU time.
-  Before relying on a pilot's timings, check they are believable: settled
-  rather than drifting, ordered across sizes the way the code should scale,
-  in line with earlier runs of the same setup. A timing that fails this is
-  not a measurement: find why and measure again.
-- Then offer the person a choice of node counts spanning the sensible range
-  for this problem on this machine, each with its projected time to result
-  as a range and the node-hours it costs, and say how far you trust each
-  projection and what limits that trust. Let the person pick the scale; the
-  time request for the chosen one follows the next section, and the person
-  confirms it in the spend approval.
+  other jobs unless it keeps its nodes. Run a pilot, and any run you will size
+  from, with `resources.exclusive_node_use: true`. Leave out the first steps'
+  warm-up (caches filling, memory allocated, load balancing settling), read
+  the cost per step as the mean over blocks of steps rather than from single
+  steps, and use wall-clock time, not CPU time. The pilot has its measurement
+  once those block means agree closely. Before relying on it, check it is
+  believable: settled rather than drifting, ordered across layouts the way the
+  code should scale, in line with earlier runs of the same setup. A timing
+  that fails this is not a measurement: find why and measure again.
+- Read the application before fitting it. Its documentation and published
+  scaling studies, often public for open-source codes, say how its
+  communication grows (neighbour exchanges stay about flat, global reductions
+  grow with the logarithm of the ranks, global transposes faster) and where
+  its efficiency falls off. That knowledge chooses the model the pilots'
+  numbers fit, and the pilots give its constants and show what the reading
+  missed. Without it a fit over small runs still projects, less well: Barnes
+  and colleagues (ICS'08) reached 6 to 17 percent median error at larger
+  counts, with poor fits past 60 percent. Published results come from other
+  machines, so take their shape, not their numbers.
+- Then choose the layout against cost. For each node count the queue's limits
+  allow, project the time to result as a range, the node-hours it costs, and
+  how soon the idle nodes let it start. More nodes finish sooner until
+  communication takes over; past where adding nodes stops paying, node-hours
+  rise for little time saved. Offer the person a few layouts spanning that
+  range, each with its projection, how far you trust it and what limits that
+  trust, and let them pick the scale; the spend approval confirms it.
+- Write down what you measured (the cost per step, the startup, the writes)
+  with the site, partition, build, problem and layout it came from, where a
+  later conversation will find it, such as the study's log. A rate this site
+  and build already measured for the same layout and problem lets the next run
+  skip its pilot.
 
 ## Ask for enough time
 
-Size a job's time request from what was measured, as a projected range whose
-width says how far the measurement can be trusted, not as a guess times a
+Size a job's time request from what was measured, not from a guess times a
 factor:
 
-- When nothing has measured this application on this build and site, run a
-  short pilot first (a few steps or iterations, in a short job), and size
-  production from what the pilot measured. An estimate of the run time (from
-  the application's documentation, a similar case, or your own reckoning)
-  never becomes the time asked for: a guess with a margin is still a guess.
-  If the person cannot wait for a pilot, say the request is unmeasured and
-  let them choose.
+- When nothing has measured this application on this build and site, pilot
+  first (above): short jobs that end once the cost per step settles. An
+  estimate of the run time (from the application's documentation, a similar
+  case, or your own reckoning) never becomes the time asked for: a guess with
+  a margin is still a guess. If the person cannot wait for a pilot, say the
+  request is unmeasured and let them choose.
 - Take the startup overhead (activating the package's environment and any
   service started beside it becoming ready) from the run record's
   `phase_timings`: `before_first_step_seconds` plus each service package's
   `ready_seconds`. Only a record without phase timings falls back to the gap
   from the job's start to its first step; never guess the overhead.
-- Project a candidate layout from how the measured cost per step changed
-  between the pilots' sizes. A plain ratio of one pilot's cost per step is
+- Project a layout no pilot ran from how the measured cost per step changed
+  between the pilots' layouts. A plain ratio of one pilot's cost per step is
   not a projection: serial work and communication keep a larger run from
-  getting proportionally faster. With two sizes, the serial fraction that
-  reconciles them (the Karp-Flatt metric) gives an Amdahl's-law projection,
-  which is optimistic: it cannot show a run getting slower as nodes are
-  added. With three or more sizes, the Universal Scalability Law also fits
-  the cost of contention and coherence and can show that slowdown, though
-  few points constrain it loosely. A serial fraction that rises with size
-  means overhead grows faster than either model assumes, so a projection
-  from it runs short. Weak-scaling models such as Gustafson's describe a
-  problem that grows with the nodes, not a fixed one spread over more.
-- Trust a projection closely inside the range the pilots covered. Past a few
-  times the largest pilot (two to four times, in the scaling literature) it
-  is no longer a measurement. Trust it less again for a change no pilot
-  exercised (the first step from one node across the network, another
-  decomposition shape, a share per rank that no longer fits memory as it
-  did) or a phase the pilots did not reach (adaptive refinement, load
-  imbalance that grows as the run goes on). When the chosen layout rests on
-  a long extrapolation and the run is costly, a pilot nearer it is worth its
+  getting proportionally faster. For one problem spread over more nodes, two
+  layouts give the serial fraction that reconciles them (the Karp-Flatt
+  metric) and an Amdahl's-law projection, which is optimistic: it cannot show
+  a run getting slower as nodes are added. Three or more give the Universal
+  Scalability Law, which also fits contention and coherence and can show that
+  slowdown, though few points constrain it loosely. A serial fraction that
+  rises with size means overhead grows faster than either model assumes. A
+  weak-scaling series instead gives the cost per step at production's share
+  directly, and its growth with the nodes, fit to the shape the application's
+  communication should take, carries it to production's node count;
+  Gustafson's law describes that series.
+- Trust a projection closely inside the range the pilots covered. A fixed
+  problem's projection stops being a measurement a few times past the largest
+  pilot. A weak-scaling series reaches further, since only its communication
+  is projected, and less far the more of each step communication takes. Trust
+  either less for a change no pilot exercised (the first step across the
+  network, another decomposition shape, a share per rank that no longer fits
+  memory) or a phase the pilots did not reach. When the chosen layout rests on
+  a long projection and the run is costly, a pilot nearer it is worth its
   short job.
-- Build the margin from those uncertainties, not from a fixed factor: the
-  spread of the measured cost per step, the gap between the optimistic and
-  pessimistic models at the chosen layout (which dominates once a
-  projection extrapolates), how much repeated runs of the same job vary on
-  this machine (a shared network or filesystem moves them both ways), and
-  the output writes. Aim the request at a high percentile of the run's
-  likely time, around the 90th to 95th, so the margin is wide when the
-  projection is loose and narrow when pilots near the layout agree. The cost
-  is lopsided: a job killed at its limit loses its unfinished work, while
-  schedulers such as Slurm charge the time a job used, not the time it asked
-  for, so a job that ends cleanly before its limit costs nothing for the
-  rest; a longer request can wait a little longer in the queue. A run that
-  writes restarts and continues in a following job loses less to its limit,
-  so its request can sit closer to the projection.
+- The time limit can sit well above the projection, around two to three times
+  it, because schedulers such as Slurm charge the time a job used, not the
+  time it asked for: a job that ends early costs nothing for the rest, while
+  one killed at its limit loses its unfinished work. Widen the gap when the
+  projection is loose (a long extrapolation, models that disagree, a machine
+  whose repeated runs vary, output writes not yet measured) and narrow it when
+  pilots near the layout agree. What a long request costs is the wait: the
+  scheduler backfills shorter jobs into gaps sooner, so weigh the gap against
+  the queue `describe` shows (idle nodes, waiting jobs, the partition's
+  limit). A run that writes restarts and continues in a following job loses
+  less to its limit, so its request can sit closer.
 - An application's own time limit (a stop timer in its input, after which it
   writes a restart and exits cleanly) is sized from the time request, not
   apart from it: set it just under the request, leaving room for that last
@@ -344,9 +392,9 @@ factor:
   partition with a longer limit; a run that writes a restart and continues
   in a following job, when the code can. A shorter or coarser run changes
   what the run answers; offer it only said that way. Do not narrow the
-  margin to fit the limit.
+  gap to fit the limit.
 
-A package's contract can say how to project its own run; the margin and the
+A package's contract can say how to project its own run; the gap and the
 approval above still apply.
 
 ## Packages are applications, cases are inputs
