@@ -13,7 +13,8 @@ This folder is relay's plugin for CLIO. Installing it gives CLIO:
 - a Globus account, whose grant file CLIO hands relay as
   `CLIO_RELAY_GRANT_FILE_GLOBUS`;
 - sign-in pages on the loopback address and on `https://tacc.tapis.io`;
-- the `use-relay` skill, which sends the agent to relay's skill resources.
+- the `use-relay` skill, which sends the agent to relay's skill resources,
+  and the `jarvis-package` and `size-a-run` skills.
 
 `ai.iowarp.clio/a2ui/clio-relay-compute/` is the A2UI catalog the page draws
 with: ten Basic components, unchanged, and CLIO's choice table. A client

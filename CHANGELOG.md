@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.122): sizing moves out of `use-relay` into a short new `size-a-run` skill about pilots only; `use-relay` keeps two lines pointing to it and stating a real run's time limit.
 - `clio-relay` (1.6.121): `use-relay` drops 1.6.120's pilot-limit ceiling (a pilot measures from its first settled steps, so its limit hardly matters) and states plainly that a run's limit always overprovisions: an underprovisioned run is killed and wasted, an overprovisioned one only starts later. The padding-literature dispute and the trimming hedges are gone.
 - `clio-relay` (1.6.120): `use-relay` says a pilot's own time limit is only a generous ceiling, since its step count or a `cancel` ends it, a pilot killed at its limit loses its measurement, and a high ceiling costs nothing where the site charges the time used and nodes are idle; "unmeasured" now names the run's request, not the pilot's.
 - `clio-relay` (1.6.119): `use-relay` says to research an application (its source, documentation, examples and published use) before writing its input or package, and to treat a rejected input as a question for that research, found in the check that raised it, rather than changing the input by a guess and submitting again. The sizing bullets point to that research instead of repeating it, and `jarvis-package` points to it.

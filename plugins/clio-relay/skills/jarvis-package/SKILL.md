@@ -94,9 +94,8 @@ makes the repository stand alone.
   depend on each other (independent stages, cases or ensemble members), each
   is its own run of the package with its own input, not a loop inside one:
   run in series in one job they take the sum of their times on the same
-  nodes, and as separate runs they can go side by side (see `use-relay`'s
-  layout section). A part that needs another's output is a later run that
-  takes it as its input.
+  nodes, and as separate runs they can go side by side. A part that needs
+  another's output is a later run that takes it as its input.
 - Expose the application's own parallel-decomposition controls as
   parameters. Many MPI codes split the work further than the rank count,
   through options of their own: groups of ranks that each take part of the
@@ -107,8 +106,8 @@ makes the repository stand alone.
   leaving it unset runs as the program would, and say in `msg` what it
   splits and what it must divide. A package with only the input and the rank
   count leaves the person no way to tune a run, and a pilot can't compare
-  decompositions, or size a run to the partition's nodes (see `use-relay`'s
-  layout section). A control that lives inside the application's input file
+  decompositions, or size a run to the partition's nodes (see `size-a-run`).
+  A control that lives inside the application's input file
   stays in that input. Leave threads per rank alone: JARVIS sets them from
   each rank's share of the allocation.
 - The contract needs every part: `parameters`, `resources`, `sizing`,
