@@ -262,9 +262,13 @@ or offer is derived from the facts below.
   toward the problem's end spends production's cost on a small layout, hours
   or days of nodes for a number its first minutes gave, and is the waste
   sizing exists to avoid. End it through a step count in its input well short
-  of the problem's, or with `cancel` once its pace has settled. A run whose
-  result the question needs (a calibration, a reference case) is a run, sized
-  from pilots and approved like one, not a pilot.
+  of the problem's, or with `cancel` once its pace has settled. Either ends
+  it, so its time limit is only a ceiling, set generously: a pilot is
+  unmeasured by nature, one killed at its limit loses the measurement it ran
+  for, and where the site charges the time used and nodes are idle, a high
+  ceiling costs nothing. A run whose result the question needs (a calibration,
+  a reference case) is a run, sized from pilots and approved like one, not a
+  pilot.
 - The first steps leave out what sets in later or changes the cost per step as
   the run goes: output and checkpoint steps (time them apart: a run's wall
   time is its startup, its steps and its writes), a load balancer or
@@ -357,9 +361,10 @@ factor:
 - When nothing has measured this application on this build and site, pilot
   first (above): short jobs that end once the cost per step settles. An
   estimate of the run time (from the application's documentation, a similar
-  case, or your own reckoning) never becomes the time asked for: a guess with
-  a margin is still a guess. If the person cannot wait for a pilot, say the
-  request is unmeasured and let them choose.
+  case, or your own reckoning) never becomes the run's time request: a guess
+  with a margin is still a guess. If the person cannot wait for a pilot, say
+  the run's request is unmeasured and let them choose; a pilot's own limit is
+  the ceiling above.
 - Take the startup overhead (activating the package's environment and any
   service started beside it becoming ready) from the run record's
   `phase_timings`: `before_first_step_seconds` plus each service package's
