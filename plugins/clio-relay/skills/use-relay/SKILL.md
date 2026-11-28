@@ -197,6 +197,20 @@ each with `kind`, `field` and `message`, and `refusal.data.kinds` names them.
 wrong order or role for a serve. `package_unloadable` and
 `deployment_contract_invalid` are faults in the package itself.
 
+## Research the application before writing for it
+
+Before writing an application's input or a package for it, learn how the
+application works: its source (public for most open-source codes), its
+documentation, its examples, and published work that used it. Its rules live
+there, not in what a job happens to accept. The same holds whenever the
+application rejects something: the rule behind a check is in its code or
+documentation, so a rejected input is a question for that research. Find the
+check that raised the message, read what it requires, and change the input to
+meet it. An input changed by a guess and submitted again spends a job and its
+queue wait to learn what reading would have told you, and a guess that passes
+can still be wrong. When the research does not settle the rule, say so and
+bring it to the person.
+
 ## Size the layout from the problem and the partition
 
 Choose how many nodes and ranks a run takes from the problem and the machine.
@@ -259,12 +273,11 @@ or offer is derived from the facts below.
   GENx's cost per step grew 1.8 times and its early-step prediction fell to
   about 85 percent), a solver whose iterations per step change, a time step
   that adapts, so the step count follows the simulated time rather than being
-  fixed. Find which of these the application has before it runs: the input's
-  own output and restart keys say when it writes (OpenFOAM's writeControl and
-  writeInterval, WRF's history_interval and restart_interval, GROMACS's -cpt),
-  and its code when it is available, its documentation, or what is published
-  about it say the rest. Measure or model each apart. How often a run fails is
-  not in the first steps either.
+  fixed. Researching the application (above) finds which of these it has
+  before it runs; the input's own output and restart keys say when it writes
+  (OpenFOAM's writeControl and writeInterval, WRF's history_interval and
+  restart_interval, GROMACS's -cpt). Measure or model each apart. How often a
+  run fails is not in the first steps either.
 - A partial run predicts its own layout and problem: reused at another
   processor count SC'05 lost 12 to 26 percent, at another input size 5 to 38.
   Another layout needs its own pilot or a scaling fit. Keep what sets a step's
@@ -306,16 +319,16 @@ or offer is derived from the facts below.
   believable: settled rather than drifting, ordered across layouts the way the
   code should scale, in line with earlier runs of the same setup. A timing
   that fails this is not a measurement: find why and measure again.
-- Read the application before fitting it. Its documentation and published
-  scaling studies, often public for open-source codes, say how its
-  communication grows (neighbour exchanges stay about flat, global reductions
-  grow with the logarithm of the ranks, global transposes faster) and where
-  its efficiency falls off. That knowledge chooses the model the pilots'
-  numbers fit, and the pilots give its constants and show what the reading
-  missed. Without it a fit over small runs still projects, less well: Barnes
-  and colleagues (ICS'08) reached 6 to 17 percent median error at larger
-  counts, with poor fits past 60 percent. Published results come from other
-  machines, so take their shape, not their numbers.
+- Researching the application also gives the fit its shape: the application's
+  documentation and published scaling studies say how its communication grows
+  (neighbour exchanges stay about flat, global reductions grow with the
+  logarithm of the ranks, global transposes faster) and where its efficiency
+  falls off. That knowledge chooses the model the pilots' numbers fit, and the
+  pilots give its constants and show what the reading missed. Without it a fit
+  over small runs still projects, less well: Barnes and colleagues (ICS'08)
+  reached 6 to 17 percent median error at larger counts, with poor fits past
+  60 percent. Published results come from other machines, so take their shape,
+  not their numbers.
 - Then choose the layout against cost. For each node count the queue's limits
   allow, project the time to result as a range, the node-hours it costs, and
   how soon the idle nodes let it start. More nodes finish sooner until

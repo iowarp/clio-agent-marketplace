@@ -14,6 +14,10 @@ namelist, a settings file, or several files as one input bundle) as a
 parameter, and the case reaches it as that input. A package built around one
 case (an obstacle flow, one protein) cannot run the next case.
 
+Research the application before writing its package or a case for it (see
+`use-relay`): its source, documentation and examples say what its input must
+hold and what its checks reject.
+
 Relay runs a program on a site as a plain JARVIS package with a contract:
 `pkg.py` (the JARVIS class), `contract.yaml` (what relay reads before it runs
 anything), and the providers `progress.py` and `artifacts.py`. clio-jarvis's
