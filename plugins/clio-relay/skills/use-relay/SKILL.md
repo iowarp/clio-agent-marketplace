@@ -282,8 +282,9 @@ or offer is derived from the facts below.
   the series measures how communication and synchronization grow as nodes are
   added, the part left to project. Calotoiu and colleagues (SC'13, Extra-P)
   projected such series about a hundred times past their largest run within 7
-  kernel; a behaviour that appears only beyond the sampled range (HOMME's
-  solver iterations past 15,000 processes) is invisible to any fit.
+  percent for the dominant kernel; a behaviour that appears only beyond the
+  sampled range (HOMME's solver iterations past 15,000 processes) is invisible
+  to any fit.
 - Choose the pilots' layouts from what the queue can start now (`idle` in
   `describe`): several small layouts as short jobs side by side, so sizing
   costs a small part of production and does not wait behind the run it sizes.
