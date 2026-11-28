@@ -258,9 +258,13 @@ or offer is derived from the facts below.
   to thousands of steps), work that grows (particles, adaptive refinement:
   GENx's cost per step grew 1.8 times and its early-step prediction fell to
   about 85 percent), a solver whose iterations per step change, a time step
-  that adapts. Find which of these the application has from its code when it
-  is available, its documentation, or what is published about it, and measure
-  or model each apart. How often a run fails is not in the first steps either.
+  that adapts, so the step count follows the simulated time rather than being
+  fixed. Find which of these the application has before it runs: the input's
+  own output and restart keys say when it writes (OpenFOAM's writeControl and
+  writeInterval, WRF's history_interval and restart_interval, GROMACS's -cpt),
+  and its code when it is available, its documentation, or what is published
+  about it say the rest. Measure or model each apart. How often a run fails is
+  not in the first steps either.
 - A partial run predicts its own layout and problem: reused at another
   processor count SC'05 lost 12 to 26 percent, at another input size 5 to 38.
   Another layout needs its own pilot or a scaling fit. Keep what sets a step's
@@ -286,10 +290,10 @@ or offer is derived from the facts below.
   Span the regimes production crosses: within one node, across the network
   between nodes, and as near the expected layout as the idle nodes allow,
   since a pilot near the target tells more than any model stretched from far
-  below it. Repeating a pilot shows how much the same run varies on this
-  machine; on a shared network a communication-heavy code ran from 28 percent
-  faster to 41 percent slower than its average (Bhatele and colleagues,
-  SC'13).
+  below it; ARCHER2's course teaches a baseline layout, half of it and double
+  it. Repeating a pilot shows how much the same run varies on this machine; on
+  a shared network a communication-heavy code ran from 28 percent faster to 41
+  percent slower than its average (Bhatele and colleagues, SC'13).
 - A timing measures the code only when nothing else shares its resources:
   schedulers such as Slurm give a job's free cores and memory bandwidth to
   other jobs unless it keeps its nodes. Run a pilot, and any run you will size
@@ -315,14 +319,21 @@ or offer is derived from the facts below.
   allow, project the time to result as a range, the node-hours it costs, and
   how soon the idle nodes let it start. More nodes finish sooner until
   communication takes over; past where adding nodes stops paying, node-hours
-  rise for little time saved. Offer the person a few layouts spanning that
-  range, each with its projection, how far you trust it and what limits that
-  trust, and let them pick the scale; the spend approval confirms it.
+  rise for little time saved. The fastest layout is rarely the efficient one:
+  in ARCHER2's course 128 cores gave the fastest time, while 8 ran at 86
+  percent efficiency. Run time is not smooth in the count either: Meep's chunk
+  division, VASP's NCORE and Xcompact3d's process grid change a lot between
+  neighbouring counts, so prefer counts the code divides well, and check a
+  fitted layout with a short pilot at that layout when that is cheap. Offer
+  the person a few layouts spanning that range, each with its projection, how
+  far you trust it and what limits that trust, and let them pick the scale;
+  the spend approval confirms it.
 - Write down what you measured (the cost per step, the startup, the writes)
   with the site, partition, build, problem and layout it came from, where a
-  later conversation will find it, such as the study's log. A rate this site
-  and build already measured for the same layout and problem lets the next run
-  skip its pilot.
+  later conversation will find it, such as the study's log, and after each run
+  how its time compared with its projection. A rate this site and build
+  already measured for the same layout and problem lets the next run skip its
+  pilot.
 
 ## Ask for enough time
 
@@ -363,17 +374,23 @@ factor:
   memory) or a phase the pilots did not reach. When the chosen layout rests on
   a long projection and the run is costly, a pilot nearer it is worth its
   short job.
-- The time limit can sit well above the projection, around two to three times
-  it, because schedulers such as Slurm charge the time a job used, not the
-  time it asked for: a job that ends early costs nothing for the rest, while
-  one killed at its limit loses its unfinished work. Widen the gap when the
-  projection is loose (a long extrapolation, models that disagree, a machine
-  whose repeated runs vary, output writes not yet measured) and narrow it when
-  pilots near the layout agree. What a long request costs is the wait: the
-  scheduler backfills shorter jobs into gaps sooner, so weigh the gap against
-  the queue `describe` shows (idle nodes, waiting jobs, the partition's
-  limit). A run that writes restarts and continues in a following job loses
-  less to its limit, so its request can sit closer.
+- The time limit can sit well above the projection. NERSC, TACC and OLCF
+  charge the time a job used, not the time it asked for (TACC with a 15-minute
+  minimum), so a job that ends early costs nothing for the rest, while one
+  killed at its limit loses its work since its last restart. A site's own
+  documentation says how it charges, and that is a site fact worth recording;
+  Slurm's GrpTRESRunMins cap, where a site sets one, does count the time asked
+  for. Centre guides suggest 15 to 30 percent over a known code's time; a
+  first run of an unmeasured code, a long extrapolation, models that disagree
+  or a machine whose repeated runs vary justify far more, up to two to three
+  times the projection. What a long request costs is the wait. The literature
+  disagrees on padding: Mu'alem and Feitelson found backfilling worked better
+  with overestimates, and Tsafrir showed those studies' method was flawed;
+  centre pages say a longer limit delays your own job, since backfill fits
+  shorter jobs into gaps sooner. Weigh the gap against the queue `describe`
+  shows: with idle nodes the job starts now either way. A run that writes
+  restarts and continues in a following job loses less to its limit, so its
+  request can sit closer.
 - An application's own time limit (a stop timer in its input, after which it
   writes a restart and exits cleanly) is sized from the time request, not
   apart from it: set it just under the request, leaving room for that last
