@@ -262,13 +262,9 @@ or offer is derived from the facts below.
   toward the problem's end spends production's cost on a small layout, hours
   or days of nodes for a number its first minutes gave, and is the waste
   sizing exists to avoid. End it through a step count in its input well short
-  of the problem's, or with `cancel` once its pace has settled. Either ends
-  it, so its time limit is only a ceiling, set generously: a pilot is
-  unmeasured by nature, one killed at its limit loses the measurement it ran
-  for, and where the site charges the time used and nodes are idle, a high
-  ceiling costs nothing. A run whose result the question needs (a calibration,
-  a reference case) is a run, sized from pilots and approved like one, not a
-  pilot.
+  of the problem's, or with `cancel` once its pace has settled. A run whose
+  result the question needs (a calibration, a reference case) is a run, sized
+  from pilots and approved like one, not a pilot.
 - The first steps leave out what sets in later or changes the cost per step as
   the run goes: output and checkpoint steps (time them apart: a run's wall
   time is its startup, its steps and its writes), a load balancer or
@@ -363,8 +359,7 @@ factor:
   estimate of the run time (from the application's documentation, a similar
   case, or your own reckoning) never becomes the run's time request: a guess
   with a margin is still a guess. If the person cannot wait for a pilot, say
-  the run's request is unmeasured and let them choose; a pilot's own limit is
-  the ceiling above.
+  the run's request is unmeasured and let them choose.
 - Take the startup overhead (activating the package's environment and any
   service started beside it becoming ready) from the run record's
   `phase_timings`: `before_first_step_seconds` plus each service package's
@@ -393,23 +388,15 @@ factor:
   memory) or a phase the pilots did not reach. When the chosen layout rests on
   a long projection and the run is costly, a pilot nearer it is worth its
   short job.
-- The time limit can sit well above the projection. NERSC, TACC and OLCF
-  charge the time a job used, not the time it asked for (TACC with a 15-minute
-  minimum), so a job that ends early costs nothing for the rest, while one
-  killed at its limit loses its work since its last restart. A site's own
-  documentation says how it charges, and that is a site fact worth recording;
-  Slurm's GrpTRESRunMins cap, where a site sets one, does count the time asked
-  for. Centre guides suggest 15 to 30 percent over a known code's time; a
-  first run of an unmeasured code, a long extrapolation, models that disagree
-  or a machine whose repeated runs vary justify far more, up to two to three
-  times the projection. What a long request costs is the wait. The literature
-  disagrees on padding: Mu'alem and Feitelson found backfilling worked better
-  with overestimates, and Tsafrir showed those studies' method was flawed;
-  centre pages say a longer limit delays your own job, since backfill fits
-  shorter jobs into gaps sooner. Weigh the gap against the queue `describe`
-  shows: with idle nodes the job starts now either way. A run that writes
-  restarts and continues in a following job loses less to its limit, so its
-  request can sit closer.
+- A run's limit always overprovisions: the projection times a margin factor,
+  larger the less the projection is trusted (a first run of the code, a long
+  extrapolation, models that disagree, a machine whose repeated runs vary), up
+  to two to three times the projection. The trade is one-sided. Sites charge
+  the time a job used, not the time it asked for (NERSC, TACC and OLCF do; the
+  site's documentation says how it charges, a site fact worth recording), and
+  a finished application exits and releases the job. An underprovisioned run
+  is killed unfinished and all its time is wasted; an overprovisioned one only
+  schedules later, and a later start is always the better trade.
 - An application's own time limit (a stop timer in its input, after which it
   writes a restart and exits cleanly) is sized from the time request, not
   apart from it: set it just under the request, leaving room for that last
