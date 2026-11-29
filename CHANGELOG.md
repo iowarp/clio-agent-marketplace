@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.131): relay 2.0.0a72 with clio-jarvis d808a3e, whose progress can count a program's own steps and whose outputs say how often their frames come; a series followed by mtime is reread whole. Relay puts one question to the person at a time, so declining any ask, a package review included, ends the call with the person's answer; a package review's choice says what Approve and Decline do.
 - `clio-relay` (1.6.130): `use-relay`: `facts.sched.installed` is the record of software the site already has; a name missing from `packages_read` may still be installed, and a bare `spack` query works only where the site has `spack` on its path.
 - `clio-relay` (1.6.129): `size-a-run`: running on part of what a job holds is not another size. `use-relay`: a view shows the science the run computes or the quantity the person asked about; a number that only says how the solver is doing is not one.
 - `clio-relay` (1.6.128): `size-a-run` sizes pilots in the units the site hands out, each given work for all it holds; the application's parallel units say how many it can run on, and one that runs on one unit has one pilot. `use-relay` moves the view of a run into its own section, planned with the run rather than under long and failed runs.
