@@ -220,6 +220,18 @@ larger the less the projection is trusted: sites charge the time a job used,
 so an underprovisioned run is killed and wasted while an overprovisioned one
 only starts later.
 
+## A view of the run
+
+A live view shows a run's science where its log shows noise, so the person
+and you see whether the science looks right while there is still time to
+change it. Most runs have science that can be seen as they go: fields,
+frames, a structure, or a value over time such as a residual, an energy or a
+signal at a probe. Plan the run with a view of it, in the plan the person
+approves: an output the run writes as it goes that a view follows (a
+package's snapshots output, see `jarvis-package`), or a chart you draw from
+what the run writes and redraw when you are woken. When you are woken, look
+at it (a view's `capture`) as the person does.
+
 ## Packages are applications, cases are inputs
 
 A package is one application, written generically, and takes that
@@ -443,15 +455,6 @@ of the site's nodes from the work's parallel units, restarting from its
 latest restart point when it writes one; a partition with a longer limit; or
 stopping. Say the measured rate and the projection. Waiting on is one of
 those options for the person to choose, not one taken for them by silence.
-
-A live view shows a run's science where its log shows noise. Where the
-science can be seen as the run goes (fields, frames, a structure, a value
-over time), plan the run with a view of it: an output the run writes as it
-goes that a view follows (a package's snapshots output, see
-`jarvis-package`), or a chart you draw from what the run writes and redraw
-when you are woken. Looking at it (a view's `capture`) is how you, like the
-person, see whether the science looks right while there is still time to
-change it.
 
 When a run fails, `result.issues`, JARVIS's typed issues, usually says more
 than the logs. Each names its `kind` and the field it is about. An

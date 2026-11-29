@@ -11,12 +11,15 @@ real run's, chosen for the real run's size: the input, resolution, physics,
 solver settings and how the work is divided. Pilot on sizes where those
 choices still hold, so the projection follows the run you will make.
 
-- Choose the pilots' sizes from the application's own parallel units and
-  what `describe` shows free at the site: cheap, yet far enough apart to show
-  how the cost of a unit of the application's work changes with size. A size
-  is what a job holds, in the units the site hands out (whole nodes on most),
-  and the site charges for all of it: give the application work for all of
-  it that it can use, as the real run would.
+- A size is what a job holds, in the units the site hands out (whole nodes
+  on most, devices on some), and the site charges for all of it, so a pilot
+  gives the application work for all it holds, as the real run would. The
+  application's own parallel units (ranks, threads, devices, subdomains) say
+  how many of the site's units it can run on. Choose the pilots' sizes in the
+  site's units, from what `describe` shows free: cheap, yet far enough apart
+  to show how the cost of a unit of the application's work changes with
+  size. An application that runs on one of the site's units has one size,
+  and one pilot.
 - Submit the pilots together, in the site's test or debug queue when the
   site's skill names one, on resources no other job shares
   (`resources.exclusive_node_use: true`), so the timings are the pilots' own.
