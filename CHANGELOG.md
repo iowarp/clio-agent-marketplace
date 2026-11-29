@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.133): relay 2.0.0a73. When the person declines an ask, relay withdraws the questions it had not yet put for that call, so no ask page or `clio-relay asks list` still offers them.
 - `clio-relay` (1.6.132): `jarvis-package`: the progress line says how far the program has got and need not come every step; its steps are one output's frames or the program's own, and then each output says how often its frames come (`every`, `first`); a table that only grows is followed by mtime and reread whole.
 - `clio-relay` (1.6.131): relay 2.0.0a72 with clio-jarvis d808a3e, whose progress can count a program's own steps and whose outputs say how often their frames come; a series followed by mtime is reread whole. Relay puts one question to the person at a time, so declining any ask, a package review included, ends the call with the person's answer; a package review's choice says what Approve and Decline do.
 - `clio-relay` (1.6.130): `use-relay`: `facts.sched.installed` is the record of software the site already has; a name missing from `packages_read` may still be installed, and a bare `spack` query works only where the site has `spack` on its path.

@@ -369,8 +369,8 @@ wheels = [
 
 [[package]]
 name = "clio-relay"
-version = "2.0.0a72"
-source = { url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.0a72/clio_relay-2.0.0a72-py3-none-any.whl" }
+version = "2.0.0a73"
+source = { url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.0a73/clio_relay-2.0.0a73-py3-none-any.whl" }
 dependencies = [
     { name = "aioquic" },
     { name = "asyncssh" },
@@ -394,7 +394,7 @@ dependencies = [
     { name = "websockets" },
 ]
 wheels = [
-    { url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.0a72/clio_relay-2.0.0a72-py3-none-any.whl", hash = "sha256:e660fd7b126b7a17ad181a4703f5a047a5d6c798073d7711fb19011e1d8e7083" },
+    { url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.0a73/clio_relay-2.0.0a73-py3-none-any.whl", hash = "sha256:d32ad51b3b846624314dc21a4ec5f4acc834d4845380876dcb3913aa5acc0a63" },
 ]
 
 [package.optional-dependencies]
@@ -445,7 +445,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "clio-relay", extras = ["tapis"], url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.0a72/clio_relay-2.0.0a72-py3-none-any.whl" }]
+requires-dist = [{ name = "clio-relay", extras = ["tapis"], url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.0a73/clio_relay-2.0.0a73-py3-none-any.whl" }]
 
 [[package]]
 name = "clio-schemas"
