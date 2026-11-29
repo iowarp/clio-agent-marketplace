@@ -49,8 +49,8 @@ planning too; `exec`, `files` and `packages` are for changes.
   shell: listings and file reads (`ls`, `cat`, `head`, `tail`, `grep`,
   `stat`, `du`, `df`), the scheduler (`squeue`, `sinfo`, `sacct`,
   `scontrol show`), the machine (`hostname`, `nproc`, `uname`), modules and
-  quotas, Spack queries (`spack find`, `spack info`) and the JARVIS reads
-  below. Anything else is refused with `policy_refused` and the next step
+  quotas, Spack queries (`spack find`, `spack info`, where the site has
+  `spack` on its path) and the JARVIS reads below. Anything else is refused with `policy_refused` and the next step
   `exec`.
 - `files_read` lists, stats, reads and checks files (`op` list, stat, read,
   has).
@@ -75,6 +75,11 @@ bear on a queue, a node count, storage or an MPI for a run are in
   JARVIS's report. Idle nodes change by the minute, so an old answer's idle
   counts are stale. A run's card also keeps its partition's facts as they were
   when the card was made, in `result.partition_facts`.
+- `facts.sched.installed` is what software the site already has: every spec
+  of each Spack JARVIS found on it (`spack[]`, with its `root`) and every
+  module, one JSON object per line in its `file`, which `grep` through
+  `exec_read` searches. `packages_read` lists only JARVIS packages, so a name
+  missing there may still be installed.
 - `facts.resource_graph` is the site's JARVIS resource graph: where it is, its
   `source`, and under `net` the data and control networks JARVIS launches MPI
   on. A graph the site publishes (`source` `site`, named by the site's

@@ -1,4 +1,9 @@
 # Changelog
+  selection so the active session provider remains authoritative.
+- SPOTTER retains anomaly acknowledgements and removes environment-pinned model
+- `clio-relay` (1.6.130): `use-relay`: `facts.sched.installed` is the record of software the site already has; a name missing from `packages_read` may still be installed, and a bare `spack` query works only where the site has `spack` on its path.
+  selection so the active session provider remains authoritative.
+# Changelog
 
 ## [Unreleased]
 
