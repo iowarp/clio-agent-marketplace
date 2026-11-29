@@ -157,15 +157,29 @@ makes the repository stand alone.
   `{add: [{div: [nsteps, nstout]}, 1]}`.
 - Where a run's science can be seen as it goes, give the package an output a
   live view can follow, so the person, and you, can check it while it runs. A
-  snapshots output gives its `reader`, `expected_steps`, `follow` and
-  `display`; write each step whole, then go straight on. The run never waits for a viewer (see `use-relay`).
-- `progress.step_pattern` matches the line the program prints on the
-  package's stdout for each unit of its work, with a named group `step`; `done_pattern` matches its last line. Give `total`, the
-  steps a run takes, as a value over its parameters; for work that stops on
-  its own (a relaxation that converges, an adaptive solver), the most it
-  allows. JARVIS records when each step was seen, and relay turns that into
-  the run's pace and its projected end beside the time limit, which is how
-  anyone watching learns early that a run will not finish in time.
+  snapshots output gives its `reader`, `follow` and `display`; write each
+  frame whole, then go straight on. The run never waits for a viewer (see
+  `use-relay`).
+- `progress.step_pattern` matches a line the program prints on the
+  package's stdout as it goes, saying how far it has got, with a named group
+  `step`; it need not come at every step. `done_pattern` matches its last
+  line. Give `total`, the steps a run takes, as a value over its parameters;
+  for work that stops on its own (a relaxation that converges, an adaptive
+  solver), the most it allows. JARVIS records when each step was seen, and
+  relay turns that into the run's pace and its projected end beside the time
+  limit, which is how anyone watching learns early that a run will not finish
+  in time.
+- The steps are either the frames of one snapshots output, which
+  `progress.output` names, the step being the frames written so far, or the
+  program's own steps (timesteps, iterations), with no `output`. Then each
+  snapshots output whose frames come at a fixed spacing gives `every`, how
+  many steps apart they are, and `first`, the step of its first frame when
+  that is not step 0, both as values over the parameters; where the first
+  frame lands is in the program's documentation or source. `expected_steps`
+  is the frames a run writes, where that is known. A file that only grows,
+  such as a table of a value over time, gives `follow: {signal: mtime}`
+  instead, with no `every` or `expected_steps`: the viewer rereads it whole
+  each time it changes.
 - Give the package a `version` and raise it with every change. The review
   identity is the digest of the package directory and the repository's `_*`
   files as they sit on the site, so any edit is reviewed again.
