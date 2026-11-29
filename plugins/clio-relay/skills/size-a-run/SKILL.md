@@ -1,33 +1,38 @@
 ---
 name: size-a-run
 title: Size a run with pilots
-description: Before a real run at scale, read this to size it with a few short pilot runs.
+description: Before a job goes through a site's scheduler, read this to size it with short pilot runs.
 ---
 # Size a run with pilots
 
-A pilot is the real case run for a few steps on fewer nodes, to measure what
-the real run will cost. Only the node count and the step count change: the
-input, resolution, physics, time step and solver settings are the real run's.
+A pilot is the real run made short, to measure what the real run will cost.
+Only its length and the resources it runs on change. Everything else is the
+real run's, chosen for the real run's size: the input, resolution, physics,
+solver settings and how the work is divided. Pilot on sizes where those
+choices still hold, so the projection follows the run you will make.
 
-- Choose node counts well below the target, such as a quarter and a half of
-  it, so the pilots stay cheap while still showing how the cost per step
-  changes with nodes. Take the bounds from `describe`: partitions, idle
-  nodes, cores and memory per node, and per-job node limits.
+- Choose the pilots' sizes from the application's own parallel units and
+  what `describe` shows free at the site: cheap, yet far enough apart to show
+  how the cost of a unit of the application's work changes with size.
 - Submit the pilots together, in the site's test or debug queue when the
-  site's skill names one, on whole nodes (`resources.exclusive_node_use:
-  true`) and using each node's cores.
-- End each pilot once its cost per step has settled, through a short step
-  count in its input or with `cancel`. A pilot killed early is fine; a pilot
-  running long is the failure.
-- The cost per step is the mean over the settled steps in wall time, without
-  startup. Startup comes from the run record's `phase_timings`. Output and
-  restart writes, and anything else the first steps miss, come from
-  researching the application; time them apart.
-- Fit the cost per step against nodes with a scaling model that suits how the
-  application communicates, and project the run at the node counts the queue
-  allows: its steps times the projected cost per step, plus startup and
-  writes. Trust the projection less the farther it reaches past the largest
-  pilot.
-- Offer a few node counts, each with its projected time, node-hours and how
-  far you trust it. Record the measured rates with the site, build, problem
-  and layout, so that a later run of the same can skip its pilots.
+  site's skill names one, on resources no other job shares
+  (`resources.exclusive_node_use: true`), so the timings are the pilots' own.
+- A pilot's length comes from the application, not from the real run's
+  length or a time limit: it runs past its startup and any tuning or load
+  balancing (the application's documentation says whether it has one) until
+  its cost per unit of work stops trending. End it there, through its input
+  or with `cancel`. Watch it while it runs, since what it shows is what ends
+  it. A pilot killed early is fine; a pilot running long is the failure.
+- The cost per unit of work is the mean over the settled units in wall time,
+  without startup. Startup comes from the run record's `phase_timings`.
+  Output and restart writes, and anything else the first units miss, come
+  from researching the application; time them apart.
+- Fit the cost against size with a scaling model that suits how the
+  application communicates, and project the real run at the sizes the queue
+  allows: its units of work times the projected cost per unit, plus startup
+  and writes. Trust the projection less the farther it reaches past the
+  largest pilot.
+- Offer a few sizes, each with its projected time, what the site charges for
+  it and how far you trust it. Record the measured rates with the site,
+  build, problem and resources, so that a later run of the same can skip its
+  pilots.

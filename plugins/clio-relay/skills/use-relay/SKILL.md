@@ -214,8 +214,8 @@ skill.
 
 ## Size a real run
 
-Before a real run at scale, read the `size-a-run` skill and size it with
-pilots. A real run's time limit is its projection times a margin factor,
+Before a job goes through a site's scheduler, read the `size-a-run` skill
+and size it with pilots. A real run's time limit is its projection times a margin factor,
 larger the less the projection is trusted: sites charge the time a job used,
 so an underprovisioned run is killed and wasted while an overprovisioned one
 only starts later.
@@ -418,20 +418,15 @@ asks again.
 
 An install, the queue and the run itself can take hours. When `run` or
 `serve` returns a task, CLIO wakes the conversation when the task ends or
-needs the person, so a turn can end there. On a long run you can also ask for
-progress wakes: `observe_tasks` on the task with `notify=true` and
-`progress_every_s` wakes you with its status line when it changes, at most once
-per that many seconds. Waiting is event driven, so polling
-of any form only adds noise and cost: `describe` in a loop, repeated `exec` or
-`cat` reads of a result file or log, scheduler queries such as `sacct` or
-`squeue`, or a `run_code` script that loops over any of these with sleeps. A
-file that is not there yet reads as a failed command, so such a loop fills
-the conversation with failures. A `serve` task ends at ready while its run
-goes on; `serve(service=<operation>, until="steps")` carries the operation's
-outputs when the run ends, so the run's result file needs no separate read.
-Some sites run Slurm without accounting, where `sacct` always fails; relay's
-operation state is the job's state there. A job waiting in the queue says so
-in the operation's `result.queue` and message, with its estimated start.
+needs the person, so a turn can end there. `observe_tasks` on the task with
+`notify=true` and `progress_every_s` also wakes you with its status line when
+it changes, at most once per that many seconds, as often as its numbers
+matter: a pilot's numbers are what end it. A `serve` task ends at ready while
+its run goes on; `serve(service=<operation>, until="steps")` carries the
+operation's outputs when the run ends, so the run's result file needs no
+separate read. Relay's operation state is the job's state. A job waiting in
+the queue says so in the operation's `result.queue` and message, with its
+estimated start.
 
 Whenever you are woken or look at a run still going, check its pace against
 what the person needs. A package that reports its steps gives it in
@@ -439,7 +434,7 @@ what the person needs. A package that reports its steps gives it in
 `latest_seconds_per_step`, and with a total `projected_end_at`,
 `time_limit_ends_at` and `limit_margin_s` (negative when the time limit ends
 the job first); the task's status says the same in words. Without a pace,
-take the rate once from the times the run printed for its steps. For work of
+take the rate from the times the run printed for its steps. For work of
 uncertain length (a relaxation that converges), estimate the steps the
 problem plausibly needs. When the projection lands past the time limit, or
 costs far more than the person meant to spend, bring them the decision early,
@@ -448,6 +443,10 @@ of the site's nodes from the work's parallel units, restarting from its
 latest restart point when it writes one; a partition with a longer limit; or
 stopping. Say the measured rate and the projection. Waiting on is one of
 those options for the person to choose, not one taken for them by silence.
+
+A live view shows a run's science where its log shows noise. When one
+follows the run, looking at it (its `capture`) is how you, like the
+person, see whether the science looks right.
 
 When a run fails, `result.issues`, JARVIS's typed issues, usually says more
 than the logs. Each names its `kind` and the field it is about. An

@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.126): `size-a-run` applies to every job that goes through a site's scheduler. A pilot is the real run made short: every choice is made for the real run's size, only its length and resources change, and its length comes from the application settling, not from the run or a time limit. Nodes, steps and cores are no longer assumed. `use-relay` drops its polling warning and lets progress wakes serve pilots; `jarvis-package` progress reads the package's stdout and encourages live views of the science.
 - `clio-relay` (1.6.125): relay 2.0.0a70 on jarvis-cd 2a9ed06. `describe` shows the site's installed software: `facts.sched.installed` names JARVIS's inventory file of installed Spack specs and modules, with its counts.
 - `clio-relay` (1.6.124): `size-a-run` chooses pilot node counts well below the target, such as a quarter and a half of it, so pilots stay cheap; `use-relay`'s research section points to the `jarvis-package` skill for writing the package.
 - `clio-relay` (1.6.123): `use-relay`'s pointer to `size-a-run` and the real run's margin get their own "Size a real run" heading instead of trailing the research section.

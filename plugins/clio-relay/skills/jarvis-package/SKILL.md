@@ -105,8 +105,8 @@ makes the repository stand alone.
   command line, usually). Default each to the application's own default, so
   leaving it unset runs as the program would, and say in `msg` what it
   splits and what it must divide. A package with only the input and the rank
-  count leaves the person no way to tune a run, and a pilot can't compare
-  decompositions, or size a run to the partition's nodes (see `size-a-run`).
+  count leaves the person no way to choose how a run divides its work for
+  its size.
   A control that lives inside the application's input file
   stays in that input. Leave threads per rank alone: JARVIS sets them from
   each rank's share of the allocation.
@@ -120,10 +120,10 @@ makes the repository stand alone.
   should relate to them, the fewest ranks whose share fits in memory and the
   most that still do useful work, each as a rule over the problem's units,
   not a number; `nodes` follows from ranks and the partition's physical cores
-  per node. Say there which input sets the number of steps, so a pilot ends
-  after a few settled steps, which steps write output or change cost as the
-  run goes, and how pilots at sizes chosen from those bounds and the queue's
-  idle nodes show where adding nodes stops paying. Write no node or
+  per node. Say there which input sets how much work a run does, how long
+  the application's startup, tuning or load balancing lasts before its cost
+  per unit of work settles, and which parts write output or change cost as
+  the run goes, so a pilot can end once it settles (see `size-a-run`). Write no node or
   rank count as a default or an example: the case's numbers live in its
   input, and the machine's in `describe`.
 - The menu's `install_method`, `install_query` and `install_repos` say how
@@ -155,18 +155,17 @@ makes the repository stand alone.
   `mul`, `add` or `ceil_div`, whose operands are numbers, parameter names or
   more arithmetic: frames that include the first are
   `{add: [{div: [nsteps, nstout]}, 1]}`.
-- A snapshots output is what the viewer follows: give its `reader`,
-  `expected_steps`, `follow` and `display`, and write each step whole, then go
-  straight on. The run never waits for a viewer (see `use-relay`).
-- `progress.step_pattern` matches the program's own step line and has a
-  named group `step`; `done_pattern` matches its last line. Give `total`, the
+- Where a run's science can be seen as it goes, give the package an output a
+  live view can follow, so the person, and you, can check it while it runs. A
+  snapshots output gives its `reader`, `expected_steps`, `follow` and
+  `display`; write each step whole, then go straight on. The run never waits for a viewer (see `use-relay`).
+- `progress.step_pattern` matches the line the program prints on the
+  package's stdout for each unit of its work, with a named group `step`; `done_pattern` matches its last line. Give `total`, the
   steps a run takes, as a value over its parameters; for work that stops on
   its own (a relaxation that converges, an adaptive solver), the most it
   allows. JARVIS records when each step was seen, and relay turns that into
   the run's pace and its projected end beside the time limit, which is how
-  anyone watching learns early that a run will not finish in time. Pick the
-  line the program prints for each unit of its work, so the pace measures
-  that work.
+  anyone watching learns early that a run will not finish in time.
 - Give the package a `version` and raise it with every change. The review
   identity is the digest of the package directory and the repository's `_*`
   files as they sit on the site, so any edit is reviewed again.
