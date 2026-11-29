@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.137): replaces 1.6.136's wording. `size-a-run` makes a pilot the real run made cheap in what the site charges for, fewer of its units for less time, each unit it holds used as the real run would use it, never a smaller run within one; `jarvis-package` launches the program as the run asks and sets no rank, node, thread or device count of its own; size-a-run's one-size sentence is as in 1.6.135.
 - `clio-relay` (1.6.136): `jarvis-package` runs the program with all the parallelism it has, an MPI program as ranks over the run's nodes through JARVIS's launcher and a one-process program on its node's cores, since a package that runs less limits every run of it; `size-a-run` gives one size only to an application whose own documentation keeps it on one of the site's units.
 - `clio-relay` (1.6.135): relay 2.0.0a75, on jarvis-cd 1.9.29. A package that uses a site copy now tells its launchers the MPI that copy was built with, the same `JARVIS_MPI_*` a Spack install gives, so an MPI run on a site copy no longer falls back to the MPI found on PATH.
 - `clio-relay` (1.6.134): relay 2.0.0a74, on jarvis-cd 1.9.28. A site copy asked for by its Spack hash fits only that install, and a site Spack install built from an unregistered recipe repository loads for the run through JARVIS's own configuration scope, never by changing the user's Spack configuration.

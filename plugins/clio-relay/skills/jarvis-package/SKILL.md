@@ -141,15 +141,15 @@ makes the repository stand alone.
   compiled against the site, such as a Python-only analysis tool. The
   contract refuses an MPI (or an MPI decomposition) installed with pip or
   conda: an MPI code is a Spack package, whatever else it offers.
-- Run the program with all the parallelism it has, as its documentation
-  describes it: an MPI program as the run's `nprocs` ranks, `ppn` per node,
+- The package launches the program as the run asks and fixes nothing about
+  its size: an MPI program as the run's `nprocs` ranks, `ppn` per node,
   through JARVIS's own `Exec(command, MpiExecInfo(nprocs=..., ppn=...,
-  hostfile=self.hostfile, env=self.mod_env, ...)).run()`, as in `gray_scott`;
-  a program that runs as one process gets its node's cores, or devices. A
-  package that runs fewer ranks, nodes or cores than the program can use
-  limits every run of it. Site facts come from JARVIS and the resource graph,
-  not from `pkg.py`: `shared_dir` and `private_dir` are where it writes.
-  JARVIS launches on the package's own hosts inside the job, and
+  hostfile=self.hostfile, env=self.mod_env, ...)).run()`, as in `gray_scott`.
+  It sets no rank, node, thread or device count of its own; how the program
+  uses what it is given is the program's, through the controls above, each at
+  the application's default. Site facts come from JARVIS and the resource
+  graph, not from `pkg.py`: `shared_dir` and `private_dir` are where it
+  writes. JARVIS launches on the package's own hosts inside the job, and
   refuses a layout that does not fit them rather than changing it. An
   `mpirun` line, module, launcher flag, node name or site path in the package
   ties it to one site. jarvis-cd's own `builtin` packages hardcode these; one

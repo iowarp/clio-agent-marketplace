@@ -1,14 +1,16 @@
 ---
 name: size-a-run
 title: Size a run with pilots
-description: Before a job goes through a site's scheduler, read this to size it with short pilot runs.
+description: Before a job goes through a site's scheduler, read this to size it with cheap pilot runs.
 ---
 # Size a run with pilots
 
-A pilot is the real run made short, to measure what the real run will cost.
-Only its length and the resources it runs on change. Everything else is the
-real run's, chosen for the real run's size: the input, resolution, physics,
-solver settings and how the work is divided. Pilot on sizes where those
+A pilot is the real run made cheap, to measure what the real run will cost.
+Cheap is in what the site charges for: fewer of its units (whole nodes on
+most, devices on some), held for less time. Each unit a pilot holds is used
+as the real run would use it, since using part of one costs the same.
+Everything else is the real run's: the input, resolution, physics, solver
+settings and how the work is divided. Pilot on sizes where those
 choices still hold, so the projection follows the run you will make.
 
 - A size is what a job holds, in the units the site hands out (whole nodes
@@ -20,8 +22,7 @@ choices still hold, so the projection follows the run you will make.
   to show how the cost of a unit of the application's work changes with
   size. Running the application on part of what a job holds is not another
   size: the job still holds, and is charged for, all of it. An application
-  that by its own documentation runs on only one of the site's units has
-  one size, and one pilot.
+  that runs on one of the site's units has one size, and one pilot.
 - Submit the pilots together, in the site's test or debug queue when the
   site's skill names one, on resources no other job shares
   (`resources.exclusive_node_use: true`), so the timings are the pilots' own.
