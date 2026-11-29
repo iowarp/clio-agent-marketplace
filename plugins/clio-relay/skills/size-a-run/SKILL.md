@@ -13,7 +13,10 @@ choices still hold, so the projection follows the run you will make.
 
 - Choose the pilots' sizes from the application's own parallel units and
   what `describe` shows free at the site: cheap, yet far enough apart to show
-  how the cost of a unit of the application's work changes with size.
+  how the cost of a unit of the application's work changes with size. A size
+  is what a job holds, in the units the site hands out (whole nodes on most),
+  and the site charges for all of it: give the application work for all of
+  it that it can use, as the real run would.
 - Submit the pilots together, in the site's test or debug queue when the
   site's skill names one, on resources no other job shares
   (`resources.exclusive_node_use: true`), so the timings are the pilots' own.

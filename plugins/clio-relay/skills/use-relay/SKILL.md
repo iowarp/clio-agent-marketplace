@@ -444,9 +444,14 @@ latest restart point when it writes one; a partition with a longer limit; or
 stopping. Say the measured rate and the projection. Waiting on is one of
 those options for the person to choose, not one taken for them by silence.
 
-A live view shows a run's science where its log shows noise. When one
-follows the run, looking at it (its `capture`) is how you, like the
-person, see whether the science looks right.
+A live view shows a run's science where its log shows noise. Where the
+science can be seen as the run goes (fields, frames, a structure, a value
+over time), plan the run with a view of it: an output the run writes as it
+goes that a view follows (a package's snapshots output, see
+`jarvis-package`), or a chart you draw from what the run writes and redraw
+when you are woken. Looking at it (a view's `capture`) is how you, like the
+person, see whether the science looks right while there is still time to
+change it.
 
 When a run fails, `result.issues`, JARVIS's typed issues, usually says more
 than the logs. Each names its `kind` and the field it is about. An
