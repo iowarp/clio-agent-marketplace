@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.129): `size-a-run`: running on part of what a job holds is not another size. `use-relay`: a view shows the science the run computes or the quantity the person asked about; a number that only says how the solver is doing is not one.
 - `clio-relay` (1.6.128): `size-a-run` sizes pilots in the units the site hands out, each given work for all it holds; the application's parallel units say how many it can run on, and one that runs on one unit has one pilot. `use-relay` moves the view of a run into its own section, planned with the run rather than under long and failed runs.
 - `clio-relay` (1.6.127): `use-relay` plans a run with a view of its science wherever it can be seen as the run goes (a snapshots output a view follows, or a chart redrawn when woken). `size-a-run`: a size is what a job holds, which the site charges in full, so the application gets work for all of it that it can use.
 - `clio-relay` (1.6.126): `size-a-run` applies to every job that goes through a site's scheduler. A pilot is the real run made short: every choice is made for the real run's size, only its length and resources change, and its length comes from the application settling, not from the run or a time limit. Nodes, steps and cores are no longer assumed. `use-relay` drops its polling warning and lets progress wakes serve pilots; `jarvis-package` progress reads the package's stdout and encourages live views of the science.

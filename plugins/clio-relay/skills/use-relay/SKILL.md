@@ -224,13 +224,15 @@ only starts later.
 
 A live view shows a run's science where its log shows noise, so the person
 and you see whether the science looks right while there is still time to
-change it. Most runs have science that can be seen as they go: fields,
-frames, a structure, or a value over time such as a residual, an energy or a
-signal at a probe. Plan the run with a view of it, in the plan the person
-approves: an output the run writes as it goes that a view follows (a
-package's snapshots output, see `jarvis-package`), or a chart you draw from
-what the run writes and redraw when you are woken. When you are woken, look
-at it (a view's `capture`) as the person does.
+change it. Most runs have science that can be seen as they go: the fields,
+frames or structure the run computes, or the quantity the person asked
+about as it builds up, such as a signal at a probe. A number that only says
+how the solver is doing (a residual, the change it stops on) is not a view
+of the science. Plan the run with a view of it, in the plan the person
+approves: what the run writes as it goes for a view to follow (a package's
+snapshots output, see `jarvis-package`), or the chart you draw from what it
+writes and redraw when you are woken. When you are woken, look at it (a
+view's `capture`) as the person does.
 
 ## Packages are applications, cases are inputs
 
