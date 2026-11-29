@@ -20,7 +20,8 @@ choices still hold, so the projection follows the run you will make.
   to show how the cost of a unit of the application's work changes with
   size. Running the application on part of what a job holds is not another
   size: the job still holds, and is charged for, all of it. An application
-  that runs on one of the site's units has one size, and one pilot.
+  that by its own documentation runs on only one of the site's units has
+  one size, and one pilot.
 - Submit the pilots together, in the site's test or debug queue when the
   site's skill names one, on resources no other job shares
   (`resources.exclusive_node_use: true`), so the timings are the pilots' own.
