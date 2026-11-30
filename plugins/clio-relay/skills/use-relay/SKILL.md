@@ -72,8 +72,8 @@ bear on a queue, a node count, storage or an MPI for a run are in
   JARVIS found is its `mpi`. Before relay has placed JARVIS on a site, the
   same partitions come straight from the scheduler (`facts.sched.source` is
   `sinfo`, read at `observed_at`); once JARVIS is placed, `describe` gives
-  JARVIS's report. Idle nodes change by the minute, so an old answer's idle
-  counts are stale. A run's card also keeps its partition's facts as they were
+  JARVIS's report. Idle nodes change by the minute: they hint whether a
+  job may start soon and cap no job's size. A run's card also keeps its partition's facts as they were
   when the card was made, in `result.partition_facts`.
 - `facts.sched.installed` is what software the site already has: every spec
   of each Spack JARVIS found on it (`spack[]`, with its `root`) and every
@@ -219,7 +219,7 @@ skill.
 
 ## Size a job
 
-Before any job goes through a site's scheduler, whatever it is for, read the
+Before planning or sending any job for a site's scheduler, whatever it is for, read the
 `size-a-run` skill: the first jobs at a site are its pilots. A real run's time limit is its projection times a margin factor,
 larger the less the projection is trusted: sites charge the time a job used,
 so an underprovisioned run is killed and wasted while an overprovisioned one

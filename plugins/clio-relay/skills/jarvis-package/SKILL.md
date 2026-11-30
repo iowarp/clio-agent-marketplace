@@ -121,10 +121,13 @@ makes the repository stand alone.
 - Write `sizing` so an agent can size a run against a partition: `ranks`
   names the problem's own parallel units (k-points, pools, images, domains,
   the process grid) and how the rank count and each decomposition control
-  should relate to them, the fewest ranks whose share fits in memory and the
-  most that still do useful work, each as a rule over the problem's units,
-  not a number; `nodes` follows from ranks and the partition's physical cores
-  per node. Say there which input sets how much work a run does, how long
+  should relate to them, the memory each rank's share needs (a floor under
+  the sizes, not a size to start from) and the most pieces the input can be
+  cut into (where speedup flattens is the pilots' to measure), each as a rule
+  over the problem's units, not a number; `nodes` follows from filling each
+  node, its physical cores (ranks times threads per rank) for a build that
+  runs on the CPU or its devices for one that runs on them, and is one for a program that cannot span
+  nodes. Say there which input sets how much work a run does, how long
   the application's startup, tuning or load balancing lasts before its cost
   per unit of work settles, and which parts write output or change cost as
   the run goes, so a pilot can end once it settles (see `size-a-run`). Write no node or
