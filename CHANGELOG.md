@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.159): jarvis-package: `install_query` names a Spack package; a fitting build on the site matches only under the name it carries, which can be any name the application goes by (project, repository, program) in any namespace, so the installed list is read under each of them before a recipe is written.
 - `clio-relay` (1.6.158): size-a-run: a reference or calibration with no local solver installs the application on the person's machine and runs there; only one that machine cannot run or hold goes to the site, after the pilots and sized from them. Pilots spread over every queue on the same kind of node that takes an uninterrupted short pilot, each queue's job limits counting only its own jobs, so no size waits while another place for it has room.
 - `clio-relay` (1.6.157): size-a-run: how far a problem can split is the application's own way of cutting its input (what part or direction it splits and the least each piece must hold, boundary layers and overlaps included), from its source or documentation, applied to what each job's input holds (cells, members or particles) and how that job arranges its pieces.
 - `clio-relay` (1.6.156): server: relay 2.0.0a77 (jarvis-cd df64eecc: a Spack check never timed at a site runs niced on the login host within your limits and records its time; checks timed long, busy hosts and builds still go to a compute job).

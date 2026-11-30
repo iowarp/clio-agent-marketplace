@@ -1,7 +1,7 @@
 ---
 name: jarvis-package
 title: Writing a JARVIS package for relay
-description: Use this skill to write a new JARVIS package that relay can install and run on the person's compute sites, for an application the site's JARVIS root holds no package for (check packages_read first), reusing software already on the site (facts.sched.installed) when it fits. The package is generic and takes the application's own input; the person's case is that input, not a package. It says where the clio-jarvis examples are, how the repository is laid out, what its contract must hold, how to check it and how it reaches a site.
+description: Use this skill to write a new JARVIS package that relay can install and run on the person's compute sites, for an application the site's JARVIS root holds no package for (packages_read), reusing a build already on the site (facts.sched.installed, under any name the application goes by) when one fits. The package is generic and takes the application's own input; the person's case is that input, not a package. It says where the clio-jarvis examples are, how the repository is laid out, what its contract must hold, how to check it and how it reaches a site.
 ---
 
 # Writing a JARVIS package for relay
@@ -136,10 +136,13 @@ makes the repository stand alone.
 - The menu's `install_method`, `install_query` and `install_repos` say how
   JARVIS installs the software. `spack`, the method for every application,
   takes a Spack spec as `install_query`. A spec on the `mpi` virtual, with no
-  MPI pinned, reuses the site's MPI. `install_query` names the software and
-  only the variants or version bounds the run needs, so JARVIS offers any
-  fitting build already on the site (`facts.sched.installed` in `describe`,
-  when present), whatever version name it carries. Only when none fits does
+  MPI pinned, reuses the site's MPI. `install_query` names a Spack package and
+  only the variants or version bounds the run needs; JARVIS offers any build
+  already on the site that matches it (`facts.sched.installed` in `describe`,
+  when present), whatever version name it carries. A fitting build there can
+  carry any name the application goes by (project, repository, program) in any
+  namespace, which may differ from the recipe you would write, and it matches only
+  under the name it carries. Only when none fits does
   JARVIS build one: from upstream Spack's recipe when it has one, as `wrf`
   does, or from a recipe in `_spack/` when upstream Spack lacks one. A recipe that
   fails for the variants needed can be subclassed in the repository's
