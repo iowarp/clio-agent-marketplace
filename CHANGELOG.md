@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.148): `size-a-run` and `use-relay` apply to any scheduler job, whatever it is for; a check is its own site job only when the application's documentation or source, a local calculation or run, and the pilots' output cannot settle it; nodes idle at the moment no longer limit the pilot sizes.
 - `clio-relay` (1.6.147): `size-a-run` judges a check by whether it needs a job of its own, not by when it runs: one the pilots' output answers reads it, a small case runs on the person's machine, one at the real run's scale is the real run read as it goes, and only a check whose wrong answer changes the cost goes before the pilots.
 - `clio-relay` (1.6.146): `size-a-run` says why any other check, a reference with a known answer included, never goes ahead of the pilots however small or ready: it judges the results, and the pilots' rate holds whatever it finds.
 - `clio-relay` (1.6.145): `size-a-run` says a check on a case of its own goes to the site with the pilots or after them, and one ready first waits for them; the fewest units the memory fits on is a floor under the pilot sizes, and a floor of one still starts them at two.

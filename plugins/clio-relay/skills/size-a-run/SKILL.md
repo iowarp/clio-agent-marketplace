@@ -1,7 +1,7 @@
 ---
 name: size-a-run
 title: Size a run with pilots
-description: Read before running an application through a site's scheduler. Its first jobs there are pilots, cheap runs that prove it works at the site and measure the rate that sizes the real run.
+description: Read before sending any job to a site's scheduler, whatever the job is for. The first jobs there are pilots, cheap runs that prove it works at the site and measure the rate that sizes the real run.
 ---
 # Size a run with pilots
 
@@ -22,11 +22,11 @@ input split it differently, so where they agree over the work they share,
 the split leaves the answer alone. A detail of the input that leaves the cost
 of its work alone can still change after the pilots without running them
 again, so settling it holds up no pilot. A check needs a job of its own
-at the site only when the pilots' output cannot answer it and nothing cheaper
-can run it; when it runs, before or after them, does not decide that. A case
-small enough for the person's own machine, such as a reference with a known
-answer, runs there; a check at the real run's scale is the real run, read as
-it goes. The one that comes before the pilots is a check whose wrong answer
+at the site only when nothing cheaper settles it: not the application's
+documentation or source, a calculation or run on the person's own machine,
+or the pilots' output. When it would run, before or after them, does not
+decide that, and a check at the real run's scale is the real run, read as it
+goes. The one that comes before the pilots is a check whose wrong answer
 would change the cost of the work, such as the geometry the solver built, and
 it stops once the solver has built it, before any of the work a pilot times.
 
@@ -42,8 +42,8 @@ it stops once the solver has built it, before any of the work a pilot times.
   unit (going from one unit to two changes how the work communicates),
   usually doubling (2, 4, 8 of the site's units), as many as the scaling
   model has unknowns. They stay small however large the real run will be,
-  within what `describe` shows free, the limits of the queue they go to, and
-  how far this problem can split: the most pieces its input can be cut into,
+  within the limits of the queue they go to (nodes idle at the moment change
+  by the minute and limit none of them) and how far this problem can split: the most pieces its input can be cut into,
   read from the input once it exists, against the pieces that fill one of the
   site's units. Each pilot fills every unit it holds, as the real run would;
   a size the problem cannot fill is past that limit, and keeping a partly

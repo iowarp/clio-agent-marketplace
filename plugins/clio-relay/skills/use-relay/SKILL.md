@@ -217,10 +217,10 @@ can still be wrong. When the research does not settle the rule, say so and
 bring it to the person. Writing the package itself is the `jarvis-package`
 skill.
 
-## Size a real run
+## Size a job
 
-Before a job goes through a site's scheduler, read the `size-a-run` skill
-and size it with pilots. A real run's time limit is its projection times a margin factor,
+Before any job goes through a site's scheduler, whatever it is for, read the
+`size-a-run` skill: the first jobs at a site are its pilots. A real run's time limit is its projection times a margin factor,
 larger the less the projection is trusted: sites charge the time a job used,
 so an underprovisioned run is killed and wasted while an overprovisioned one
 only starts later.
