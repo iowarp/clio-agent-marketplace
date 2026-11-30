@@ -248,8 +248,12 @@ protein in water, a wing at an angle) is that input; it is not a package.
 `packages_read(site=..., match="<application>")` shows whether the site's
 root already holds a package for the application, and its `contract.yaml`
 (its parameters say which input it takes; `files_read` reads it under the
-package's `repo_dir`) says how the case goes in. The `jarvis-package` skill
-covers writing one; a package built around one case serves that case only. A
+package's `repo_dir`) says how the case goes in. What the site already has
+is read before anything is written: a package in its root and software on
+the site (`facts.sched.installed`) weigh in choosing the application and are
+reused when they fit the run; only what is missing is written or built. The
+`jarvis-package` skill covers writing a package; a package built around one
+case serves that case only. A
 site relay set up has no jarvis-cd `builtin.*` packages: they are written for
 a person to drive and hardcode a case or a site's setup, so relay removes that
 repository. Its packages come from clio-jarvis and the person's own

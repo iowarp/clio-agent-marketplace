@@ -1,7 +1,7 @@
 ---
 name: jarvis-package
 title: Writing a JARVIS package for relay
-description: Use this skill to write a new JARVIS package that relay can install and run on the person's compute sites, for an application the site's JARVIS root holds no package for (check packages_read first). The package is generic and takes the application's own input; the person's case is that input, not a package. It says where the clio-jarvis examples are, how the repository is laid out, what its contract must hold, how to check it and how it reaches a site.
+description: Use this skill to write a new JARVIS package that relay can install and run on the person's compute sites, for an application the site's JARVIS root holds no package for (check packages_read first), reusing software the site already has (facts.sched.installed) when it fits. The package is generic and takes the application's own input; the person's case is that input, not a package. It says where the clio-jarvis examples are, how the repository is laid out, what its contract must hold, how to check it and how it reaches a site.
 ---
 
 # Writing a JARVIS package for relay
@@ -137,12 +137,12 @@ makes the repository stand alone.
   JARVIS installs the software. `spack`, the method for every application,
   takes a Spack spec as `install_query`. A spec on the `mpi` virtual, with no
   MPI pinned, reuses the site's MPI. Upstream Spack's recipe, when it has
-  one, finds software the site already built, as `wrf` does. A recipe written
-  in `_spack/` for software upstream Spack lacks names each version as upstream
-  does (its release, or its commit when unreleased) or as the site's installed
-  build of it is named in `describe`, and `install_query` pins no version the
-  run does not need, so a build the site already has matches rather than being
-  built again. A recipe that
+  one, finds software the site already built, as `wrf` does. `install_query`
+  names the software and only the variants or version bounds the run needs,
+  so when `facts.sched.installed` in `describe` has a matching site build,
+  JARVIS offers it by its hash whatever a recipe calls its version. A recipe
+  in `_spack/` is for software upstream Spack lacks, so sites without a
+  matching build can still build it. A recipe that
   fails for the variants needed can be subclassed in the repository's
   `_spack/` with only the fault fixed, as clio-jarvis's `warpx` recipe does,
   and listed in `install_repos` (relative to the package directory,
