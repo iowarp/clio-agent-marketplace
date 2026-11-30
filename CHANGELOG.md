@@ -46,7 +46,7 @@
 
 ### Changed
 
-- clio-relay 1.6.154: what the site already has (its JARVIS packages and installed software) is read before anything is written and is reused when it fits; install_query names only the variants or version bounds the run needs, so JARVIS offers the site's build whatever a recipe calls its version (replaces 1.6.151's recipe-naming rule).
+- `clio-relay` (1.6.154): use-relay, jarvis-package: what the site already has (its JARVIS packages and installed software) is read before anything is written and is reused when it fits; install_query names only the variants or version bounds the run needs, so JARVIS offers the site's build whatever a recipe calls its version (replaces 1.6.151's recipe-naming rule).
 - `clio-relay` (1.6.153): size-a-run: the pilots are the first site jobs, with no check, calibration or reference job of its own; a cost-changing input fault such as built geometry is read from the pilots' start (or the real run's, when pilots run a smaller problem), and how outputs are read is checked locally.
 - `clio-relay` (1.6.152): relay 2.0.0a76: JARVIS counts a login node's free cores as the lesser of the node's free cores and your own CPU limit minus your own use, so other users' load on a shared login node no longer sends every Spack check to a job.
 - `clio-relay` (1.6.151): `jarvis-package`: a recipe written for software upstream Spack lacks names versions as upstream does (release, or commit when unreleased) or as the site's installed build is named, and `install_query` pins no version the run does not need, so an existing site build matches instead of being rebuilt.
