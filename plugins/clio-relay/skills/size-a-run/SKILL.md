@@ -10,7 +10,8 @@ real run's input and settings. It does two things. It shows the application
 works there: it builds, launches, reads the input, steps and writes the
 outputs the real run writes, so a check that asks whether the application
 runs, or whether its outputs read as expected, needs no job of its own: it
-reads the pilots' output. A check earns a job before the pilots only when
+reads what the pilots wrote by the time they end, and no pilot runs longer
+for it. A check earns a job before the pilots only when
 its answer can change what the pilots run, such as looking at the geometry
 the solver built before paying for its steps. A check that cannot, such as
 trying a method on a case with a known answer, or judging convergence,
@@ -32,10 +33,11 @@ pilots don't run at the real run's size.
   usually doubling (2, 4, 8 of the site's units), as many as the scaling
   model has unknowns. They stay small however large the real run will be,
   within what `describe` shows free, the limits of the queue they go to, and
-  how far this problem can split (the pieces its input can be cut into, the
-  memory each needs), read from the input once it exists. How many units
-  pay off is what the pilots measure, so no size is picked or dropped on a
-  guess of where the real run will land.
+  how far this problem can split (the most pieces its input can be cut into),
+  read from the input once it exists. The fewest units its memory fits on is
+  only where the sizes can start, not a size: whether more units finish it
+  sooner for what they charge is what the pilots measure, so all of them go
+  at once and none waits for another to show it is needed.
   The model reaches the real run's size; the farther it reaches, the larger
   the real run's margin.
 - Each pilot runs the real run's input when it fits its size. When it does
