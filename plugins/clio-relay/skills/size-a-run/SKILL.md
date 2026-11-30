@@ -37,9 +37,13 @@ pilots' output or runs beside them or after them.
   usually doubling (2, 4, 8 of the site's units), as many as the scaling
   model has unknowns. They stay small however large the real run will be,
   within what `describe` shows free, the limits of the queue they go to, and
-  how far this problem can split (the most pieces its input can be cut into),
-  read from the input once it exists. The fewest units its memory fits on is
-  only where the sizes can start, not a size: whether more units finish it
+  how far this problem can split: the most pieces its input can be cut into,
+  read from the input once it exists, against the pieces that fill one of the
+  site's units. Each pilot fills every unit it holds, as the real run would;
+  a size the problem cannot fill is past that limit, and keeping a partly
+  filled layout the same across sizes times one no real run uses. The
+  fewest units its memory fits on is only where the sizes can start, not a
+  size: whether more units finish it
   sooner for what they charge is what the pilots measure, so all of them go
   at once and none waits for another to show it is needed.
   The model reaches the real run's size; the farther it reaches, the larger

@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.143): `size-a-run` measures how far a problem splits against the pieces that fill one of the site's units; each pilot fills every unit it holds, so a size the problem cannot fill is past the limit, and a partly filled layout is not held the same across sizes.
 - `clio-relay` (1.6.142): `size-a-run` says a pilot needs only what sets the cost of the work to be the real run's; a detail of the input that leaves that cost alone can change after the pilots, so checking it, on the real input or a case of its own, never comes before them.
 - `clio-relay` (1.6.141): `size-a-run` gives a check a job before the pilots only when a wrong answer would leave them timing a different problem from the real run's (the geometry the solver built); any other check leaves their rates standing, so it reads their output or runs beside or after them. The named examples of other checks are gone.
 - `clio-relay` (1.6.140): `size-a-run` says the fewest units a problem's memory fits on is where pilot sizes start, not a size; whether more units finish it sooner for what they charge is what the pilots measure, so all go at once and none waits for another to show it is needed. A readout check reads what the pilots wrote by the time they end, and no pilot runs longer for it.
