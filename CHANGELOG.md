@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.146): `size-a-run` says why any other check, a reference with a known answer included, never goes ahead of the pilots however small or ready: it judges the results, and the pilots' rate holds whatever it finds.
 - `clio-relay` (1.6.145): `size-a-run` says a check on a case of its own goes to the site with the pilots or after them, and one ready first waits for them; the fewest units the memory fits on is a floor under the pilot sizes, and a floor of one still starts them at two.
 - `clio-relay` (1.6.144): `size-a-run` says whether splitting the work changes the answer is read from the pilots, which split the same input differently; a check that earns a job before them stops once the solver has built what it checks, before any work a pilot times.
 - `clio-relay` (1.6.143): `size-a-run` measures how far a problem splits against the pieces that fill one of the site's units; each pilot fills every unit it holds, so a size the problem cannot fill is past the limit, and a partly filled layout is not held the same across sizes.

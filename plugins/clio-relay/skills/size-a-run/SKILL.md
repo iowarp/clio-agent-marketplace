@@ -25,8 +25,10 @@ again, so settling it holds up no pilot. A check earns a job before the
 pilots only when a wrong answer would change that cost, such as the geometry
 the solver built, and that job stops once the solver has built it, before
 any of the work a pilot times. Any other check, on the real input or on a
-case of its own, reads the pilots' output or goes to the site with them or
-after them; one ready before the pilots' input waits for the pilots.
+case of its own such as a reference with a known answer, judges the results,
+and the pilots' rate holds whatever it finds: it reads the pilots' output or
+goes to the site with them or after them, never ahead of them, however small
+or ready it is.
 
 - A size is what a job holds, in the units the site hands out and charges
   for (whole nodes on most, devices on some). A pilot uses all it holds, as
