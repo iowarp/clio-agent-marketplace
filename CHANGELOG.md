@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.145): `size-a-run` says a check on a case of its own goes to the site with the pilots or after them, and one ready first waits for them; the fewest units the memory fits on is a floor under the pilot sizes, and a floor of one still starts them at two.
 - `clio-relay` (1.6.144): `size-a-run` says whether splitting the work changes the answer is read from the pilots, which split the same input differently; a check that earns a job before them stops once the solver has built what it checks, before any work a pilot times.
 - `clio-relay` (1.6.143): `size-a-run` measures how far a problem splits against the pieces that fill one of the site's units; each pilot fills every unit it holds, so a size the problem cannot fill is past the limit, and a partly filled layout is not held the same across sizes.
 - `clio-relay` (1.6.142): `size-a-run` says a pilot needs only what sets the cost of the work to be the real run's; a detail of the input that leaves that cost alone can change after the pilots, so checking it, on the real input or a case of its own, never comes before them.

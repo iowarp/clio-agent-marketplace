@@ -25,7 +25,8 @@ again, so settling it holds up no pilot. A check earns a job before the
 pilots only when a wrong answer would change that cost, such as the geometry
 the solver built, and that job stops once the solver has built it, before
 any of the work a pilot times. Any other check, on the real input or on a
-case of its own, reads the pilots' output or runs beside them or after them.
+case of its own, reads the pilots' output or goes to the site with them or
+after them; one ready before the pilots' input waits for the pilots.
 
 - A size is what a job holds, in the units the site hands out and charges
   for (whole nodes on most, devices on some). A pilot uses all it holds, as
@@ -45,8 +46,8 @@ case of its own, reads the pilots' output or runs beside them or after them.
   site's units. Each pilot fills every unit it holds, as the real run would;
   a size the problem cannot fill is past that limit, and keeping a partly
   filled layout the same across sizes times one no real run uses. The
-  fewest units its memory fits on is only where the sizes can start, not a
-  size: whether more units finish it
+  fewest units its memory fits on is a floor under the sizes, not a size,
+  and a floor of one still starts them at two: whether more units finish it
   sooner for what they charge is what the pilots measure, so all of them go
   at once and none waits for another to show it is needed.
   The model reaches the real run's size; the farther it reaches, the larger
