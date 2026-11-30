@@ -7,14 +7,17 @@ description: Read before running an application through a site's scheduler. Its 
 
 A pilot is a short, cheap job that runs the application at the site with the
 real run's input and settings. It does two things. It shows the application
-works there: it builds, launches, reads the input and steps, so a check
-that only asks whether the application runs needs no job of its own. A check
-that answers what a pilot cannot, such as looking at the geometry the solver
-built before paying for its steps, can be worth one. And it measures how long a unit of the
-application's work takes at its size. A scaling model fitted to the pilots
-gives what the real run needs; the pilots don't run at the real run's size.
-Checks that judge the science, such as convergence or agreement with a
-reference, wait for the real run's results.
+works there: it builds, launches, reads the input, steps and writes the
+outputs the real run writes, so a check that asks whether the application
+runs, or whether its outputs read as expected, needs no job of its own: it
+reads the pilots' output. A check earns a job before the pilots only when
+its answer can change what the pilots run, such as looking at the geometry
+the solver built before paying for its steps. A check that cannot, such as
+trying a method on a case with a known answer, or judging convergence,
+runs beside the pilots or after them and never holds them up. And it
+measures how long a unit of the application's work takes at its size. A
+scaling model fitted to the pilots gives what the real run needs; the
+pilots don't run at the real run's size.
 
 - A size is what a job holds, in the units the site hands out and charges
   for (whole nodes on most, devices on some). A pilot uses all it holds, as
@@ -28,7 +31,11 @@ reference, wait for the real run's results.
   unit (going from one unit to two changes how the work communicates),
   usually doubling (2, 4, 8 of the site's units), as many as the scaling
   model has unknowns. They stay small however large the real run will be,
-  within what `describe` shows free and the limits of the queue they go to.
+  within what `describe` shows free, the limits of the queue they go to, and
+  how far this problem can split (the pieces its input can be cut into, the
+  memory each needs), read from the input once it exists. How many units
+  pay off is what the pilots measure, so no size is picked or dropped on a
+  guess of where the real run will land.
   The model reaches the real run's size; the farther it reaches, the larger
   the real run's margin.
 - Each pilot runs the real run's input when it fits its size. When it does
@@ -40,9 +47,10 @@ reference, wait for the real run's results.
 - A pilot's length comes from the application, not from the real run's
   length or a time limit: it runs past its startup and any tuning or load
   balancing (the application's documentation says whether it has one) until
-  its cost per unit of work stops trending. End it there, through its input
-  or with `cancel`. Watch it while it runs, since what it shows is what ends
-  it. A pilot killed early is fine; a pilot running long is the failure.
+  its cost per unit of work stops trending. End it there with `cancel`, or
+  through a stop its input offers that waits for that; a length set in
+  advance guesses where it is. Watch it while it runs, since what it shows
+  is what ends it. A pilot killed early is fine; a pilot running long is the failure.
 - The cost per unit of work is the mean over the settled units in wall time,
   without startup. Startup comes from the run record's `phase_timings`.
   Output and restart writes, and anything else the first units miss, come
