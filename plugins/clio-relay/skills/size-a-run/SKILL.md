@@ -14,28 +14,26 @@ unit of the application's work takes at its size. A scaling model fitted to
 the pilots gives what the real run needs; the pilots don't run at the real
 run's size.
 
-So the pilots are the first jobs at the site, and any other job there, a
-check, a calibration or a reference case, needs something they and cheaper
-sources leave open. Such a job tests one of two things. One is the
-application itself: how it defines its inputs, units, signs and outputs, and
-whether it computes them right, which its documentation, source and
-published validation settle. The other is what you supplied: the input you
-built and how you read what it writes. The input you built is the real
-run's, so it is checked on that input, in what the solver builds from it and
-in what the pilots write; how you read the outputs is checked on the
-person's own machine against a known answer, on made-up data or a local run.
-So a separate case at the site, before or after the pilots, tests nothing
-those leave open, and a check at the real run's scale is the real run, read
-as it goes. What the pilots wrote by the time they end answers whether the
-application runs there, whether its outputs read as expected and whether
-splitting its work changes them, and no pilot runs longer for it: pilots
-split the same input differently, so where they agree over the work they
-share, the split leaves the answer alone. A detail of the input that leaves
-the cost of its work alone can still change after the pilots without running
-them again, so settling it holds up no pilot. Only a check whose wrong answer
-would change the cost of the work, such as the geometry the solver builds
-from the real input, goes ahead of the pilots, and it stops once the solver
-has built it, before any of the work a pilot times.
+So the pilots are the first jobs at the site, and no check, calibration or
+reference case runs there on its own. How the application defines its inputs,
+units, signs and outputs, and whether it computes them right, its
+documentation, source and published validation settle. What you supplied is
+the input you built and how you turn what it writes into the answer. The
+input is the real run's, so it is checked in what the solver builds from it
+and in what the pilots write; how you read the outputs, and any reference or
+baseline that reading uses, is checked on the person's own machine against a
+known answer, on made-up data or a local run. A check at the real run's scale
+is the real run, read as it goes. What the pilots wrote by the time they end
+answers whether the application runs there, whether its outputs read as
+expected and whether splitting its work changes them, and no pilot runs
+longer for it: pilots split the same input differently, so where they agree
+over the work they share, the split leaves the answer alone. A detail of the
+input that leaves the cost of its work alone can still change after the
+pilots without running them again, so settling it holds up no pilot. One that
+would change the cost, such as the geometry the solver builds, shows in what
+the solver logs or writes as it starts, in the pilots or, when they run a
+smaller problem, in the real run, and a wrong one is cancelled there and
+fixed. A job of its own to build it first shows nothing that start does not.
 
 - A size is what a job holds, in the units the site hands out and charges
   for (whole nodes on most, devices on some). A pilot uses all it holds, as

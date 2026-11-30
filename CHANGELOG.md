@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.153): size-a-run: the pilots are the first site jobs, with no check, calibration or reference job of its own; a cost-changing input fault such as built geometry is read from the pilots' start (or the real run's, when pilots run a smaller problem), and how outputs are read is checked locally.
 - `clio-relay` (1.6.152): relay 2.0.0a76: JARVIS counts a login node's free cores as the lesser of the node's free cores and your own CPU limit minus your own use, so other users' load on a shared login node no longer sends every Spack check to a job.
 - `clio-relay` (1.6.151): `jarvis-package`: a recipe written for software upstream Spack lacks names versions as upstream does (release, or commit when unreleased) or as the site's installed build is named, and `install_query` pins no version the run does not need, so an existing site build matches instead of being rebuilt.
 - `clio-relay` (1.6.150): `size-a-run`: advice in a package, manual or guide on how many units to use, or where more stop paying, does not limit the pilot sizes; only how far the input can split does.
