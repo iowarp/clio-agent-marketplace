@@ -51,9 +51,13 @@ fixed. A job of its own to build it first shows nothing that start does not.
   it. They stay small however large the real run will be,
   within the limits of the queues that take those sizes (nodes idle at the
   moment change by the minute and limit none of them) and how far this
-  problem can split: the most pieces its input can be cut into,
-  read from the input once it exists, against the pieces that fill one of the
-  site's units. Advice in a package, manual or guide on how many to use, or
+  problem can split: the most pieces its input can be cut into, against the
+  pieces that fill one of the site's units. That limit comes from how the
+  application cuts its input (what part or direction it splits, and the
+  least each piece must hold, boundary layers and overlaps included), read
+  from its source or documentation and applied to what each job's input
+  holds once it exists (its cells, members or particles) and to how that
+  job arranges its pieces. Advice in a package, manual or guide on how many to use, or
   on where adding more stops paying, is not such a limit: that is what the
   pilots measure. Each pilot fills every unit it holds, as the real run would;
   a size the problem cannot fill is past that limit, and keeping a partly
