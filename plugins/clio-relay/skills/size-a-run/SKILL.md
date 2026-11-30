@@ -5,20 +5,24 @@ description: Read before running an application through a site's scheduler. Its 
 ---
 # Size a run with pilots
 
-A pilot is a short, cheap job that runs the application at the site with the
-real run's input and settings. It does two things. It shows the application
-works there: it builds, launches, reads the input, steps and writes the
-outputs the real run writes, so a check that asks whether the application
-runs, or whether its outputs read as expected, needs no job of its own: it
-reads what the pilots wrote by the time they end, and no pilot runs longer
-for it. A check earns a job before the pilots only when a wrong answer
-would leave them timing a different problem from the real run's, such as
-the geometry the solver built, seen before paying for its steps. Any other
-check leaves the pilots' rates standing whatever it shows, so it reads
-their output, or runs beside them or after them, and never holds them up. And it
-measures how long a unit of the application's work takes at its size. A
-scaling model fitted to the pilots gives what the real run needs; the
-pilots don't run at the real run's size.
+A pilot is a short, cheap job that runs the application at the site on the
+real run's problem: what sets the cost of its work (its size, resolution,
+physics, settings and outputs) is the real run's. It does two things. It
+shows the application works there: it builds, launches, reads the input,
+steps and writes the outputs the real run writes. And it measures how long a
+unit of the application's work takes at its size. A scaling model fitted to
+the pilots gives what the real run needs; the pilots don't run at the real
+run's size.
+
+So the pilots are the first jobs at the site. A check that asks whether the
+application runs, or whether its outputs read as expected, reads what the
+pilots wrote by the time they end, and no pilot runs longer for it. A detail
+of the input that leaves the cost of its work alone can still change after
+the pilots without running them again, so settling it holds up no pilot. A
+check earns a job before the pilots only when a wrong answer would change
+that cost, such as the geometry the solver built, seen before paying for its
+steps. Any other check, on the real input or on a case of its own, reads the
+pilots' output or runs beside them or after them.
 
 - A size is what a job holds, in the units the site hands out and charges
   for (whole nodes on most, devices on some). A pilot uses all it holds, as

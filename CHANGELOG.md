@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.142): `size-a-run` says a pilot needs only what sets the cost of the work to be the real run's; a detail of the input that leaves that cost alone can change after the pilots, so checking it, on the real input or a case of its own, never comes before them.
 - `clio-relay` (1.6.141): `size-a-run` gives a check a job before the pilots only when a wrong answer would leave them timing a different problem from the real run's (the geometry the solver built); any other check leaves their rates standing, so it reads their output or runs beside or after them. The named examples of other checks are gone.
 - `clio-relay` (1.6.140): `size-a-run` says the fewest units a problem's memory fits on is where pilot sizes start, not a size; whether more units finish it sooner for what they charge is what the pilots measure, so all go at once and none waits for another to show it is needed. A readout check reads what the pilots wrote by the time they end, and no pilot runs longer for it.
 - `clio-relay` (1.6.139): `size-a-run` says a check gets a job before the pilots only when its answer can change what they run (viewing the built geometry); one that cannot, such as a method on a known-answer case or a convergence check, runs beside or after them; output readout is checked on the pilots' own output. Pilot sizes are bounded by how far the problem can split, read from its input, never picked or dropped on a guess of the real run's size; a pilot ends on `cancel` or a stop that waits for its rate to settle, not a length set in advance.
