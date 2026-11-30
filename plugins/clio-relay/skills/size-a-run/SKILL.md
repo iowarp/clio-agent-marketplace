@@ -55,7 +55,9 @@ has built it, before any of the work a pilot times.
   moment change by the minute and limit none of them) and how far this
   problem can split: the most pieces its input can be cut into,
   read from the input once it exists, against the pieces that fill one of the
-  site's units. Each pilot fills every unit it holds, as the real run would;
+  site's units. Advice in a package, manual or guide on how many to use, or
+  on where adding more stops paying, is not such a limit: that is what the
+  pilots measure. Each pilot fills every unit it holds, as the real run would;
   a size the problem cannot fill is past that limit, and keeping a partly
   filled layout the same across sizes measures one no real run uses. The
   fewest units its memory fits on is a floor under the sizes, not a size,
