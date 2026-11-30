@@ -21,14 +21,14 @@ time they end, and no pilot runs longer for it. Pilots that run the same
 input split it differently, so where they agree over the work they share,
 the split leaves the answer alone. A detail of the input that leaves the cost
 of its work alone can still change after the pilots without running them
-again, so settling it holds up no pilot. A check earns a job before the
-pilots only when a wrong answer would change that cost, such as the geometry
-the solver built, and that job stops once the solver has built it, before
-any of the work a pilot times. Any other check, on the real input or on a
-case of its own such as a reference with a known answer, judges the results,
-and the pilots' rate holds whatever it finds: it reads the pilots' output or
-goes to the site with them or after them, never ahead of them, however small
-or ready it is.
+again, so settling it holds up no pilot. A check needs a job of its own
+at the site only when the pilots' output cannot answer it and nothing cheaper
+can run it; when it runs, before or after them, does not decide that. A case
+small enough for the person's own machine, such as a reference with a known
+answer, runs there; a check at the real run's scale is the real run, read as
+it goes. The one that comes before the pilots is a check whose wrong answer
+would change the cost of the work, such as the geometry the solver built, and
+it stops once the solver has built it, before any of the work a pilot times.
 
 - A size is what a job holds, in the units the site hands out and charges
   for (whole nodes on most, devices on some). A pilot uses all it holds, as
