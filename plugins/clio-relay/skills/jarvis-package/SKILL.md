@@ -114,6 +114,10 @@ makes the repository stand alone.
   `outputs`, `progress`, `provenance` and `selftest`, plus `service` for a
   service. A missing part refuses the package and names it. `title` is
   optional. The install is not a contract part: it lives in the menu (below).
+  `selftest` is a tiny case showing that the package launches the program and
+  that its progress and output parts read it. It is for whoever writes or
+  changes the package, on a site where that copy has not run yet; once it
+  has, a study's pilots show the same.
 - Write `sizing` so an agent can size a run against a partition: `ranks`
   names the problem's own parallel units (k-points, pools, images, domains,
   the process grid) and how the rank count and each decomposition control
