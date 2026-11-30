@@ -137,7 +137,12 @@ makes the repository stand alone.
   JARVIS installs the software. `spack`, the method for every application,
   takes a Spack spec as `install_query`. A spec on the `mpi` virtual, with no
   MPI pinned, reuses the site's MPI. Upstream Spack's recipe, when it has
-  one, finds software the site already built, as `wrf` does. A recipe that
+  one, finds software the site already built, as `wrf` does. A recipe written
+  in `_spack/` for software upstream Spack lacks names each version as upstream
+  does (its release, or its commit when unreleased) or as the site's installed
+  build of it is named in `describe`, and `install_query` pins no version the
+  run does not need, so a build the site already has matches rather than being
+  built again. A recipe that
   fails for the variants needed can be subclassed in the repository's
   `_spack/` with only the fault fixed, as clio-jarvis's `warpx` recipe does,
   and listed in `install_repos` (relative to the package directory,

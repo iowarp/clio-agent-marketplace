@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.151): `jarvis-package`: a recipe written for software upstream Spack lacks names versions as upstream does (release, or commit when unreleased) or as the site's installed build is named, and `install_query` pins no version the run does not need, so an existing site build matches instead of being rebuilt.
 - `clio-relay` (1.6.150): `size-a-run`: advice in a package, manual or guide on how many units to use, or where more stop paying, does not limit the pilot sizes; only how far the input can split does.
 - `clio-relay` (1.6.149): `size-a-run` says what a check job tests (the application, settled by its documentation, source and published validation; or what you supplied, checked on the real input, its pilots and a local known answer), so a separate case at the site tests nothing those leave open; pilots are at least one more size than the model's unknowns, chosen at the start and all submitted at once, also to queues that run one job at a time; pilot inputs keep the real run's length and end by `cancel`; one-solve runs pilot smaller whole solves. `use-relay`: idle nodes cap no job's size. `jarvis-package`: `sizing` gives a memory floor and the most pieces, not the fewest ranks; nodes fill cores or devices.
 - `clio-relay` (1.6.148): `size-a-run` and `use-relay` apply to any scheduler job, whatever it is for; a check is its own site job only when the application's documentation or source, a local calculation or run, and the pilots' output cannot settle it; nodes idle at the moment no longer limit the pilot sizes.
