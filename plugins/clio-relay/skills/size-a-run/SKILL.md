@@ -15,14 +15,20 @@ the pilots gives what the real run needs; the pilots don't run at the real
 run's size.
 
 So the pilots are the first jobs at the site, and no check, calibration or
-reference case runs there on its own. How the application defines its inputs,
+reference case runs there that the pilots' output or a local run can answer.
+How the application defines its inputs,
 units, signs and outputs, and whether it computes them right, its
 documentation, source and published validation settle. What you supplied is
 the input you built and how you turn what it writes into the answer. The
 input is the real run's, so it is checked in what the solver builds from it
 and in what the pilots write; how you read the outputs, and any reference or
 baseline that reading uses, is checked on the person's own machine against a
-known answer, on made-up data or a local run. A check at the real run's scale
+known answer, on made-up data or a local run. A local run needs the
+application there: where that machine lacks it and can install or build it,
+install it there as any tool is installed and run the reference at a size the
+machine holds. Only when that machine cannot run the application or hold the
+reference does it go to the site, as a job of its own after the pilots, sized
+from them. A check at the real run's scale
 is the real run, read as it goes. What the pilots wrote by the time they end
 answers whether the application runs there, whether its outputs read as
 expected and whether splitting its work changes them, and no pilot runs
@@ -74,9 +80,14 @@ fixed. A job of its own to build it first shows nothing that start does not.
   share as fits.
 - Submit all the pilots at the start, on resources no other job shares
   (`resources.exclusive_node_use: true`) so each one's timings are its own.
-  A queue that runs one of a person's jobs at a time runs them one after
-  another, and one that holds only so many waiting takes the rest as places
-  free; neither drops a size.
+  Every queue on the same kind of node whose limits and policy take a short
+  pilot that nothing interrupts is a place for a size, so when one cannot
+  take them all, spread the sizes over them. A queue's limit on how many of a
+  person's jobs run or wait counts only its own jobs: one that runs one at a
+  time still takes them all and runs them one after another, and one that
+  holds only so many takes what it holds now and the rest as places free
+  there. No size is dropped, or held back while another place for it has
+  room.
 - A pilot's length comes from the application, not from the real run's
   length or a time limit: it runs past its startup and any tuning or load
   balancing (the application's documentation says whether it has one) until

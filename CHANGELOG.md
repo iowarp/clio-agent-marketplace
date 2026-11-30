@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.158): size-a-run: a reference or calibration with no local solver installs the application on the person's machine and runs there; only one that machine cannot run or hold goes to the site, after the pilots and sized from them. Pilots spread over every queue on the same kind of node that takes an uninterrupted short pilot, each queue's job limits counting only its own jobs, so no size waits while another place for it has room.
 - `clio-relay` (1.6.157): size-a-run: how far a problem can split is the application's own way of cutting its input (what part or direction it splits and the least each piece must hold, boundary layers and overlaps included), from its source or documentation, applied to what each job's input holds (cells, members or particles) and how that job arranges its pieces.
 - `clio-relay` (1.6.156): server: relay 2.0.0a77 (jarvis-cd df64eecc: a Spack check never timed at a site runs niced on the login host within your limits and records its time; checks timed long, busy hosts and builds still go to a compute job).
 - `clio-relay` (1.6.155): use-relay, jarvis-package: reuse wording from review (fitting builds of any kind, when the installed list is present; upstream or `_spack/` recipe only when none fits; site holdings weigh in only when several applications suit the request).
