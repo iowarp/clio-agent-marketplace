@@ -11,11 +11,11 @@ works there: it builds, launches, reads the input, steps and writes the
 outputs the real run writes, so a check that asks whether the application
 runs, or whether its outputs read as expected, needs no job of its own: it
 reads what the pilots wrote by the time they end, and no pilot runs longer
-for it. A check earns a job before the pilots only when
-its answer can change what the pilots run, such as looking at the geometry
-the solver built before paying for its steps. A check that cannot, such as
-trying a method on a case with a known answer, or judging convergence,
-runs beside the pilots or after them and never holds them up. And it
+for it. A check earns a job before the pilots only when a wrong answer
+would leave them timing a different problem from the real run's, such as
+the geometry the solver built, seen before paying for its steps. Any other
+check leaves the pilots' rates standing whatever it shows, so it reads
+their output, or runs beside them or after them, and never holds them up. And it
 measures how long a unit of the application's work takes at its size. A
 scaling model fitted to the pilots gives what the real run needs; the
 pilots don't run at the real run's size.
