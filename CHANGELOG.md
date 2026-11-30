@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.156): server: relay 2.0.0a77 (jarvis-cd df64eecc: a Spack check never timed at a site runs niced on the login host within your limits and records its time; checks timed long, busy hosts and builds still go to a compute job).
 - `clio-relay` (1.6.155): use-relay, jarvis-package: reuse wording from review (fitting builds of any kind, when the installed list is present; upstream or `_spack/` recipe only when none fits; site holdings weigh in only when several applications suit the request).
 - `clio-relay` (1.6.154): use-relay, jarvis-package: what the site already has (its JARVIS packages and installed software) is read before anything is written and is reused when it fits; install_query names only the variants or version bounds the run needs, so JARVIS offers the site's build whatever a recipe calls its version (replaces 1.6.151's recipe-naming rule).
 - `clio-relay` (1.6.153): size-a-run: the pilots are the first site jobs, with no check, calibration or reference job of its own; a cost-changing input fault such as built geometry is read from the pilots' start (or the real run's, when pilots run a smaller problem), and how outputs are read is checked locally.
