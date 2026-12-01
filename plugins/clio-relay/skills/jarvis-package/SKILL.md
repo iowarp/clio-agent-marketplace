@@ -175,11 +175,14 @@ makes the repository stand alone.
   `mul`, `add` or `ceil_div`, whose operands are numbers, parameter names or
   more arithmetic: frames that include the first are
   `{add: [{div: [nsteps, nstout]}, 1]}`.
-- Where a run's science can be seen as it goes, give the package an output a
-  live view can follow, so the person, and you, can check it while it runs. A
-  snapshots output gives its `reader`, `follow` and `display`; write each
-  frame whole, then go straight on. The run never waits for a viewer (see
-  `use-relay`).
+- Give the package the output a live view follows (see `use-relay`, "A view
+  of the run"), so the person, and you, can check the run as it goes. When
+  the program writes it through its own input, the case turns it on, and the
+  package takes where it lands, and how many steps apart, from parameters. A
+  snapshots output gives its `reader`, `follow` and `display`. `follow.signal`
+  is `reader-time-steps` when the reader finds new steps in one file or
+  directory, `file-count` for a glob of one file per frame, and `mtime` for a
+  file reread whole when it changes. The run never waits for a viewer.
 - `progress.step_pattern` matches a line the program prints on the
   package's stdout as it goes, saying how far it has got, with a named group
   `step`; it need not come at every step. `done_pattern` matches its last

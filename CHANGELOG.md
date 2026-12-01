@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.162): use-relay, jarvis-package: a run that computes over a space has its state across the domain as its live view, opened in ParaView as the run writes it, through the program's own output option in a format ParaView reads; a chart of a value reduced from it sits beside the view, not in its place; the plan says what the view shows and how often and finely it is written; the package names the `follow` signals.
 - `clio-relay` (1.6.161): server: relay 2.0.0a78 (jarvis-cd 87a44d6e: an install_query of `name@version/hash` matches the site build that hash names, and a reused site Spack build loads through the recipe repos archived in its install; a failed JARVIS step that submitted nothing reports which step failed on which host, not a refused submission; answering a JARVIS setup or update ask resumes the install by the spec it recorded).
 - `clio-relay` (1.6.160): jarvis-package: a build's hash and prefix belong to one site, so `install_query` leaves them out and JARVIS names the matching site builds it offers.
 - `clio-relay` (1.6.159): jarvis-package: `install_query` names a Spack package; a fitting build on the site matches only under the name it carries, which can be any name the application goes by (project, repository, program) in any namespace, so the installed list is read under each of them before a recipe is written.
