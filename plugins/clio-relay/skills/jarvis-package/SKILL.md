@@ -179,7 +179,8 @@ makes the repository stand alone.
   of the run"), so the person, and you, can check the run as it goes. When
   the program writes it through its own input, the case turns it on, and the
   package takes where it lands, and how many steps apart, from parameters. A
-  snapshots output gives its `reader`, `follow` and `display`. `follow.signal`
+  snapshots output gives its `reader` (a ParaView reader's name), `follow` and
+  `display`. `follow.signal`
   is `reader-time-steps` when the reader finds new steps in one file or
   directory, `file-count` for a glob of one file per frame, and `mtime` for a
   file reread whole when it changes. The run never waits for a viewer.

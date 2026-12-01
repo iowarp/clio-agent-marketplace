@@ -168,10 +168,10 @@ guarded site. Anything else, answers included, goes through `exec` with
   ends the linger at once and frees the nodes; the view keeps its last
   picture, and relay's own confirm asks the person. Otherwise the linger ends
   by itself.
-- A run does not wait for its viewer. A package whose output a live view
-  follows writes each step whole as it comes (to a temporary name, then
-  renamed) and goes straight on: the view reads whatever is on disk when it
-  attaches, so early steps are not lost. A ready marker, a gate or a pause
+- A run does not wait for its viewer. Its steps land as the program writes
+  them, or as package code converts each finished one (to a temporary name,
+  then renamed), and the run goes straight on: the view reads whatever is on
+  disk when it attaches, so early steps are not lost. A ready marker, a gate or a pause
   that holds the run until a view attaches stalls it when none does, and a
   timeout that fails it then fails a good run. Anything a package does wait
   on is best judged by progress, not by a time limit: it says what it waits
@@ -235,8 +235,8 @@ run writes it. A value reduced from it (a probe's signal, a spectrum, a
 residual) shows less: a chart of it sits beside the view, not in its place. A
 run with no space, such as a circuit, has its series as its view. Most
 programs write their state through an output option in their own input; their
-documentation names it and its formats, and the view needs one ParaView
-reads. In the plan the person approves, say what the view shows and how often
+documentation names it and its formats. The view needs one ParaView reads,
+or package code that converts each finished step to one. In the plan the person approves, say what the view shows and how often
 and how finely it is written, in the program's own terms, so writing it takes
 a small share of the run's time and disk. The package gives it as a snapshots
 output (see `jarvis-package`). When you are woken, look at the view (its
