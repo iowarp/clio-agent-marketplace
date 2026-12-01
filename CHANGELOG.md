@@ -1096,12 +1096,12 @@ plugins; every plugin with domain content carries the skill-literal lint.
   `mechanical-testing`, `fatigue` and `fea-methods`. `abaqus` is the Abaqus
   program plugin with Tosca, the topology views, the `abaqus-topology` catalog
   (instance values scrubbed) and `abaqus_engineer`.
-- Skill merges: inconel-718 removed; pbf-lb â†’ am-process-parameters;
-  surface-finishing â†’ post-processing; microstructure-characterization â†’
-  microstructure; porosity-analysis â†’ xct; fatigue-testing â†’
-  mechanical-testing; mts-test-systems â†’ load-frame-capability;
-  scientific-plotting â†’ data-visualization; research-methodology â†’
-  experimental-design; formulate-abaqus-package â†’ abaqus.
+- Skill merges: inconel-718 removed; pbf-lb → am-process-parameters;
+  surface-finishing → post-processing; microstructure-characterization →
+  microstructure; porosity-analysis → xct; fatigue-testing →
+  mechanical-testing; mts-test-systems → load-frame-capability;
+  scientific-plotting → data-visualization; research-methodology →
+  experimental-design; formulate-abaqus-package → abaqus.
 - `scientific-method` is part of the CLIO Science base, with domain-neutral
   examples; Factorio's own process skills moved into `factorio`.
 - EarthScope 0.6.0: `earthscope-skills` is renamed `earthscope` (an L2 source
@@ -1127,7 +1127,7 @@ plugins; every plugin with domain content carries the skill-literal lint.
   0.6.13 did for the blueprint agents; `create-diagram` covers choice and review.
 - HDF5 guidance lives in the `hdf5` plugin (1.1.0) as one `hdf5` skill by the
   HDF5 team: a router plus 22 guides under `references/`, audited against HDF5
-  2.0â€“2.2 and h5py 3.12â€“3.16 (from iowarp/clio-agent#1736, which proposed it
+  2.0–2.2 and h5py 3.12–3.16 (from iowarp/clio-agent#1736, which proposed it
   as a CLIO built-in). Every agent that adds `hdf5` gets it. `data-semantics`
   (0.2.0) drops its 21 older `hdf5-*` skills, and its HDF5 subagent loads the
   new guides, `references/clio_core_ingest.md` for clio-core ingest.
@@ -1348,7 +1348,7 @@ inference and both OPAL demonstrations remain separate live acceptance work.
   `catalogs/earthscope-stations/`): a `StationMap` (aliasing `clio.map.v1`)
   and a multi-select `StationPicker` (aliasing `ChoicePicker`), alongside the
   Basic `Text`/`Column`/`Row`/`Button` components, delivering a structured
-  `earthscope.stations.selected` domain event â€” no clio-agent or gact-tui
+  `earthscope.stations.selected` domain event — no clio-agent or gact-tui
   source change required. See `earthscope-single-agent/README.md`'s "Custom
   A2UI catalogs" section for how a pack author adds one.
 - Factorio Flat can prepare existing PDFs as bounded Docling text, structured
