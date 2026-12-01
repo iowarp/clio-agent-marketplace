@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.165): use-relay: the plan says how often and how finely the view is written through to the run's end.
 - `clio-relay` (1.6.164): jarvis-package, use-relay: a live view's `path` names its files as the program does, from parameters every run sets, with a glob over parts from inside the input or made up by the program, narrow enough to leave out companions; a caller-typed path leaves the view off; follow signals tied to `path_kind`; any `mtime` output has no `every`; every run writes the view, pilots too.
 - `clio-relay` (1.6.163): use-relay, jarvis-package: a followed run's steps land as the program writes them, or as package code converts each finished one (temporary name, then renamed), so a program's own ParaView-readable files are followed as it writes them; a `reader` is a ParaView reader's name.
 - `clio-relay` (1.6.162): use-relay, jarvis-package: a run that computes over a space has its state across the domain as its live view, opened in ParaView as the run writes it, through the program's own output option in a format ParaView reads; a chart of a value reduced from it sits beside the view, not in its place; the plan says what the view shows and how often and finely it is written; the package names the `follow` signals.

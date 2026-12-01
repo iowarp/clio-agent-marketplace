@@ -237,8 +237,8 @@ run with no space, such as a circuit, has its series as its view. Most
 programs write their state through an output option in their own input; their
 documentation names it and its formats. The view needs one ParaView reads,
 or package code that converts each finished step to one. In the plan the person approves, say what the view shows and how often
-and how finely it is written, in the program's own terms, so writing it takes
-a small share of the run's time and disk. The package gives it as a snapshots
+and how finely it is written through to the run's end, in the program's own
+terms, so writing it takes a small share of the run's time and disk. The package gives it as a snapshots
 output (see `jarvis-package`). Every run writes it, pilots too: a pilot shows
 that the view opens and what writing it costs. When you are woken, look at the view (its
 `capture`) as the person does.
