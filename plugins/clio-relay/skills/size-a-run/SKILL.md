@@ -98,9 +98,9 @@ of its own to build it first shows nothing that start does not.
 - A pilot's length comes from the application, not from the real run's
   length or a time limit: it runs past its startup and any tuning or load
   balancing (the application's documentation says whether it has one) until
-  its cost per unit of work stops trending. End it there with `cancel`, or
-  with a stop the application takes while it runs when it writes its outputs
-  only on a clean end; a step count or time limit set short in advance guesses where that is, so the
+  its cost per unit of work stops trending. End it there with `cancel`; when
+  the application takes a request to end cleanly, its package's own `stop()`
+  sends it and `cancel` runs that first (see `jarvis-package`); a step count or time limit set short in advance guesses where that is, so the
   input keeps the real run's length and the time limit is only a cap past
   where it should settle. A run that is one solve with no repeating unit has
   no rate to settle partway: its pilots are whole solves of smaller problems

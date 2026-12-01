@@ -130,7 +130,11 @@ makes the repository stand alone.
   nodes. Say there which input sets how much work a run does, how long
   the application's startup, tuning or load balancing lasts before its cost
   per unit of work settles, and which parts write output or change cost as
-  the run goes, so a pilot can end once it settles (see `size-a-run`). Write no node or
+  the run goes, so a pilot can end once it settles (see `size-a-run`). When
+  the application takes a request to end cleanly while it runs (a signal, a
+  file it watches; its documentation says), the package defines its own
+  `stop()` to send it, and `cancel` runs that before the scheduler cancels
+  the job. Write no node or
   rank count as a default or an example: the case's numbers live in its
   input, and the machine's in `describe`.
 - The menu's `install_method`, `install_query` and `install_repos` say how

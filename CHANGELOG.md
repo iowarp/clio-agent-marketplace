@@ -46,6 +46,7 @@
 
 ### Changed
 
+- clio-relay 1.6.176: a package defines its own `stop()` to send the application's request to end cleanly, so `cancel` ends a settled pilot cleanly; pilots are sent with `pilot: true` (jarvis-package, size-a-run, use-relay).
 - `paraview` (1.0.14): paraview-scenes: `open_view` takes the `view` a run lists with its output whole (its path, `reader` and `follow`), and a finished output opened elsewhere the same `view` with only its path changed; ParaView's own pick for a file's extension can open it and leave out arrays it cannot read.
 - `clio-relay` (1.6.175): server: relay 2.0.0a82 (jarvis-cd d7afeb64: a job's cancel runs the pipeline's own stop when a package declares one, waits for the job to end, then releases its nodes, else the scheduler cancels it; a run with `pilot: true` says on its approval that it ends when its rate settles, so the agent's cancel of it asks nothing more). use-relay: what `cancel` does and when a pilot is cancelled.
 - `clio-relay` (1.6.174): server: relay 2.0.0a81 (what a site, a scheduler or an app printed reaches the agent whole in every refusal, status and describe fact; only relay's own document lines are dropped, and the Globus Compute output tail says when it is a tail).
