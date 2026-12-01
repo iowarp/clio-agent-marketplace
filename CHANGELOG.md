@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.172): server: relay 2.0.0a79 (jarvis-cd 2408035f: a rank given more than one core is bound to its own cores in its MPI launcher's terms, its OpenMP threads one per core, and the binding is in the launch record; a rank wider than one CPU package under Open MPI is left unbound on its node and OpenMP pins its threads).
 - `clio-relay` (1.6.171): jarvis-package: the package publishes the output a live view follows from the run's start, and the pilot shows whether it follows; held back until the end, it gives no view. size-a-run: how far a problem can split is worked out with the program's own arithmetic before the pilot sizes are chosen.
 - `clio-relay` (1.6.170): jarvis-package: the live view follows the program's own output from the point it says a step is finished (or closed per-step files, or per-step conversion); file locks and open-for-write marks are named as what can trip it, the pilot shows whether it follows, and where nothing can be followed the plan says so and the person chooses.
 - `clio-relay` (1.6.169): jarvis-package: a live view is readable while the run writes, not published at the end; it follows an open file only where program and reader both support reading during writing, otherwise closed per-step outputs or per-step conversion.
