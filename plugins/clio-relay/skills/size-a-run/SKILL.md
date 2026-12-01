@@ -26,7 +26,11 @@ baseline that reading uses, is checked on the person's own machine against a
 known answer, on made-up data or a local run. A local run needs the
 application there: where that machine lacks it and can install or build it,
 install it there as any tool is installed and run the reference at a size the
-machine holds. Only when that machine cannot run the application or hold the
+machine holds. A build there of the same source is the same application,
+whatever its platform, compiler or parallel library and however many
+processes that machine runs it on; how the site's own build behaves is what
+the pilots show, so a reference that ran there does not run again at the
+site. Only when that machine cannot run the application or hold the
 reference does it go to the site, as a job of its own after the pilots, sized
 from them. A check at the real run's scale
 is the real run, read as it goes. What the pilots wrote by the time they end

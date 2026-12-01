@@ -46,6 +46,7 @@
 
 ### Changed
 
+- clio-relay 1.6.188: size-a-run: a local build of the same source is the same application whatever its platform, compiler, parallel library or process count; how the site's own build behaves is what the pilots show, so a reference that ran locally does not run again at the site.
 - clio-relay 1.6.187: use-relay: how the program writes its state (output options and formats, when each file is complete enough to read, the requests it takes while running) is found while planning from its documentation and source, and the plan names the output the view follows; where nothing can be followed, the person chooses in the plan's questions, since a plan that falls back to a view after the run has chosen for them.
 - clio-relay 1.6.186: use-relay: a program may take a request while running to write its state now, which its source shows; a view opened only after the run ends follows nothing; where nothing the program writes can be followed while it runs, the plan says so and the person chooses a changed build, a view after the run, or none.
 - clio-relay 1.6.185: server: relay 2.0.0a84 (jarvis-cd 3504c632: a spec the package refuses, a missing required parameter included, returns as invalid_spec in the package's own words before any card or spend ask; an unreviewed package asks its review first, then checks). jarvis-package: check_config runs before the person is asked and may read a file its configuration names to check the run's values against that input; a check left to start fails only after the yes and the queue.
