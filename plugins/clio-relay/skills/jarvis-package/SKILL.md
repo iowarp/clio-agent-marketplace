@@ -89,7 +89,12 @@ makes the repository stand alone.
   `queue` as the clio-jarvis packages have them, and JARVIS calls `start`,
   `stop` and `clean`. An
   optional `check_config(self, config)` raises on a configuration the
-  program would reject, before any job starts.
+  program would reject, before the person is asked or any job starts, and its
+  message reaches you as the refusal's own words. It writes nothing, but it
+  may read a file the configuration names (the input on the site's shared
+  file system) to check the run's values against what that input sets. A
+  check left to `start` fails only after the person has said yes and the job
+  has waited in the queue.
 - Take the application's input as a parameter naming a file (`script`, say,
   or `input` for a bundle unpacked into the run directory). A run sets it to
   the name of a job input, and relay puts that file in place (see `use-relay`).
