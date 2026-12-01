@@ -223,7 +223,10 @@ makes the repository stand alone.
   the first pilot, from source or documentation showing how finished output
   can be read while the program runs, or from a small run that shows it;
   the pilot then shows the view following at its size, not whether there is
-  one. Where that shows no output can be followed, the plan says so, and
+  one. A program can write its state more than one way (several outputs or
+  formats, or a request it takes to write one now: a signal, a control file,
+  a command), and one it rewrites in place says nothing of the others. Where
+  none of them can be followed, the plan says so, and
   the person chooses what gives the view (a setting or format that writes
   step by step, a run split at restarts) or goes without it.
 - `progress.step_pattern` matches a line the program prints on the

@@ -109,14 +109,19 @@ of its own to build it first shows nothing that start does not.
   no rate to settle partway: its pilots are whole solves of smaller problems
   of the same kind. Watch its rate and its view while it runs, since
   what they show is what ends it. A pilot killed early is fine; a pilot running long is the failure.
+- What the input turns on (a solver option, an output, a probe, a parallel
+  setting) can meet a known fault in the build it runs on: the application's
+  issue tracker, release notes and source say which, and which pairings
+  bring it out. A fault that stops the run or spoils the answer does so in
+  the pilots and the real run alike, so the input the pilots run already
+  avoids it, by a choice the fault leaves alone or, cheapest, by leaving out
+  an option the answer can do without.
 - A pilot that fails ran the real run's input, so the real run would fail the
   same way, and what clears it is a change to the real run that the next
-  pilots carry. Its log and run record say where it stopped. The
-  application's issue tracker, release notes and source say whether that
-  matches a known fault in what the input turns on there (a solver option, an
-  output, a probe, a parallel setting), and an option the answer can do
-  without is the cheapest to leave out. A job that tries such a change is a
-  pilot like the others, with the same input and sizes and each unit filled.
+  pilots carry. Its log and run record say where it stopped, and the same
+  sources say whether that matches a known fault. A job that tries such a
+  change is a pilot like the others, with the same input and sizes and each
+  unit filled.
 - The cost per unit of work is the mean wall time over the settled part of
   the work, without startup: the time before it settled, from the run's
   progress and the run record's `phase_timings`. Output and restart writes,

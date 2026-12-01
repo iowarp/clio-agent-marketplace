@@ -46,6 +46,7 @@
 
 ### Changed
 
+- clio-relay 1.6.181: size-a-run: what the input turns on can meet a known fault in the build (tracker, release notes, source say which and which pairings bring it out); one that stops the run or spoils the answer does so in pilots and real run alike, so the pilots' input already avoids it. jarvis-package: a program can write its state more than one way (outputs, formats, a request to write one now), and one rewritten in place says nothing of the others; only when none can be followed does the plan say so.
 - clio-relay 1.6.180: size-a-run: a failed pilot means the real run fails the same way, so its fix changes the real run and the next pilots carry it; the application's tracker, release notes and source say whether the stop matches a known fault in what the input turns on, an option the answer can do without being the cheapest to leave out; a job trying such a change is a pilot like the others.
 - clio-relay 1.6.179: the live view shows a state over a space in the case's coordinates, units and axes, with each per-process or per-device piece placed where it lies (jarvis-package); it is written at a wall-clock pace that suits watching rather than a frame count spread over the run, and each run's own listed view is opened as it starts, a copy following nothing (use-relay); a pilot's rate settles over several measurements and, where its view is written as it goes, the pilot ends only once the view has followed a frame after its first (size-a-run).
 - `paraview` (1.0.15): paraview-scenes: a downloaded copy follows nothing; `open_view` on a growing source attaches where the run writes it as soon as the run starts.
@@ -1095,12 +1096,12 @@ plugins; every plugin with domain content carries the skill-literal lint.
   `mechanical-testing`, `fatigue` and `fea-methods`. `abaqus` is the Abaqus
   program plugin with Tosca, the topology views, the `abaqus-topology` catalog
   (instance values scrubbed) and `abaqus_engineer`.
-- Skill merges: inconel-718 removed; pbf-lb → am-process-parameters;
-  surface-finishing → post-processing; microstructure-characterization →
-  microstructure; porosity-analysis → xct; fatigue-testing →
-  mechanical-testing; mts-test-systems → load-frame-capability;
-  scientific-plotting → data-visualization; research-methodology →
-  experimental-design; formulate-abaqus-package → abaqus.
+- Skill merges: inconel-718 removed; pbf-lb â†’ am-process-parameters;
+  surface-finishing â†’ post-processing; microstructure-characterization â†’
+  microstructure; porosity-analysis â†’ xct; fatigue-testing â†’
+  mechanical-testing; mts-test-systems â†’ load-frame-capability;
+  scientific-plotting â†’ data-visualization; research-methodology â†’
+  experimental-design; formulate-abaqus-package â†’ abaqus.
 - `scientific-method` is part of the CLIO Science base, with domain-neutral
   examples; Factorio's own process skills moved into `factorio`.
 - EarthScope 0.6.0: `earthscope-skills` is renamed `earthscope` (an L2 source
@@ -1126,7 +1127,7 @@ plugins; every plugin with domain content carries the skill-literal lint.
   0.6.13 did for the blueprint agents; `create-diagram` covers choice and review.
 - HDF5 guidance lives in the `hdf5` plugin (1.1.0) as one `hdf5` skill by the
   HDF5 team: a router plus 22 guides under `references/`, audited against HDF5
-  2.0–2.2 and h5py 3.12–3.16 (from iowarp/clio-agent#1736, which proposed it
+  2.0â€“2.2 and h5py 3.12â€“3.16 (from iowarp/clio-agent#1736, which proposed it
   as a CLIO built-in). Every agent that adds `hdf5` gets it. `data-semantics`
   (0.2.0) drops its 21 older `hdf5-*` skills, and its HDF5 subagent loads the
   new guides, `references/clio_core_ingest.md` for clio-core ingest.
@@ -1347,7 +1348,7 @@ inference and both OPAL demonstrations remain separate live acceptance work.
   `catalogs/earthscope-stations/`): a `StationMap` (aliasing `clio.map.v1`)
   and a multi-select `StationPicker` (aliasing `ChoicePicker`), alongside the
   Basic `Text`/`Column`/`Row`/`Button` components, delivering a structured
-  `earthscope.stations.selected` domain event — no clio-agent or gact-tui
+  `earthscope.stations.selected` domain event â€” no clio-agent or gact-tui
   source change required. See `earthscope-single-agent/README.md`'s "Custom
   A2UI catalogs" section for how a pack author adds one.
 - Factorio Flat can prepare existing PDFs as bounded Docling text, structured
