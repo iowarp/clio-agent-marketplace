@@ -225,11 +225,15 @@ makes the repository stand alone.
   can be read while the program runs, or from a small run that shows it;
   the pilot then shows the view following at its size, not whether there is
   one. A program can write its state more than one way (several outputs or
-  formats, or a request it takes to write one now: a signal, a control file,
-  a command), and one it rewrites in place says nothing of the others. Where
-  none of them can be followed, the plan says so, and
+  formats, or a request it takes while running to write one now: a signal it
+  catches, a file it checks between steps, a command), and one it rewrites in
+  place says nothing of the others. Its documentation names its outputs; its
+  source shows the requests it takes (the signals it handles, the files it
+  looks for). Changing the program's source to add a view builds a different
+  program from the one the person named, which every site then has to build
+  and trust. Where none of them can be followed, the plan says so, and
   the person chooses what gives the view (a setting or format that writes
-  step by step, a run split at restarts) or goes without it.
+  step by step, a run split at restarts, a changed build) or goes without it.
 - `progress.step_pattern` matches a line the program prints on the
   package's stdout as it goes, saying how far it has got, with a named group
   `step`; it need not come at every step. `done_pattern` matches its last
