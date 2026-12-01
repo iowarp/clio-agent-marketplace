@@ -502,9 +502,14 @@ else as a site skill with `rg skill set`.
 
 ## Stop a service, clean a site
 
-`cancel(operation=...)` stops a service or cancels a job. Relay confirms a
-stop with the person itself, naming the service and the nodes it releases, so
-a question of your own before `cancel` asks the person twice.
+`cancel(operation=...)` stops a service or ends a job. For a job, JARVIS
+first runs the pipeline's own stop when one of its packages declares one,
+waits up to two minutes for the job to end, and then releases the nodes;
+otherwise the scheduler cancels it. A pilot run carries `pilot: true` in its
+spec, and its approval says it ends when its rate settles, so `cancel` it
+yourself once it has settled: nothing more is asked. Relay confirms any other
+cancel with the person itself, naming the job or the service and what it
+releases, so a question of your own before `cancel` asks the person twice.
 
 `site_clean(site=...)` removes relay's deployment from a site, so the next use
 deploys it again. It asks the person first and keeps the site's Spack store
