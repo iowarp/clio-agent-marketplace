@@ -60,6 +60,7 @@ inside it carry the same name:
 
 ```
 <repo>/                        the directory you copy to the site and add
+  pyproject.toml               [project].dependencies: what the code imports
   schemas/                     a copy of clio-jarvis's schemas/
   <repo>/
     __init__.py
@@ -259,7 +260,12 @@ makes the repository stand alone.
 checks the package statically on this machine and names the part at fault;
 `python -m <repo> describe <package>` prints what relay reads. The program,
 its self-test and its unit tests need the site's software, so they run on the
-site.
+site. On the site the package code runs in JARVIS's own Python, which has
+jarvis-cd and nothing of this machine's: `pyproject.toml` names in
+`[project].dependencies` every module the repository's code imports beyond
+jarvis-cd and the standard library (the copied `_contract` imports `pyyaml`
+and `jsonschema`), and relay shows them in the package's review and installs
+them there once it is approved.
 
 The outer `<repo>/` directory reaches the site with `files`, into the
 person's space there, and `packages(op="add", site=..., path="<that directory
