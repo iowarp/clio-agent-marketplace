@@ -69,7 +69,8 @@ of its own to build it first shows nothing that start does not.
   least each piece must hold, boundary layers and overlaps included), read
   from its source or documentation and applied to what each job's input
   holds once it exists (its cells, members or particles) and to how that
-  job arranges its pieces. Advice in a package, manual or guide on how many to use, or
+  job arranges its pieces, with the program's own arithmetic, before the
+  sizes are chosen. Advice in a package, manual or guide on how many to use, or
   on where adding more stops paying, is not such a limit: that is what the
   pilots measure. Each pilot fills every unit it holds, as the real run would;
   a size the problem cannot fill is past that limit, and keeping a partly

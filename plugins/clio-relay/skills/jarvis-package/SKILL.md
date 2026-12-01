@@ -198,8 +198,10 @@ makes the repository stand alone.
   by step; or package code converts each finished step. A reader can still
   trip the writer, or fail to open the file, through file locks or
   open-for-write marks (HDF5 has both; `HDF5_USE_FILE_LOCKING=FALSE` in the
-  run's environment turns off only the writer's locks); the pilot shows
-  whether the view follows the updates while the program goes on. Where no output can be followed, the plan says so, and
+  run's environment turns off only the writer's locks). The package
+  publishes the followed output from the run's start, and the pilot shows
+  whether the view follows it while the program goes on; held back until
+  the run ends, it gives no view. Where no output can be followed, the plan says so, and
   the person chooses what gives the view (a setting or format that writes
   step by step, a run split at restarts) or goes without it.
 - `progress.step_pattern` matches a line the program prints on the
