@@ -191,13 +191,17 @@ makes the repository stand alone.
   that gains a file each frame, and `mtime` for a `file` or a `glob` of one
   file reread whole when it changes. The run never waits for a viewer. A
   finished step need not mean a closed file: a view published only once the
-  run ends shows nothing while the run can still be changed. The view
-  follows an open file, and any files it points to, only where the program
-  and the reader both support reading it while it is written (their
-  documentation tells; a flush alone does not make HDF5 safe to read, for
-  one). Otherwise it follows outputs the program writes and closes step by
-  step, or package code converts each step once that step is safe to read;
-  copying an open file does not make it safe.
+  run ends shows nothing while the run can still be changed. So the view
+  follows the program's own output while it is written, from the point the
+  program says a step is finished (its source or documentation tells, such
+  as a flush followed by its index naming the step); or files it closes step
+  by step; or package code converts each finished step. A reader can still
+  trip the writer, or fail to open the file, through file locks or
+  open-for-write marks (HDF5 has both; `HDF5_USE_FILE_LOCKING=FALSE` in the
+  run's environment turns off only the writer's locks); the pilot shows
+  whether the view follows the updates while the program goes on. Where no output can be followed, the plan says so, and
+  the person chooses what gives the view (a setting or format that writes
+  step by step, a run split at restarts) or goes without it.
 - `progress.step_pattern` matches a line the program prints on the
   package's stdout as it goes, saying how far it has got, with a named group
   `step`; it need not come at every step. `done_pattern` matches its last
