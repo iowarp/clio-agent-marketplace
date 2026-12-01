@@ -134,7 +134,9 @@ makes the repository stand alone.
   the application takes a request to end cleanly while it runs (a signal, a
   file it watches; its documentation says), the package defines its own
   `stop()` to send it, and `cancel` runs that before the scheduler cancels
-  the job. Write no node or
+  the job. When the application honours that request and ends cleanly, the
+  check that calls a run complete accepts the shorter run and records how
+  far it got. Write no node or
   rank count as a default or an example: the case's numbers live in its
   input, and the machine's in `describe`.
 - The menu's `install_method`, `install_query` and `install_repos` say how
@@ -205,7 +207,11 @@ makes the repository stand alone.
   run's environment turns off only the writer's locks). The package
   publishes the followed output from the run's start, and the pilot shows
   whether the view follows it while the program goes on; held back until
-  the run ends, it gives no view. Where no output can be followed, the plan says so, and
+  the run ends, it gives no view. So the package declares the view before
+  the first pilot; one left until after the pilots gives them none to show.
+  Whether a reader can open the output mid-run is found out from the
+  program's source or documentation, or by reading it while a small run
+  writes it. Where that shows no output can be followed, the plan says so, and
   the person chooses what gives the view (a setting or format that writes
   step by step, a run split at restarts) or goes without it.
 - `progress.step_pattern` matches a line the program prints on the
