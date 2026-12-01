@@ -232,7 +232,8 @@ and you see whether the science looks right while there is still time to
 change it. For a run that computes over a space, the view is that state
 across its domain (fields, particles, a structure), placed in the case's own
 coordinates and units beside what the case is built around where it has one
-(a geometry, a molecule), and opened in ParaView as the run writes it. A value reduced from it (a probe's signal, a spectrum, a
+(a geometry, a molecule, from the case's own files or an output the
+program writes), and opened in ParaView as the run writes it. A value reduced from it (a probe's signal, a spectrum, a
 residual) shows less: a chart of it sits beside the view, not in its place. A
 run with no space, such as a circuit, has its series as its view. Most
 programs write their state through an output option in their own input; their

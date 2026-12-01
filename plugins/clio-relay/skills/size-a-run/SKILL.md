@@ -112,7 +112,10 @@ of its own to build it first shows nothing that start does not.
 - What the input turns on (a solver option, an output, a probe, a parallel
   setting) can meet a known fault in the build it runs on: the application's
   issue tracker, release notes and source say which, and which pairings
-  bring it out. A fault that stops the run or spoils the answer does so in
+  bring it out. Documentation says what an option is meant to do; the
+  tracker says where it breaks, found by searching it for the option's own
+  name, open and closed issues alike, since a general web search returns
+  what ranks, not what applies. A fault that stops the run or spoils the answer does so in
   the pilots and the real run alike, so the input the pilots run already
   avoids it, by a choice the fault leaves alone or, cheapest, by leaving out
   an option the answer can do without.
