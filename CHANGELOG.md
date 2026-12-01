@@ -46,6 +46,7 @@
 
 ### Changed
 
+- clio-relay 1.6.186: use-relay: a program may take a request while running to write its state now, which its source shows; a view opened only after the run ends follows nothing; where nothing the program writes can be followed while it runs, the plan says so and the person chooses a changed build, a view after the run, or none.
 - clio-relay 1.6.185: server: relay 2.0.0a84 (jarvis-cd 3504c632: a spec the package refuses, a missing required parameter included, returns as invalid_spec in the package's own words before any card or spend ask; an unreviewed package asks its review first, then checks). jarvis-package: check_config runs before the person is asked and may read a file its configuration names to check the run's values against that input; a check left to start fails only after the yes and the queue.
 - clio-relay 1.6.184: jarvis-package: a program's source shows the requests it takes while running to write its state now (signals it handles, files it checks between steps); changing its source to add a view builds a different program every site has to build and trust, so a changed build is one of the person's choices when nothing the program offers can be followed.
 - clio-relay 1.6.183: size-a-run: an option's known faults are found by searching the tracker for the option's own name, open and closed issues, since documentation says what it is meant to do and a general search returns what ranks. use-relay: the geometry beside a view can come from the case's own files or an output the program writes.
