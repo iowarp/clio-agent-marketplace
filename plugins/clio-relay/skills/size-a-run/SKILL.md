@@ -39,7 +39,13 @@ pilots without running them again, so settling it holds up no pilot. One that
 would change the cost, such as the geometry the solver builds, shows in what
 the solver logs or writes as it starts, in the pilots or, when they run a
 smaller problem, in the real run, and a wrong one is cancelled there and
-fixed. A job of its own to build it first shows nothing that start does not.
+fixed. What the solver builds differs from the source wherever the source
+holds detail finer than the resolution the answer needs. Such a difference
+is wrong by how far it can move the answer, judged from its size, where it
+sits and what it joins or separates, against the scales the answer
+resolves; one that cannot move it stays as built, and refining the whole
+input to remove it makes a larger problem, not a more right answer. A job
+of its own to build it first shows nothing that start does not.
 
 - A size is what a job holds, in the units the site hands out and charges
   for (whole nodes on most, devices on some). A pilot uses all it holds, as

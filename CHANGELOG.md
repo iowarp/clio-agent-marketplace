@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.167): size-a-run: a difference between the source and what the solver builds is wrong by how far it can move the answer (its size, place and what it joins or separates); one that cannot stays as built rather than refining the whole input.
 - `clio-relay` (1.6.166): jarvis-package: any part of a live view's path the caller must type, rather than one the package finds, leaves the view off in every run that omits it.
 - `clio-relay` (1.6.165): use-relay: the plan says how often and how finely the view is written through to the run's end.
 - `clio-relay` (1.6.164): jarvis-package, use-relay: a live view's `path` names its files as the program does, from parameters every run sets, with a glob over parts from inside the input or made up by the program, narrow enough to leave out companions; a caller-typed path leaves the view off; follow signals tied to `path_kind`; any `mtime` output has no `every`; every run writes the view, pilots too.
