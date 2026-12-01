@@ -235,15 +235,18 @@ coordinates and units beside what the case is built around where it has one
 (a geometry, a molecule, from the case's own files or an output the
 program writes), and opened in ParaView as the run writes it. A value reduced from it (a probe's signal, a spectrum, a
 residual) shows less: a chart of it sits beside the view, not in its place. A
-run with no space, such as a circuit, has its series as its view. Most
-programs write their state through an output option in their own input; their
-documentation names it and its formats. A program may also take a request
-while running to write its state now (a signal it catches, a file it checks
-between steps); its source shows which. The view needs one ParaView reads,
-or package code that converts each finished step to one. A view opened only
-after the run ends follows nothing. Where nothing the program writes can be
-followed while it runs, the plan says so and the person chooses: a changed
-build, a view after the run, or none. In the plan the person approves, say what the view shows and how often
+run with no space, such as a circuit, has its series as its view. How the
+program writes its state is found while planning, from its documentation and
+its source where it has one: the output options in its own input and their
+formats, when each file is complete enough to read (one held open until the
+run ends is not), and the requests it takes while running to write its state
+now (a signal it catches, a file it checks between steps). The plan names the
+one the view follows: one ParaView reads, or one package code converts after
+each finished step. A view opened only after the run ends follows nothing.
+Where nothing the program writes can be followed while it runs, the person
+chooses before approving, in the plan's questions: a changed build, a view
+after the run, or none. A plan that falls back to a view after the run if a
+check fails has made that choice for them. In the plan the person approves, say what the view shows and how often
 and how finely it is written, in the program's own terms. It is written
 from the start until the run ends, since a view that stops early leaves the
 person and you blind for the rest of the run, at a pace in wall-clock time
