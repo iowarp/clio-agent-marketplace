@@ -34,7 +34,10 @@ clio-jarvis is in every site root relay set up, at the commit relay pins:
 
 - `clio_jarvis/_contract/`: the shared helpers the packages import
   (`spec.py` with `load_contract`, `runtime.py` with the provider adapters,
-  `files.py`, `flushwrap.py`, `fetch.py`). They are ordinary repository code,
+  `publisher.py` with `PollingPublisher`, which hands package code the
+  program's stdout and, every second while it runs, a turn to publish what
+  it has written whole (`lammps` and `gromacs` use it), `files.py`,
+  `flushwrap.py`, `fetch.py`). They are ordinary repository code,
   loaded the way JARVIS loads any repository.
 - `clio_jarvis/<package>/`: the packages. The one nearest to the new program
   is the closest model: `gray_scott` (a short MPI solver with a growing BP5
@@ -201,17 +204,17 @@ makes the repository stand alone.
   follows the program's own output while it is written, from the point the
   program says a step is finished (its source or documentation tells, such
   as a flush followed by its index naming the step); or files it closes step
-  by step; or package code converts each finished step. A reader can still
-  trip the writer, or fail to open the file, through file locks or
-  open-for-write marks (HDF5 has both; `HDF5_USE_FILE_LOCKING=FALSE` in the
-  run's environment turns off only the writer's locks). The package
-  publishes the followed output from the run's start, and the pilot shows
-  whether the view follows it while the program goes on; held back until
-  the run ends, it gives no view. So the package declares the view before
-  the first pilot; one left until after the pilots gives them none to show.
-  Whether a reader can open the output mid-run is found out from the
-  program's source or documentation, or by reading it while a small run
-  writes it. Where that shows no output can be followed, the plan says so, and
+  by step; or package code converts each finished step. File locks or
+  open-for-write marks can stop a reader. Package code can then publish, as
+  separate files a viewer can open, what it can safely read of each finished
+  step. For HDF5, `HDF5_USE_FILE_LOCKING=FALSE` in the run's environment
+  turns off the locks, not the marks; a copy of a file still open may keep
+  them. The package publishes from the run's start; held back until the run
+  ends, the output gives no view. So the package declares the view before
+  the first pilot, from source or documentation showing how finished output
+  can be read while the program runs, or from a small run that shows it;
+  the pilot then shows the view working at its size, not whether there is
+  one. Where that shows no output can be followed, the plan says so, and
   the person chooses what gives the view (a setting or format that writes
   step by step, a run split at restarts) or goes without it.
 - `progress.step_pattern` matches a line the program prints on the
