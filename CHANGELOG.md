@@ -46,6 +46,7 @@
 
 ### Changed
 
+- clio-relay 1.6.180: size-a-run: a failed pilot means the real run fails the same way, so its fix changes the real run and the next pilots carry it; the application's tracker, release notes and source say whether the stop matches a known fault in what the input turns on, an option the answer can do without being the cheapest to leave out; a job trying such a change is a pilot like the others.
 - clio-relay 1.6.179: the live view shows a state over a space in the case's coordinates, units and axes, with each per-process or per-device piece placed where it lies (jarvis-package); it is written at a wall-clock pace that suits watching rather than a frame count spread over the run, and each run's own listed view is opened as it starts, a copy following nothing (use-relay); a pilot's rate settles over several measurements and, where its view is written as it goes, the pilot ends only once the view has followed a frame after its first (size-a-run).
 - `paraview` (1.0.15): paraview-scenes: a downloaded copy follows nothing; `open_view` on a growing source attaches where the run writes it as soon as the run starts.
 - clio-relay 1.6.178: jarvis-package: names `publisher.py` (`PollingPublisher`) among the shared helpers; file locks and open-for-write marks are met by publishing readable files of finished steps; the view is settled before the pilots from source, documentation or a small run, and a pilot shows it working, not whether there is one.
