@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `paraview` (1.0.14): paraview-scenes: `open_view` takes the `view` a run lists with its output whole (its path, `reader` and `follow`), and a finished output opened elsewhere the same `view` with only its path changed; ParaView's own pick for a file's extension can open it and leave out arrays it cannot read.
 - `clio-relay` (1.6.175): server: relay 2.0.0a82 (jarvis-cd d7afeb64: a job's cancel runs the pipeline's own stop when a package declares one, waits for the job to end, then releases its nodes, else the scheduler cancels it; a run with `pilot: true` says on its approval that it ends when its rate settles, so the agent's cancel of it asks nothing more). use-relay: what `cancel` does and when a pilot is cancelled.
 - `clio-relay` (1.6.174): server: relay 2.0.0a81 (what a site, a scheduler or an app printed reaches the agent whole in every refusal, status and describe fact; only relay's own document lines are dropped, and the Globus Compute output tail says when it is a tail).
 - `clio-relay` (1.6.173): server: relay 2.0.0a80 (jarvis-cd 03a8b068: a package's required arguments are checked against the pipeline's config, not enforced while collecting its defaults, so a package declaring them installs and one the pipeline omits fails with JARVIS's own error naming it; a failed JARVIS step reaches the agent with its text whole, its `Error:` lines from both streams).

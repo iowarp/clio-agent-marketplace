@@ -51,9 +51,11 @@ ParaView version the `pvserver` runs.
   ParaView version, such as `5.13.1`), with `address` and `via` empty. The
   forward already reaches the server, so the connector opens no SSH of its
   own; an `address` on the compute node would.
-- `open_view` takes the job's output by its path on the cluster, the one the
-  job writes, with `growing` while it is still being written. The data is read
-  there; no copy here is needed.
+- `open_view` takes the `view` the run lists with its output (a view
+  descriptor), whole, as `view`: its path on the cluster, the one the job
+  writes, and the `reader` and `follow` its package chose. ParaView's own pick
+  for a file's extension can open it and leave out arrays it cannot read. The
+  data is read there; no copy here is needed.
 - The first attach on this machine may fetch a matching ParaView client
   (`client_fetching`, with progress) and prepare the connector's folder; the
   connector installs the client itself, and `open_view` succeeds once it is
@@ -77,7 +79,8 @@ ParaView version the `pvserver` runs.
 
 ## Open, then read what is there
 
-`open_view` with the dataset path opens the scene and the view. A glob opens a
+`open_view` with the dataset path, or with the `view` a run lists with its
+output, opens the scene and the view. A glob opens a
 file series; mark a series that is still being written as `growing`. The result
 lists every object with its fields and their exact ranges, and the time steps;
 those are the exact field names the tools take. Passing the `scene` id it returns
@@ -197,9 +200,9 @@ live view could not attach while it ran (the connector could not reach the
 machine, the job never published where to join, or the attach failed), the
 finished output can still be opened in ParaView here once the job ends:
 
-- `open_view` takes the finished output by its path on the machine where
-  ParaView runs (the job's run folder, or a copy the job synced), without
-  `growing`, since nothing is still being written.
+- `open_view` takes the output's `view` with only its path changed, to the one
+  on the machine where ParaView runs (the job's run folder, or a copy the job
+  synced).
 - `set_timestep` reaches the last step, `run_scene_script` builds the display
   the job's outputs suggest (a slice, a contour, a colouring), and `capture`
   shows it.
