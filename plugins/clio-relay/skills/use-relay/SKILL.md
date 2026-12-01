@@ -230,24 +230,32 @@ only starts later.
 A live view shows a run's science where its log shows noise, so the person
 and you see whether the science looks right while there is still time to
 change it. For a run that computes over a space, the view is that state
-across its domain (fields, particles, a structure), opened in ParaView as the
-run writes it. A value reduced from it (a probe's signal, a spectrum, a
+across its domain (fields, particles, a structure), placed in the case's own
+coordinates and units beside what the case is built around where it has one
+(a geometry, a molecule), and opened in ParaView as the run writes it. A value reduced from it (a probe's signal, a spectrum, a
 residual) shows less: a chart of it sits beside the view, not in its place. A
 run with no space, such as a circuit, has its series as its view. Most
 programs write their state through an output option in their own input; their
 documentation names it and its formats. The view needs one ParaView reads,
 or package code that converts each finished step to one. In the plan the person approves, say what the view shows and how often
 and how finely it is written, in the program's own terms. It is written
-until the run ends, since a view that stops early leaves the person and you
-blind for the rest of the run. Where that end is not known ahead (the run
+from the start until the run ends, since a view that stops early leaves the
+person and you blind for the rest of the run, at a pace in wall-clock time
+that suits watching it: a frame every few minutes on a long run, more often
+on a short one. The run's rate (a pilot's, or an estimate before one) turns
+that into the program's own output interval. A count of frames spread over
+the run's length leaves a short run, or the start of a long one, with one. Where that end is not known ahead (the run
 converges, decays or meets a criterion) and the program's output setting
 takes an end, the end given is the run's own limit in time or steps, not a
 guess at when it will stop. How often and how finely it is written keep its
 cost a small share of the run's time and disk; ending it early saves cost
 only by losing the view. The package gives it as a snapshots
 output (see `jarvis-package`). Every run writes it, pilots too: a pilot shows
-that the view opens and what writing it costs. When you are woken, look at the view (its
-`capture`) as the person does.
+that the view opens and follows the run (a frame after its first) and what
+writing it costs. Each run, each pilot too, lists its own view: opened as
+the run starts, it follows the output where it is written (see
+`paraview-scenes`), while a downloaded copy or another run's view follows
+nothing. When you are woken, look at it (its `capture`) as the person does.
 
 ## Packages are applications, cases are inputs
 

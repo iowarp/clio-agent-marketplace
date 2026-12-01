@@ -209,11 +209,20 @@ makes the repository stand alone.
   separate files a viewer can open, what it can safely read of each finished
   step. For HDF5, `HDF5_USE_FILE_LOCKING=FALSE` in the run's environment
   turns off the locks, not the marks; a copy of a file still open may keep
-  them. The package publishes from the run's start; held back until the run
-  ends, the output gives no view. So the package declares the view before
+  them. A state over a space is shown where the case puts it: in the case's
+  coordinates and units, on its mesh, with its axes. Where the program
+  writes it in its own index order, with axes rotated or reordered, or in
+  one piece per process or device, the reader or package code maps it back
+  and places each piece where it lies, adding no gap or overlap the case
+  does not have; a file format can order axes differently from the program
+  writing it. The reader the view names, opened on frames from a small run
+  split as the real one is, shows whether the pieces join. The pace it publishes at is set by
+  the run, as steps or time between frames (see `use-relay`). The package
+  publishes from the run's start; held back until the run ends, the output
+  gives no view. So the package declares the view before
   the first pilot, from source or documentation showing how finished output
   can be read while the program runs, or from a small run that shows it;
-  the pilot then shows the view working at its size, not whether there is
+  the pilot then shows the view following at its size, not whether there is
   one. Where that shows no output can be followed, the plan says so, and
   the person chooses what gives the view (a setting or format that writes
   step by step, a run split at restarts) or goes without it.

@@ -55,7 +55,8 @@ ParaView version the `pvserver` runs.
   descriptor), whole, as `view`: its path on the cluster, the one the job
   writes, and the `reader` and `follow` its package chose. ParaView's own pick
   for a file's extension can open it and leave out arrays it cannot read. The
-  data is read there; no copy here is needed.
+  data is read there; no copy here is needed, and a copy follows nothing: it
+  holds the steps written when it was made.
 - The first attach on this machine may fetch a matching ParaView client
   (`client_fetching`, with progress) and prepare the connector's folder; the
   connector installs the client itself, and `open_view` succeeds once it is
@@ -86,7 +87,7 @@ lists every object with its fields and their exact ranges, and the time steps;
 those are the exact field names the tools take. Passing the `scene` id it returns
 to `open_view` reopens exactly that scene.
 
-On a growing source, `open_view` can be called as soon as the run starts. It waits
+On a growing source, `open_view` attaches where the run writes it as soon as the run starts. It waits
 for the first readable step, reporting progress, and if the source stops changing
 before one can be read, it fails with the reason. The run never waits for the
 view: it writes its steps as they come, and the view shows the ones already

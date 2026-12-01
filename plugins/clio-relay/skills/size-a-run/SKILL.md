@@ -32,7 +32,7 @@ from them. A check at the real run's scale
 is the real run, read as it goes. What the pilots wrote by the time they end
 answers whether the application runs there, whether its outputs read as
 expected and whether splitting its work changes them, and no pilot runs
-longer for it: pilots split the same input differently, so where they agree
+longer for it than its end below: pilots split the same input differently, so where they agree
 over the work they share, the split leaves the answer alone. A detail of the
 input that leaves the cost of its work alone can still change after the
 pilots without running them again, so settling it holds up no pilot. One that
@@ -98,14 +98,17 @@ of its own to build it first shows nothing that start does not.
 - A pilot's length comes from the application, not from the real run's
   length or a time limit: it runs past its startup and any tuning or load
   balancing (the application's documentation says whether it has one) until
-  its cost per unit of work stops trending. End it there with `cancel`; when
+  its cost per unit of work stops trending (several measurements agree; one
+  has no trend) and, where its view is written as it goes, the view has
+  followed a frame after its first (see `use-relay`, "A view of the run").
+  End it there with `cancel`; when
   the application takes a request to end cleanly, its package's own `stop()`
   sends it and `cancel` runs that first (see `jarvis-package`); a step count or time limit set short in advance guesses where that is, so the
   input keeps the real run's length and the time limit is only a cap past
   where it should settle. A run that is one solve with no repeating unit has
   no rate to settle partway: its pilots are whole solves of smaller problems
-  of the same kind. Watch it while it runs, since what it shows
-  is what ends it. A pilot killed early is fine; a pilot running long is the failure.
+  of the same kind. Watch its rate and its view while it runs, since
+  what they show is what ends it. A pilot killed early is fine; a pilot running long is the failure.
 - The cost per unit of work is the mean wall time over the settled part of
   the work, without startup: the time before it settled, from the run's
   progress and the run record's `phase_timings`. Output and restart writes,

@@ -46,6 +46,8 @@
 
 ### Changed
 
+- clio-relay 1.6.179: the live view shows a state over a space in the case's coordinates, units and axes, with each per-process or per-device piece placed where it lies (jarvis-package); it is written at a wall-clock pace that suits watching rather than a frame count spread over the run, and each run's own listed view is opened as it starts, a copy following nothing (use-relay); a pilot's rate settles over several measurements and, where its view is written as it goes, the pilot ends only once the view has followed a frame after its first (size-a-run).
+- `paraview` (1.0.15): paraview-scenes: a downloaded copy follows nothing; `open_view` on a growing source attaches where the run writes it as soon as the run starts.
 - clio-relay 1.6.178: jarvis-package: names `publisher.py` (`PollingPublisher`) among the shared helpers; file locks and open-for-write marks are met by publishing readable files of finished steps; the view is settled before the pilots from source, documentation or a small run, and a pilot shows it working, not whether there is one.
 - clio-relay 1.6.177: jarvis-package: the package declares its live view before the first pilot, finding mid-run readability from the source, documentation or a small run; a run its application ended cleanly on `stop()` counts as complete, recording how far it got.
 - clio-relay 1.6.176: a package defines its own `stop()` to send the application's request to end cleanly, so `cancel` ends a settled pilot cleanly; pilots are sent with `pilot: true` (jarvis-package, size-a-run, use-relay).
