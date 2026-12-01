@@ -142,7 +142,9 @@ makes the repository stand alone.
   when present), whatever version name it carries. A fitting build there can
   carry any name the application goes by (project, repository, program) in any
   namespace, which may differ from the recipe you would write, and it matches only
-  under the name it carries. Only when none fits does
+  under the name it carries. A build's hash and prefix belong to one site,
+  not the package: `install_query` leaves them out, and JARVIS names any
+  matching site builds it offers. Only when none fits does
   JARVIS build one: from upstream Spack's recipe when it has one, as `wrf`
   does, or from a recipe in `_spack/` when upstream Spack lacks one. A recipe that
   fails for the variants needed can be subclassed in the repository's
