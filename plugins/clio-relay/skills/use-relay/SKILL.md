@@ -239,7 +239,8 @@ documentation names it and its formats. The view needs one ParaView reads,
 or package code that converts each finished step to one. In the plan the person approves, say what the view shows and how often
 and how finely it is written, in the program's own terms, so writing it takes
 a small share of the run's time and disk. The package gives it as a snapshots
-output (see `jarvis-package`). When you are woken, look at the view (its
+output (see `jarvis-package`). Every run writes it, pilots too: a pilot shows
+that the view opens and what writing it costs. When you are woken, look at the view (its
 `capture`) as the person does.
 
 ## Packages are applications, cases are inputs

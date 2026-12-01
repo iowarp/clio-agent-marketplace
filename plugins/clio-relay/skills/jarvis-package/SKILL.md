@@ -177,12 +177,17 @@ makes the repository stand alone.
   `{add: [{div: [nsteps, nstout]}, 1]}`.
 - Give the package the output a live view follows (see `use-relay`, "A view
   of the run"), so the person, and you, can check the run as it goes. When
-  the program writes it through its own input, the case turns it on, and the
-  package takes where it lands, and how many steps apart, from parameters. A
+  the program writes it through its own input, the case turns it on. The
+  output's `path` and `path_kind` (`file`, `directory` or `glob`) name its
+  files as the program does, from parameters every run sets, with a glob for
+  any part that comes from inside the input or that the program makes up
+  itself (a stem, a probe name, an extent, a step number), narrow enough to
+  leave out companion files beside it. A path the caller must type after
+  seeing a first run leaves the view off in every run that omits it. A
   snapshots output gives its `reader` (a ParaView reader's name), `follow` and
-  `display`. `follow.signal`
-  is `reader-time-steps` when the reader finds new steps in one file or
-  directory, `file-count` for a glob of one file per frame, and `mtime` for a
+  `display`. `follow.signal` is `reader-time-steps` when the reader finds new
+  steps in a `file` or `directory` at a known path, `file-count` for a `glob`
+  that gains a file each frame, and `mtime` for a `file` or a `glob` of one
   file reread whole when it changes. The run never waits for a viewer.
 - `progress.step_pattern` matches a line the program prints on the
   package's stdout as it goes, saying how far it has got, with a named group
@@ -200,10 +205,10 @@ makes the repository stand alone.
   many steps apart they are, and `first`, the step of its first frame when
   that is not step 0, both as values over the parameters; where the first
   frame lands is in the program's documentation or source. `expected_steps`
-  is the frames a run writes, where that is known. A file that only grows,
-  such as a table of a value over time, gives `follow: {signal: mtime}`
-  instead, with no `every` or `expected_steps`: the viewer rereads it whole
-  each time it changes.
+  is the frames a run writes, where that is known. An output followed by
+  `mtime`, such as a table of a value over time or one file a glob matches,
+  has no `every` or `expected_steps`: the viewer rereads it whole each time
+  it changes.
 - Give the package a `version` and raise it with every change. The review
   identity is the digest of the package directory and the repository's `_*`
   files as they sit on the site, so any edit is reviewed again.
