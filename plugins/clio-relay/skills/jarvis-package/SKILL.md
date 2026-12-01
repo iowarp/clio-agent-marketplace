@@ -182,8 +182,9 @@ makes the repository stand alone.
   files as the program does, from parameters every run sets, with a glob for
   any part that comes from inside the input or that the program makes up
   itself (a stem, a probe name, an extent, a step number), narrow enough to
-  leave out companion files beside it. A path the caller must type after
-  seeing a first run leaves the view off in every run that omits it. A
+  leave out companion files beside it. Any part of it the caller must type,
+  rather than one the package finds, leaves the view off in every run that
+  omits it. A
   snapshots output gives its `reader` (a ParaView reader's name), `follow` and
   `display`. `follow.signal` is `reader-time-steps` when the reader finds new
   steps in a `file` or `directory` at a known path, `file-count` for a `glob`
