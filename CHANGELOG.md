@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.174): server: relay 2.0.0a81 (what a site, a scheduler or an app printed reaches the agent whole in every refusal, status and describe fact; only relay's own document lines are dropped, and the Globus Compute output tail says when it is a tail).
 - `clio-relay` (1.6.173): server: relay 2.0.0a80 (jarvis-cd 03a8b068: a package's required arguments are checked against the pipeline's config, not enforced while collecting its defaults, so a package declaring them installs and one the pipeline omits fails with JARVIS's own error naming it; a failed JARVIS step reaches the agent with its text whole, its `Error:` lines from both streams).
 - `clio-relay` (1.6.172): server: relay 2.0.0a79 (jarvis-cd 2408035f: a rank given more than one core is bound to its own cores in its MPI launcher's terms, its OpenMP threads one per core, and the binding is in the launch record; a rank wider than one CPU package under Open MPI is left unbound on its node and OpenMP pins its threads).
 - `clio-relay` (1.6.171): jarvis-package: the package publishes the output a live view follows from the run's start, and the pilot shows whether it follows; held back until the end, it gives no view. size-a-run: how far a problem can split is worked out with the program's own arithmetic before the pilot sizes are chosen.
