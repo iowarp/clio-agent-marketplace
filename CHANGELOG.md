@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.169): jarvis-package: a live view is readable while the run writes, not published at the end; it follows an open file only where program and reader both support reading during writing, otherwise closed per-step outputs or per-step conversion.
 - `clio-relay` (1.6.168): use-relay: the live view is written until the run ends; where the end is not known ahead, any end its output takes is the run's own limit, not a guess, and cost is kept small by spacing and detail, not by ending early.
 - `clio-relay` (1.6.167): size-a-run: a difference between the source and what the solver builds is wrong by how far it can move the answer (its size, place and what it joins or separates); one that cannot stays as built rather than refining the whole input.
 - `clio-relay` (1.6.166): jarvis-package: any part of a live view's path the caller must type, rather than one the package finds, leaves the view off in every run that omits it.
