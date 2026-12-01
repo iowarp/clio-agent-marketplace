@@ -46,6 +46,7 @@
 
 ### Changed
 
+- `clio-relay` (1.6.161): server: relay 2.0.0a78 (jarvis-cd 87a44d6e: an install_query of `name@version/hash` matches the site build that hash names, and a reused site Spack build loads through the recipe repos archived in its install; a failed JARVIS step that submitted nothing reports which step failed on which host, not a refused submission; answering a JARVIS setup or update ask resumes the install by the spec it recorded).
 - `clio-relay` (1.6.160): jarvis-package: a build's hash and prefix belong to one site, so `install_query` leaves them out and JARVIS names the matching site builds it offers.
 - `clio-relay` (1.6.159): jarvis-package: `install_query` names a Spack package; a fitting build on the site matches only under the name it carries, which can be any name the application goes by (project, repository, program) in any namespace, so the installed list is read under each of them before a recipe is written.
 - `clio-relay` (1.6.158): size-a-run: a reference or calibration with no local solver installs the application on the person's machine and runs there; only one that machine cannot run or hold goes to the site, after the pilots and sized from them. Pilots spread over every queue on the same kind of node that takes an uninterrupted short pilot, each queue's job limits counting only its own jobs, so no size waits while another place for it has room.
