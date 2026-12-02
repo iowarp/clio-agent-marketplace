@@ -265,7 +265,10 @@ makes the repository stand alone.
   it changes.
 - Give the package a `version` and raise it with every change. The review
   identity is the digest of the package directory and the repository's `_*`
-  files as they sit on the site, so any edit is reviewed again.
+  files as they sit on the site, so any edit is reviewed again. A change to a
+  package the site already holds, a fix included, is that package's next
+  version, not a second package for the application; finished runs keep
+  the record of the version they ran.
 
 ## Checking it and adding it
 

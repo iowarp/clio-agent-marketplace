@@ -46,6 +46,7 @@
 
 ### Changed
 
+- clio-relay 1.6.194: jarvis-package skill: a change to a package the site already holds, a fix included, is that package's next version, not a second package for the application; finished runs keep the record of the version they ran.
 - clio-relay 1.6.193: size-a-run skill: a reference that checks how outputs are read runs on the person's machine, the application and any compilers or libraries its build names for that platform installed or built there as any tool is; it goes to the site only when no build of the application can run on that machine's platform and hardware or the machine cannot hold it. The pilots' output answers what memory the application holds, so no job of its own checks it.
 - clio-relay 1.6.192: jarvis-package skill: the selftest runs a tiny case the way a real run ends, so the package reads what the program really prints at its end (pilots stop when their rate settles and never show it); a run's outcome is the program's exit status and its own end message, and a line the package cannot read leaves that value unknown instead of failing a finished run.
 - clio-relay 1.6.191: server: relay 2.0.0a87 (jarvis-cd 8a9c433: a namespaced Spack query such as semba.semba-fdtd@... names its package, not its repo, so the site-copy search, placement costs and walltime estimate key on semba-fdtd; a site that has the package only in another variant says what is installed and that the requested build is missing, instead of saying no copy exists; answers and costs filed under the old name are still read).
