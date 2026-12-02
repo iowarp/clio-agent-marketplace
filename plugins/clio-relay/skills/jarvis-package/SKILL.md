@@ -123,10 +123,11 @@ makes the repository stand alone.
   `outputs`, `progress`, `provenance` and `selftest`, plus `service` for a
   service. A missing part refuses the package and names it. `title` is
   optional. The install is not a contract part: it lives in the menu (below).
-  `selftest` is a tiny case showing that the package launches the program and
-  that its progress and output parts read it. It is for whoever writes or
-  changes the package, on a site where that copy has not run yet; once it
-  has, a study's pilots show the same.
+  `selftest` is a tiny case, run the way a real run ends, showing that the
+  package launches the program and that its progress, output and outcome
+  parts read what the program really prints and writes. It is for whoever
+  writes or changes the package, on a site where that copy has not run yet.
+  Pilots stop once their rate settles, so they never show how a run ends.
 - Write `sizing` so an agent can size a run against a partition: `ranks`
   names the problem's own parallel units (k-points, pools, images, domains,
   the process grid) and how the rank count and each decomposition control
@@ -242,7 +243,10 @@ makes the repository stand alone.
 - `progress.step_pattern` matches a line the program prints on the
   package's stdout as it goes, saying how far it has got, with a named group
   `step`; it need not come at every step. `done_pattern` matches its last
-  line. Give `total`, the steps a run takes, as a value over its parameters;
+    line. The run's outcome is the program's own: its exit status and what it
+    says at its end. A line the package cannot read leaves that value unknown;
+    it does not make a finished run a failure. Give `total`, the steps a run
+    takes, as a value over its parameters;
   for work that stops on its own (a relaxation that converges, an adaptive
   solver), the most it allows. JARVIS records when each step was seen, and
   relay turns that into the run's pace and its projected end beside the time
