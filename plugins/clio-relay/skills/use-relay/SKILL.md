@@ -152,7 +152,10 @@ guarded site. Anything else, answers included, goes through `exec` with
   its own nodes of the job (a `start:end` range of node indices), the service
   on the nodes it needs and the solver on the nodes its layout was sized for,
   without overlap. JARVIS decides which step serves from each package's
-  deployment profile.
+  deployment profile. A service can instead be a small job of its own,
+  `serve` with `lifetime.bound_to` set to the run's operation so it ends
+  with the run, reading the run's output on a file system both jobs' nodes
+  share, so a run that uses every node it holds gives none up to it.
 - The order of a pipeline's packages is the order JARVIS starts them in, not
   the way data moves: a service starts before the solver that feeds it. The
   direction is in the job card's `couplings` (each `from` feeds its `to`) and
@@ -263,7 +266,8 @@ output (see `jarvis-package`). Every run writes it, pilots too: a pilot shows
 that the view, open in ParaView on the run's own output, moves on to a frame
 after its first, and what writing it costs. Each run, each pilot too, lists
 its own view: opened as the run starts, it follows the output where it is
-written, through a ParaView that reaches it there (see `paraview-scenes`),
+written, through a ParaView that reaches it there (see `paraview-scenes`;
+on a scheduler's nodes, a pvserver relay serves with the run, see `serve`),
 while a downloaded copy or another run's view follows nothing, and frames
 counted on disk are not a view. When you are woken, look at it (its `capture`) as the person does.
 
