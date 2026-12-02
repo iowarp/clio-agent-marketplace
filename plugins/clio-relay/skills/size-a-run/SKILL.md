@@ -1,7 +1,7 @@
 ---
 name: size-a-run
 title: Size a run with pilots
-description: Read before planning or sending any job for a site's scheduler, whatever the job is for. The first jobs there are pilots, cheap runs that prove it works at the site and measure the rate that sizes the real run.
+description: Read before planning or sending any job for a site's scheduler, whatever the job is for. The first jobs there are pilots, cheap runs that prove it works at the site, with its live view open, and measure the rate that sizes the real run.
 ---
 # Size a run with pilots
 
@@ -9,7 +9,9 @@ A pilot is a short, cheap job that runs the application at the site on the
 real run's problem: what sets the cost of its work (its size, resolution,
 physics, settings and outputs) is the real run's. It does two things. It
 shows the application works there: it builds, launches, reads the input,
-does its work and writes the outputs the real run writes. And it measures how long a
+does its work and writes the outputs the real run writes, its view among
+them, open and followed as the pilot writes it (see `use-relay`, "A view of
+the run"). And it measures how long a
 unit of the application's work takes at its size. A scaling model fitted to
 the pilots gives what the real run needs; the pilots don't run at the real
 run's size.
@@ -107,15 +109,15 @@ of its own to build it first shows nothing that start does not.
   length or a time limit: it runs past its startup and any tuning or load
   balancing (the application's documentation says whether it has one) until
   its cost per unit of work stops trending (several measurements agree; one
-  has no trend) and, where its view is written as it goes, the view open on
-  it in ParaView has moved on to a frame after its first (see `use-relay`,
-  "A view of the run").
+  has no trend) and the view open on it (in ParaView, for a state over a
+  space) has moved on to a frame after its first, unless the person chose in
+  the plan to have no view while it runs (see `use-relay`, "A view of the
+  run").
   End it there with `cancel`; when
   the application takes a request to end cleanly, its package's own `stop()`
   sends it and `cancel` runs that first (see `jarvis-package`); a step count or time limit set short in advance guesses where that is, so the
   input keeps the real run's length and the time limit is only a cap past
-  where it should settle. Its rate, and its view where that is written as it
-  goes, are what end it, so time a running pilot goes with nothing waking you on its rate is spent past where it settled: a viewer the job does not carry itself starts with the
+  where it should settle. Its rate and its view are what end it, so time a running pilot goes with nothing waking you on its rate is spent past where it settled: a viewer the job does not carry itself starts with the
   pilots rather than once they run, and following the rate does not wait on
   it. Where its package reports its steps, the rate is the pace relay reports
   for it (see `use-relay`, "Long runs and failed runs"). A pilot killed early

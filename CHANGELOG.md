@@ -48,6 +48,7 @@
 
 - `paraview` (1.0.16): paraview-scenes: where no ParaView is found on this machine, the connector fetches Kitware's own once `version` is set; a picture drawn another way is not the live view.
 - paraview 1.0.17: paraview-scenes: on a machine with no ParaView the connector fetches Kitware's itself and the call goes on; a remaining no_paraview names the values that reach one.
+- clio-relay 1.6.199 / paraview 1.0.18: size-a-run: a pilot proves the run works with its live view open, and its view ends it with its rate unless the person chose none while it runs; paraview-scenes also triggers on a run's live view of its state.
 - clio-relay 1.6.198: use-relay and size-a-run: a pilot's view is the one open in ParaView on the run's own output, moving on to a frame after its first; frames counted on disk or a downloaded copy are not it.
 - clio-relay 1.6.197: use-relay: a returned run task wakes you only at its end, so observe_tasks with notify is set on every run whose numbers matter before a turn ends; jarvis-package: a package adds no setting that ends a run after a set time or step count, only stop().
 - clio-relay 1.6.196: size-a-run: a compiler or library the local build lacks is an install there, not a reason to go to the site; a pilot's outputs are read for how far it ran; a pilot's viewer starts with it, and watching its rate does not wait on the viewer.

@@ -1,7 +1,7 @@
 ---
 name: paraview-scenes
 title: ParaView scenes
-description: Use when the person wants to see, slice, contour, measure or capture 3D scientific data (meshes, volumes, time series) in ParaView, here or on another machine such as a cluster node. Triggers on "open this in ParaView", "show an isosurface", "what did I pick", "connect to the ParaView on <host>".
+description: Use to see, slice, contour, measure or capture 3D scientific data (meshes, volumes, time series) in ParaView, here or on another machine such as a cluster node, including a run's live view of its state as the run writes it. Triggers on "open this in ParaView", "show an isosurface", "what did I pick", "connect to the ParaView on <host>", and on planning or starting a run whose state spans a space.
 keywords: [paraview, visualization, isosurface, slice, mesh, volume, time series, level:L2]
 ---
 
