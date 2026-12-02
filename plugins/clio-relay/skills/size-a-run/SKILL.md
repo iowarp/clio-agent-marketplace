@@ -24,9 +24,10 @@ input is the real run's, so it is checked in what the solver builds from it
 and in what the pilots write; how you read the outputs, and any reference or
 baseline that reading uses, is checked on the person's own machine against a
 known answer, on made-up data or a local run. A local run needs the
-application there: where that machine lacks it, the application and any
-compilers or libraries its build names for that platform install or build
-there as any tool does, and the reference runs at a size the machine holds. A build there of the same source is the same application,
+application there: where a build can run on that machine's platform and
+hardware, the application and any compiler, library or runtime it needs
+there install or build on it as any tool does (one it lacks is an install
+there, asked of the person like any other, not a reason to go to the site), and the reference runs at a size the machine holds. A build there of the same source is the same application,
 whatever its platform, compiler or parallel library and however many
 processes that machine runs it on; how the site's own build behaves is what
 the pilots show, so a reference that ran there does not run again at the
@@ -37,8 +38,9 @@ from them. A check at the real run's scale
 is the real run, read as it goes. What the pilots wrote by the time they end
 answers whether the application runs there, what memory it holds, whether
 its outputs read as
-expected and whether splitting its work changes them, and no pilot runs
-longer for it than its end below: pilots split the same input differently, so where they agree
+expected for what each ran (a part of the run it did not reach shows nothing
+yet) and whether splitting its work changes them, and no pilot runs
+past its end below to reach a later part: pilots split the same input differently, so where they agree
 over the work they share, the split leaves the answer alone. A detail of the
 input that leaves the cost of its work alone can still change after the
 pilots without running them again, so settling it holds up no pilot. One that
@@ -111,12 +113,15 @@ of its own to build it first shows nothing that start does not.
   the application takes a request to end cleanly, its package's own `stop()`
   sends it and `cancel` runs that first (see `jarvis-package`); a step count or time limit set short in advance guesses where that is, so the
   input keeps the real run's length and the time limit is only a cap past
-  where it should settle. A run that is one solve with no repeating unit has
-  no rate to settle partway: its pilots are whole solves of smaller problems
-  of the same kind. Watch its rate and its view while it runs, since
-  what they show is what ends it; where its package reports its steps, the
-  rate is the pace relay reports for it (see `use-relay`, "Long runs and
-  failed runs"). A pilot killed early is fine; a pilot running long is the failure.
+  where it should settle. Its rate, and its view where that is written as it
+  goes, are what end it, so time a running pilot goes unwatched is spent past
+  where it settled: a viewer the job does not carry itself starts with the
+  pilots rather than once they run, and following the rate does not wait on
+  it. Where its package reports its steps, the rate is the pace relay reports
+  for it (see `use-relay`, "Long runs and failed runs"). A pilot killed early
+  is fine; a pilot running long is the failure. A run that is one solve with
+  no repeating unit has no rate to settle partway: its pilots are whole
+  solves of smaller problems of the same kind.
 - What the input turns on (a solver option, an output, a probe, a parallel
   setting) can meet a known fault in the build it runs on: the application's
   issue tracker, release notes and source say which, and which pairings
