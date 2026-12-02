@@ -466,12 +466,15 @@ asks again.
 
 ## Long runs and failed runs
 
-An install, the queue and the run itself can take hours. When `run` or
-`serve` returns a task, CLIO wakes the conversation when the task ends or
-needs the person, so a turn can end there. `observe_tasks` on the task with
-`notify=true` and `progress_every_s` also wakes you with its status line when
-it changes, at most once per that many seconds, as often as its numbers
-matter: a pilot's numbers are what end it. A `serve` task ends at ready while
+An install, the queue and the run itself can take hours. When `run` or `serve` returns a task, CLIO wakes the conversation when the
+task ends or needs the person, but not when its numbers change:
+`observe_tasks` on the task with `notify=true` and `progress_every_s` wakes
+you with its status line when it changes, at most once per that many
+seconds. Set it on every run whose numbers can change what you do before it
+ends, as often as they matter, before a turn ends there: a pilot's numbers
+are what end it, and a real run's pace says early whether its time limit
+holds. A task of your own that follows the run, such as one copying its
+frames for a view, wakes no one on them. A `serve` task ends at ready while
 its run goes on; `serve(service=<operation>, until="steps")` carries the
 operation's outputs when the run ends, so the run's result file needs no
 separate read. Relay's operation state is the job's state. A job waiting in

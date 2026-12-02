@@ -114,8 +114,7 @@ of its own to build it first shows nothing that start does not.
   sends it and `cancel` runs that first (see `jarvis-package`); a step count or time limit set short in advance guesses where that is, so the
   input keeps the real run's length and the time limit is only a cap past
   where it should settle. Its rate, and its view where that is written as it
-  goes, are what end it, so time a running pilot goes unwatched is spent past
-  where it settled: a viewer the job does not carry itself starts with the
+  goes, are what end it, so time a running pilot goes with nothing waking you on its rate is spent past where it settled: a viewer the job does not carry itself starts with the
   pilots rather than once they run, and following the rate does not wait on
   it. Where its package reports its steps, the rate is the pace relay reports
   for it (see `use-relay`, "Long runs and failed runs"). A pilot killed early

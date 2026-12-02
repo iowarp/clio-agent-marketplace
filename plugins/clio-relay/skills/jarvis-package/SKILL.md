@@ -146,7 +146,9 @@ makes the repository stand alone.
   `stop()` to send it, and `cancel` runs that before the scheduler cancels
   the job. When the application honours that request and ends cleanly, the
   check that calls a run complete accepts the shorter run and records how
-  far it got. Write no node or
+  far it got. A run ends before its input's own end only through that
+  `stop()`, when its numbers say so, so the package adds no setting of its
+  own that ends it after a set time or step count. Write no node or
   rank count as a default or an example: the case's numbers live in its
   input, and the machine's in `describe`.
 - The menu's `install_method`, `install_query` and `install_repos` say how
