@@ -8,7 +8,10 @@ description: Use this skill to write a new JARVIS package that relay can install
 
 `packages_read(site=..., match="<application>")` lists the packages the
 site's JARVIS root holds; a package already there for the application takes
-the person's case as its input (see `use-relay`). A package is for the
+the person's case as its input (see `use-relay`) once it reads its program
+right. One known to misread what its program prints or writes is fixed
+before the run, as its next version (below): working around it leaves every
+run's record wrong. A package is for the
 application, not the case: it takes the application's own input (a script, a
 namelist, a settings file, or several files as one input bundle) as a
 parameter, and the case reaches it as that input. A package built around one
