@@ -480,11 +480,13 @@ estimated start.
 
 Whenever you are woken or look at a run still going, check its pace against
 what the person needs. A package that reports its steps gives it in
-`result.progress.data.pace`: `seconds_per_step` (startup left out),
+`result.progress.data.pace` from its second reported step on (a read
+before then has none yet): `seconds_per_step` (startup left out),
 `latest_seconds_per_step`, and with a total `projected_end_at`,
 `time_limit_ends_at` and `limit_margin_s` (negative when the time limit ends
-the job first); the task's status says the same in words. Without a pace,
-take the rate from the times the run printed for its steps. For work of
+the job first); the task's status says the same in words. Where the work has steps its
+package does not report, take the rate from the times the run printed or
+wrote for them. For work of
 uncertain length (a relaxation that converges), estimate the steps the
 problem plausibly needs. When the projection lands past the time limit, or
 costs far more than the person meant to spend, bring them the decision early,

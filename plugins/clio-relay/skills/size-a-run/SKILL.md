@@ -114,7 +114,9 @@ of its own to build it first shows nothing that start does not.
   where it should settle. A run that is one solve with no repeating unit has
   no rate to settle partway: its pilots are whole solves of smaller problems
   of the same kind. Watch its rate and its view while it runs, since
-  what they show is what ends it. A pilot killed early is fine; a pilot running long is the failure.
+  what they show is what ends it; where its package reports its steps, the
+  rate is the pace relay reports for it (see `use-relay`, "Long runs and
+  failed runs"). A pilot killed early is fine; a pilot running long is the failure.
 - What the input turns on (a solver option, an output, a probe, a parallel
   setting) can meet a known fault in the build it runs on: the application's
   issue tracker, release notes and source say which, and which pairings
