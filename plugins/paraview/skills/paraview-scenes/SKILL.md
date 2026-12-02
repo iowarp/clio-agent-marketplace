@@ -28,10 +28,10 @@ first** (for example a module load line). There is no connect tool.
   while; it reports each setup step as progress. Later calls take seconds.
   `setup_stalled` means a setup step printed nothing for a long time and was
   stopped; the error names the step and its last line.
-- A call can say no ParaView was found. On this machine the connector fetches
-  Kitware's ParaView itself: `version` (such as the one the message names) set
-  alone with `set_connector_value` starts the fetch, about a gigabyte, with
-  progress; the call then succeeds. A picture of the data drawn another way is
+- On this machine, where no ParaView is found, the connector fetches
+  Kitware's ParaView itself, about a gigabyte, with progress, and the call
+  goes on once it is there. A call that still says no ParaView was found
+  names the values that reach one. A picture of the data drawn another way is
   not the live view: the person cannot turn it, and it follows no new step.
 - A host can want a password or a one-time code. Sign-in is the person's: the
   connector uses their SSH keys and never a password.
@@ -62,7 +62,7 @@ ParaView version the `pvserver` runs.
   data is read there; no copy here is needed, and a copy follows nothing: it
   holds the steps written when it was made.
 - The first attach on this machine may fetch a matching ParaView client
-  (`client_fetching`, with progress) and prepare the connector's folder; the
+  (with progress) and prepare the connector's folder; the
   connector installs the client itself, and `open_view` succeeds once it is
   there.
 - `paraview_version_mismatch` means `version` does not match the version the
