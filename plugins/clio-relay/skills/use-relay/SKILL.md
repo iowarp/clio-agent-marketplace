@@ -279,7 +279,10 @@ root already holds a package for the application, and its `contract.yaml`
 package's `repo_dir`) says how the case goes in. Packages in the site's root
 and software already on the site (`facts.sched.installed`, when present)
 weigh in choosing an application when several suit the request, and any that
-fit the run are reused; only what is missing or unfit is written or built. The
+fit the run are reused; only what is missing or unfit is written or built. A
+package that misreads what its program prints or writes (how a run ended, how
+far it got) is unfit even when the run's data is sound: its record is what the
+person, relay and later runs read. The
 `jarvis-package` skill covers writing a package; a package built around one
 case serves that case only. A
 site relay set up has no jarvis-cd `builtin.*` packages: they are written for

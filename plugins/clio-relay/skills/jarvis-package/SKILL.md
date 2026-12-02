@@ -1,7 +1,7 @@
 ---
 name: jarvis-package
 title: Writing a JARVIS package for relay
-description: Use this skill to write a new JARVIS package that relay can install and run on the person's compute sites, for an application the site's JARVIS root holds no package for (packages_read), reusing a build already on the site (facts.sched.installed, under any name the application goes by) when one fits. The package is generic and takes the application's own input; the person's case is that input, not a package. It says where the clio-jarvis examples are, how the repository is laid out, what its contract must hold, how to check it and how it reaches a site.
+description: Use this skill to write a new JARVIS package that relay can install and run on the person's compute sites, for an application the site's JARVIS root holds no package for (packages_read), or to change one it holds that does not fit the run (it misreads what its program prints or writes, or lacks what the run needs), reusing a build already on the site (facts.sched.installed, under any name the application goes by) when one fits. The package is generic and takes the application's own input; the person's case is that input, not a package. It says where the clio-jarvis examples are, how the repository is laid out, what its contract must hold, how to check it and how it reaches a site.
 ---
 
 # Writing a JARVIS package for relay
