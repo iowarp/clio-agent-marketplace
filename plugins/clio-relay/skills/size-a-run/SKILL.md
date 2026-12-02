@@ -1,0 +1,156 @@
+---
+name: size-a-run
+title: Size a run with pilots
+description: Read before planning or sending any job for a site's scheduler, whatever the job is for. The first jobs there are pilots, cheap runs that prove it works at the site, with its live view open, and measure the rate that sizes the real run.
+---
+# Size a run with pilots
+
+A pilot is a short, cheap job that runs the application at the site on the
+real run's problem: what sets the cost of its work (its size, resolution,
+physics, settings and outputs) is the real run's. It does two things. It
+shows the application works there: it builds, launches, reads the input,
+does its work and writes the outputs the real run writes, its view among
+them, open and followed as the pilot writes it (see `use-relay`, "A view of
+the run"). And it measures how long a
+unit of the application's work takes at its size. A scaling model fitted to
+the pilots gives what the real run needs; the pilots don't run at the real
+run's size.
+
+So the pilots are the first jobs at the site, and no check, calibration or
+reference case runs there that the pilots' output or a local run can answer.
+How the application defines its inputs,
+units, signs and outputs, and whether it computes them right, its
+documentation, source and published validation settle. What you supplied is
+the input you built and how you turn what it writes into the answer. The
+input is the real run's, so it is checked in what the solver builds from it
+and in what the pilots write; how you read the outputs, and any reference or
+baseline that reading uses, is checked on the person's own machine against a
+known answer, on made-up data or a local run. A local run needs the
+application there: where a build can run on that machine's platform and
+hardware, the application and any compiler, library or runtime it needs
+there install or build on it as any tool does (one it lacks is an install
+there, asked of the person like any other, not a reason to go to the site), and the reference runs at a size the machine holds. A build there of the same source is the same application,
+whatever its platform, compiler or parallel library and however many
+processes that machine runs it on; how the site's own build behaves is what
+the pilots show, so a reference that ran there does not run again at the
+site. Only when no build of the application can run on that machine's
+platform and hardware, or the machine cannot hold the reference, does it
+go to the site, as a job of its own after the pilots, sized
+from them. A check at the real run's scale
+is the real run, read as it goes. What the pilots wrote by the time they end
+answers whether the application runs there, what memory it holds, whether
+its outputs read as
+expected for what each ran (a part of the run it did not reach shows nothing
+yet) and whether splitting its work changes them, and no pilot runs
+past its end below to reach a later part: pilots split the same input differently, so where they agree
+over the work they share, the split leaves the answer alone. A detail of the
+input that leaves the cost of its work alone can still change after the
+pilots without running them again, so settling it holds up no pilot. One that
+would change the cost, such as the geometry the solver builds, shows in what
+the solver logs or writes as it starts, in the pilots or, when they run a
+smaller problem, in the real run, and a wrong one is cancelled there and
+fixed. What the solver builds differs from the source wherever the source
+holds detail finer than the resolution the answer needs. Such a difference
+is wrong by how far it can move the answer, judged from its size, where it
+sits and what it joins or separates, against the scales the answer
+resolves; one that cannot move it stays as built, and refining the whole
+input to remove it makes a larger problem, not a more right answer. A job
+of its own to build it first shows nothing that start does not.
+
+- A size is what a job holds, in the units the site hands out and charges
+  for (whole nodes on most, devices on some). A pilot uses all it holds, as
+  the real run would: running the application on part of a job is still the
+  whole job's size and cost.
+- The application's own parallel units (ranks, threads, devices, subdomains)
+  say across how many of the site's units it can split its work. An
+  application that cannot split it across more than one of the site's units
+  has one size and one
+  pilot, and that pilot's rate sets how long to hold the real run.
+- For one that can, the pilots are a few small sizes, all on more than one
+  unit (going from one unit to two changes how the work communicates),
+  usually doubling (2, 4, 8 of the site's units), at least one more than
+  the scaling model has unknowns, so the pilots check the fit as well as make
+  it. They stay small however large the real run will be,
+  within the limits of the queues that take those sizes (nodes idle at the
+  moment change by the minute and limit none of them) and how far this
+  problem can split: the most pieces its input can be cut into, against the
+  pieces that fill one of the site's units. That limit comes from how the
+  application cuts its input (what part or direction it splits, and the
+  least each piece must hold, boundary layers and overlaps included), read
+  from its source or documentation and applied to what each job's input
+  holds once it exists (its cells, members or particles) and to how that
+  job arranges its pieces, with the program's own arithmetic, before the
+  sizes are chosen. Advice in a package, manual or guide on how many to use, or
+  on where adding more stops paying, is not such a limit: that is what the
+  pilots measure. Each pilot fills every unit it holds, as the real run would;
+  a size the problem cannot fill is past that limit, and keeping a partly
+  filled layout the same across sizes measures one no real run uses. The
+  fewest units its memory fits on is a floor under the sizes, not a size,
+  and a floor of one still starts them at two: whether more units finish it
+  sooner for what they charge is what the pilots measure, so every size is
+  chosen at the start and none waits for another's result to justify it.
+  The model projects from the pilots to the real run's size; the farther
+  that is from them, the larger the margin on the real run's time limit.
+- Each pilot runs the real run's input when it fits in memory at its size.
+  When it does not, the pilots run a smaller problem of the same kind that
+  keeps the work on each unit the same across sizes, as near the real run's
+  share as fits.
+- Submit all the pilots at the start, on resources no other job shares
+  (`resources.exclusive_node_use: true`) so each one's timings are its own.
+  Every queue on the same kind of node whose limits and policy take a short
+  pilot that nothing interrupts is a place for a size, so when one cannot
+  take them all, spread the sizes over them. A queue's limit on how many of a
+  person's jobs run or wait counts only its own jobs: one that runs one at a
+  time still takes them all and runs them one after another, and one that
+  holds only so many takes what it holds now and the rest as places free
+  there. No size is dropped, or held back while another place for it has
+  room.
+- A pilot's length comes from the application, not from the real run's
+  length or a time limit: it runs past its startup and any tuning or load
+  balancing (the application's documentation says whether it has one) until
+  its cost per unit of work stops trending (several measurements agree; one
+  has no trend) and the view open on it (in ParaView, for a state over a
+  space) has moved on to a frame after its first, unless the person chose in
+  the plan to have no view while it runs (see `use-relay`, "A view of the
+  run").
+  End it there with `cancel`; when
+  the application takes a request to end cleanly, its package's own `stop()`
+  sends it and `cancel` runs that first (see `jarvis-package`); a step count or time limit set short in advance guesses where that is, so the
+  input keeps the real run's length and the time limit is only a cap past
+  where it should settle. Its rate and its view are what end it, so time a running pilot goes with nothing waking you on its rate is spent past where it settled: a viewer the job does not carry itself starts with the
+  pilots rather than once they run, and following the rate does not wait on
+  it. Where its package reports its steps, the rate is the pace relay reports
+  for it (see `use-relay`, "Long runs and failed runs"). A pilot killed early
+  is fine; a pilot running long is the failure. A run that is one solve with
+  no repeating unit has no rate to settle partway: its pilots are whole
+  solves of smaller problems of the same kind.
+- What the input turns on (a solver option, an output, a probe, a parallel
+  setting) can meet a known fault in the build it runs on: the application's
+  issue tracker, release notes and source say which, and which pairings
+  bring it out. Documentation says what an option is meant to do; the
+  tracker says where it breaks, found by searching it for the option's own
+  name, open and closed issues alike, since a general web search returns
+  what ranks, not what applies. A fault that stops the run or spoils the answer does so in
+  the pilots and the real run alike, so the input the pilots run already
+  avoids it, by a choice the fault leaves alone or, cheapest, by leaving out
+  an option the answer can do without.
+- A pilot that fails ran the real run's input, so the real run would fail the
+  same way, and what clears it is a change to the real run that the next
+  pilots carry. Its log and run record say where it stopped, and the same
+  sources say whether that matches a known fault. A job that tries such a
+  change is a pilot like the others, with the same input and sizes and each
+  unit filled.
+- The cost per unit of work is the mean wall time over the settled part of
+  the work, without startup: the time before it settled, from the run's
+  progress and the run record's `phase_timings`. Output and restart writes,
+  and anything else the early part misses, come from researching the
+  application and go into the projection on their own, with no job of their
+  own.
+- Fit the cost against size with a scaling model that suits how the
+  application communicates, and project the real run's time at each size it
+  could take: its units of work times the projected cost per unit, plus
+  startup and writes.
+- Offer a few sizes, each with its projected time, what the site charges for
+  it and how far you trust it. Record the measured rates with the site,
+  build, problem and resources, so that a later run of the same can skip its
+  pilots.
