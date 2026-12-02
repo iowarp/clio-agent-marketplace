@@ -269,7 +269,9 @@ its own view: opened as the run starts, it follows the output where it is
 written, through a ParaView that reaches it there (see `paraview-scenes`;
 on a scheduler's nodes, a pvserver relay serves with the run, see `serve`),
 while a downloaded copy or another run's view follows nothing, and frames
-counted on disk are not a view. When you are woken, look at it (its `capture`) as the person does.
+counted on disk are not a view. It is the person's to watch whether or not
+you are woken during the run, so how often you are woken does not change it;
+when you are, look at it (its `capture`) as the person does.
 
 ## Packages are applications, cases are inputs
 
@@ -286,8 +288,9 @@ weigh in choosing an application when several suit the request, and any that
 fit the run are reused; only what is missing or unfit is written or built. A
 package that misreads what its program prints or writes (how a run ended, how
 far it got) is unfit even when the run's data is sound: its record is what the
-person, relay and later runs read. The
-`jarvis-package` skill covers writing a package; a package built around one
+person, relay and later runs read, so the plan fixes it as its next version
+before the run it would record, rather than reading around it. The
+`jarvis-package` skill covers writing and changing a package; a package built around one
 case serves that case only. A
 site relay set up has no jarvis-cd `builtin.*` packages: they are written for
 a person to drive and hardcode a case or a site's setup, so relay removes that

@@ -48,6 +48,7 @@
 
 - `paraview` (1.0.16): paraview-scenes: where no ParaView is found on this machine, the connector fetches Kitware's own once `version` is set; a picture drawn another way is not the live view.
 - paraview 1.0.17: paraview-scenes: on a machine with no ParaView the connector fetches Kitware's itself and the call goes on; a remaining no_paraview names the values that reach one.
+- clio-relay 1.6.204: use-relay: a package known to misread its program is fixed as its next version before the run, not read around; the live view is the person's to watch however often the agent is woken.
 - clio-relay 1.6.203: server: relay 2.0.0a88 (jarvis-cd f0f0d0a: after a package's stop() succeeds, the job entry waits up to scheduler.stop_wait, default 120 s, for the application to end on its own before TERM and KILL, so a stop the application honors at its next step, such as an ABORT file, completes and writes its result; the termination record adds child_ended, child_return_code and stop_wait).
 - clio-relay 1.6.202: use-relay: the ParaView that reaches a run on a scheduler's nodes is a pvserver relay serves with it, in its pipeline or as its own job bound to the run.
 - clio-relay 1.6.201: jarvis-package opening: a package the site holds takes the case once it reads its program right; one known to misread it is fixed before the run as its next version.
