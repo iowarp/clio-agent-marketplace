@@ -260,11 +260,12 @@ guess at when it will stop. How often and how finely it is written keep its
 cost a small share of the run's time and disk; ending it early saves cost
 only by losing the view. The package gives it as a snapshots
 output (see `jarvis-package`). Every run writes it, pilots too: a pilot shows
-that the view opens and follows the run (a frame after its first) and what
-writing it costs. Each run, each pilot too, lists its own view: opened as
-the run starts, it follows the output where it is written (see
-`paraview-scenes`), while a downloaded copy or another run's view follows
-nothing. When you are woken, look at it (its `capture`) as the person does.
+that the view, open in ParaView on the run's own output, moves on to a frame
+after its first, and what writing it costs. Each run, each pilot too, lists
+its own view: opened as the run starts, it follows the output where it is
+written, through a ParaView that reaches it there (see `paraview-scenes`),
+while a downloaded copy or another run's view follows nothing, and frames
+counted on disk are not a view. When you are woken, look at it (its `capture`) as the person does.
 
 ## Packages are applications, cases are inputs
 

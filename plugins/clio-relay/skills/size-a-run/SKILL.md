@@ -107,8 +107,9 @@ of its own to build it first shows nothing that start does not.
   length or a time limit: it runs past its startup and any tuning or load
   balancing (the application's documentation says whether it has one) until
   its cost per unit of work stops trending (several measurements agree; one
-  has no trend) and, where its view is written as it goes, the view has
-  followed a frame after its first (see `use-relay`, "A view of the run").
+  has no trend) and, where its view is written as it goes, the view open on
+  it in ParaView has moved on to a frame after its first (see `use-relay`,
+  "A view of the run").
   End it there with `cancel`; when
   the application takes a request to end cleanly, its package's own `stop()`
   sends it and `cancel` runs that first (see `jarvis-package`); a step count or time limit set short in advance guesses where that is, so the
