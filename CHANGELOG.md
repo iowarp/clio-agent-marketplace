@@ -48,6 +48,7 @@
 
 - `paraview` (1.0.16): paraview-scenes: where no ParaView is found on this machine, the connector fetches Kitware's own once `version` is set; a picture drawn another way is not the live view.
 - paraview 1.0.17: paraview-scenes: on a machine with no ParaView the connector fetches Kitware's itself and the call goes on; a remaining no_paraview names the values that reach one.
+- clio-relay 1.6.217: server: relay 2.0.0a100. Each worker site keeps its own random worker key in its relay state, so two sites with the same id (on two machines) never share a worker dir and signing in to one never stops the other's worker; a site already holding a link keeps its old key.
 - clio-relay 1.6.216: server: relay 2.0.0a99. A site can have one worker endpoint per link_mode, so the Compute page adds a second worker on another link (stcp and xtcp to the same site) instead of offering to update the first; a second worker on the same link is still refused.
 - clio-relay 1.6.215: server: relay 2.0.0a98. A YAML field on the Compute page (such as a worker's rendezvous) keeps the text as typed, so an endpoint with one can be tested and saved.
 - clio-relay 1.6.214: server: relay 2.0.0a97. On the Compute page, adding an endpoint asks for the fields its adapter needs when it is added (the worker asks for link_mode and its rendezvous), and an endpoint whose test reached the site and needs only a sign-in can be saved; its row's Connect signs in. A sign-in ask says why it is needed, and a sign-in page opened again shows its outcome.
