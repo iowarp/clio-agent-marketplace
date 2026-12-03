@@ -59,8 +59,9 @@ ParaView version the `pvserver` runs.
   descriptor), whole, as `view`: its path on the cluster, the one the job
   writes, and the `reader` and `follow` its package chose. ParaView's own pick
   for a file's extension can open it and leave out arrays it cannot read. The
-  data is read there; no copy here is needed, and a copy follows nothing: it
-  holds the steps written when it was made.
+  data is read there, and only what is drawn comes here. A copy brought here,
+  once or by a loop fetching each new step, carries every whole frame over the
+  network and shows the run only as of its last fetch.
 - The first attach on this machine may fetch a matching ParaView client
   (with progress) and prepare the connector's folder; the
   connector installs the client itself, and `open_view` succeeds once it is
