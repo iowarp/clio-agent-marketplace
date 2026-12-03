@@ -162,7 +162,7 @@ scene's objects by id or label, e.g. `objects["o1"]` for the dataset) and `folde
 - Broken geometry shows in `obj.GetDataInformation().GetBounds()`: a bound that
   is not finite, a min above its max, or values near 1e-308. A script that
   raises leaves nothing behind.
-- The view's default colour range is the 2nd to 98th percentile of the shown values. A range set in run_scene_script with `GetColorTransferFunction(f).RescaleTransferFunction(lo, hi)` is kept as set; measure_field on the shown object gives the values. A signed field with a diverging map reads evenly with a symmetric range (±the larger of |p2|, |p98|).
+- The view's default colour range is the 2nd to 98th percentile of the shown values, and on a growing source it grows as steps arrive. A range set in run_scene_script with `GetColorTransferFunction(f).RescaleTransferFunction(lo, hi)` stays where it is at every step, so its values come from measure_field on the shown object at a step that holds the field. A run's field can start at zero and grow by orders of magnitude; a range picked before the values are there shows one flat colour. A signed field with a diverging map reads evenly with a symmetric range (±the larger of |p2|, |p98|).
 - The result lists what the script made, with the ids to use later. A script that
   fails leaves nothing behind and says why.
 - The step is saved with the scene and replayed when the scene is restored, so it
