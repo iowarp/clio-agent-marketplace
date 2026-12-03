@@ -249,8 +249,14 @@ each finished step. A view opened only after the run ends follows nothing.
 Where nothing the program writes can be followed while it runs, the person
 chooses before approving, in the plan's questions: a changed build, a view
 after the run, or none. A plan that falls back to a view after the run if a
-check fails has made that choice for them. In the plan the person approves, say what the view shows and how often
-and how finely it is written, in the program's own terms. It is written
+check fails has made that choice for them. Where it can be followed, the live
+view and the pvserver that reads it are part of the run, not a cost to trade:
+the run's budget counts them, and no option or plan drops them to save nodes
+or time. In the plan the person approves, say what the view shows and how often
+and how finely it is written, in the program's own terms, and what reads it
+where it is written: ParaView on the machine the run writes to, or, on a
+scheduler's nodes, a pvserver relay serves with the run, started as the run
+is. It is written
 from the start until the run ends, since a view that stops early leaves the
 person and you blind for the rest of the run, at a pace in wall-clock time
 that suits watching it: a frame every few minutes on a long run, more often
@@ -267,11 +273,19 @@ that the view, open in ParaView on the run's own output, moves on to a frame
 after its first, and what writing it costs. Each run, each pilot too, lists
 its own view: opened as the run starts, it follows the output where it is
 written, through a ParaView that reaches it there (see `paraview-scenes`;
-on a scheduler's nodes, a pvserver relay serves with the run, see `serve`),
-while a downloaded copy or another run's view follows nothing, and frames
-counted on disk are not a view. It is the person's to watch whether or not
-you are woken during the run, so how often you are woken does not change it;
-when you are, look at it (its `capture`) as the person does.
+on a scheduler's nodes, a pvserver relay serves with the run, see `serve`).
+A copy brought to this machine, once or by a loop fetching each new step, is
+not that view: it carries every whole frame over the network to show what a
+pvserver reads in place, and shows the run only as of its last fetch. Another
+run's view shows another run, and frames counted on disk are not a view. It is the person's to watch whether or not
+you are woken during the run, so how often you are woken does not change it.
+It is also your evidence that the run is right. When you are woken, look at
+it (its `capture`, with the measure tools for exact values) and read it
+against what the run's physics, input and settings give by then: where the
+state should be, how far it has spread or settled, its range and units. A
+view that moved on but shows nothing, one colour, or a state the physics does
+not give is a finding to explain before the run's numbers are trusted: a
+display set wrong is fixed in the view, a wrong state is the run's.
 
 ## Packages are applications, cases are inputs
 

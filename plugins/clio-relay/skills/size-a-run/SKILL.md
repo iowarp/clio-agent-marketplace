@@ -110,7 +110,8 @@ of its own to build it first shows nothing that start does not.
   balancing (the application's documentation says whether it has one) until
   its cost per unit of work stops trending (several measurements agree; one
   has no trend) and the view open on it (in ParaView, for a state over a
-  space) has moved on to a frame after its first, unless the person chose in
+  space) has moved on to a frame after its first that you have looked at and
+  that shows the state the run should have reached by then, unless the person chose in
   the plan to have no view while it runs (see `use-relay`, "A view of the
   run").
   End it there with `cancel`; when

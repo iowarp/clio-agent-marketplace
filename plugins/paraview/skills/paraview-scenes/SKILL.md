@@ -59,8 +59,9 @@ ParaView version the `pvserver` runs.
   descriptor), whole, as `view`: its path on the cluster, the one the job
   writes, and the `reader` and `follow` its package chose. ParaView's own pick
   for a file's extension can open it and leave out arrays it cannot read. The
-  data is read there; no copy here is needed, and a copy follows nothing: it
-  holds the steps written when it was made.
+  data is read there, and only what is drawn comes here. A copy brought here,
+  once or by a loop fetching each new step, carries every whole frame over the
+  network and shows the run only as of its last fetch.
 - The first attach on this machine may fetch a matching ParaView client
   (with progress) and prepare the connector's folder; the
   connector installs the client itself, and `open_view` succeeds once it is
@@ -126,7 +127,10 @@ the other tools act on. `watch_steps` follows steps as they arrive.
   step and can be cancelled. `start`, `end` and `stride` pick part of a long
   run; the view stays on its step.
 - `capture` renders a PNG at the camera on the person's screen: what the view
-  actually shows.
+  actually shows. Read it as evidence: a picture of one colour, or one whose
+  structure the field's measured range and the physics do not give, says
+  first that the display hides the data (its colour range, field, camera or
+  time step), then, once those are right, something about the run.
 - `inspect_selection` gives the exact values at the point the person picked,
   which is what "what did I pick" asks for.
 - What the person does in the view (time step, pick, camera, how objects are
@@ -161,7 +165,7 @@ scene's objects by id or label, e.g. `objects["o1"]` for the dataset) and `folde
 - Broken geometry shows in `obj.GetDataInformation().GetBounds()`: a bound that
   is not finite, a min above its max, or values near 1e-308. A script that
   raises leaves nothing behind.
-- The view's default colour range is the 2nd to 98th percentile of the shown values. A range set in run_scene_script with `GetColorTransferFunction(f).RescaleTransferFunction(lo, hi)` is kept as set; measure_field on the shown object gives the values. A signed field with a diverging map reads evenly with a symmetric range (±the larger of |p2|, |p98|).
+- The view's default colour range is the 2nd to 98th percentile of the shown values, and on a growing source it grows as steps arrive. A range set in run_scene_script with `GetColorTransferFunction(f).RescaleTransferFunction(lo, hi)` stays where it is at every step, so its values come from measure_field on the shown object at a step that holds the field. A run's field can start at zero and grow by orders of magnitude; a range picked before the values are there shows one flat colour. A signed field with a diverging map reads evenly with a symmetric range (±the larger of |p2|, |p98|).
 - The result lists what the script made, with the ids to use later. A script that
   fails leaves nothing behind and says why.
 - The step is saved with the scene and replayed when the scene is restored, so it
