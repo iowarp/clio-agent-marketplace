@@ -249,7 +249,10 @@ each finished step. A view opened only after the run ends follows nothing.
 Where nothing the program writes can be followed while it runs, the person
 chooses before approving, in the plan's questions: a changed build, a view
 after the run, or none. A plan that falls back to a view after the run if a
-check fails has made that choice for them. In the plan the person approves, say what the view shows and how often
+check fails has made that choice for them. Where it can be followed, the live
+view and the pvserver that reads it are part of the run, not a cost to trade:
+the run's budget counts them, and no option or plan drops them to save nodes
+or time. In the plan the person approves, say what the view shows and how often
 and how finely it is written, in the program's own terms, and what reads it
 where it is written: ParaView on the machine the run writes to, or, on a
 scheduler's nodes, a pvserver relay serves with the run, started as the run
