@@ -48,6 +48,7 @@
 
 - `paraview` (1.0.16): paraview-scenes: where no ParaView is found on this machine, the connector fetches Kitware's own once `version` is set; a picture drawn another way is not the live view.
 - paraview 1.0.17: paraview-scenes: on a machine with no ParaView the connector fetches Kitware's itself and the call goes on; a remaining no_paraview names the values that reach one.
+- clio-relay 1.6.208: server: relay 2.0.0a89 (jarvis-cd db891b38: a package that asks for install_method site with an install_query and no copy chosen gets the recorded answer, else the site-copy search and the answerable site_copy question, asked even when nothing fits or nothing is found, with the Spack build then the one option; an unchosen copy that is not searched names the cause in plain words).
 - clio-relay 1.6.207: where a run's state can be followed, its live view and pvserver are part of the run, counted in its budget, never an option dropped to save nodes or time.
 - clio-relay 1.6.206, paraview 1.0.21: the live view is the agent's evidence as well as the person's: when woken it reads the view against what the run's physics gives by then, a pilot ends once a frame it looked at shows that state, and a capture of one colour says first that the display hides the data.
 - paraview 1.0.20: paraview-scenes: the default colour range grows with a growing source's steps; a range a script sets stays at every step, so it comes from measure_field at a step that holds the field (a range picked before the values arrive shows one flat colour).
