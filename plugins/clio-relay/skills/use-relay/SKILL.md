@@ -275,8 +275,14 @@ A copy brought to this machine, once or by a loop fetching each new step, is
 not that view: it carries every whole frame over the network to show what a
 pvserver reads in place, and shows the run only as of its last fetch. Another
 run's view shows another run, and frames counted on disk are not a view. It is the person's to watch whether or not
-you are woken during the run, so how often you are woken does not change it;
-when you are, look at it (its `capture`) as the person does.
+you are woken during the run, so how often you are woken does not change it.
+It is also your evidence that the run is right. When you are woken, look at
+it (its `capture`, with the measure tools for exact values) and read it
+against what the run's physics, input and settings give by then: where the
+state should be, how far it has spread or settled, its range and units. A
+view that moved on but shows nothing, one colour, or a state the physics does
+not give is a finding to explain before the run's numbers are trusted: a
+display set wrong is fixed in the view, a wrong state is the run's.
 
 ## Packages are applications, cases are inputs
 

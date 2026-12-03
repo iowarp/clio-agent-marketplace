@@ -127,7 +127,10 @@ the other tools act on. `watch_steps` follows steps as they arrive.
   step and can be cancelled. `start`, `end` and `stride` pick part of a long
   run; the view stays on its step.
 - `capture` renders a PNG at the camera on the person's screen: what the view
-  actually shows.
+  actually shows. Read it as evidence: a picture of one colour, or one whose
+  structure the field's measured range and the physics do not give, says
+  first that the display hides the data (its colour range, field, camera or
+  time step), then, once those are right, something about the run.
 - `inspect_selection` gives the exact values at the point the person picked,
   which is what "what did I pick" asks for.
 - What the person does in the view (time step, pick, camera, how objects are
