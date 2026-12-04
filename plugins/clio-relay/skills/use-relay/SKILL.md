@@ -152,13 +152,10 @@ guarded site. Anything else, answers included, goes through `exec` with
   rendering needs, not a node because the run has nodes. Where the site
   shares nodes it is a small job of its own, `serve` reading the output in
   place on a file system both jobs' nodes share; `lifetime.bound_to` set to
-  the run's operation releases it after the run, not with it: when the run
-  ends relay reports `bound_ended_at` (on the service's status, `describe`
-  and its card) and keeps the service up, so the person sees the final
-  frame. Its allocation is charged while it is held, so set
-  `lifetime.hold_after_bound` to how long the person needs to look, or end
-  it with `cancel` once they have; its `idle_release` or its own walltime
-  also ends it. One such service reaches every
+  the run's operation releases it after the run, not with it: relay reports
+  `bound_ended_at` and keeps it up so the person sees the final frame. The
+  hold is charged, so size `lifetime.hold_after_bound` to how long they
+  need to look, or `cancel` it once they have. One such service reaches every
   run whose output it can read, so runs watched together (pilots of several
   sizes, say) share one, left unbound and ended with `cancel` once the last
   view has what it needs. It takes nodes of the run's own job, in one `serve` pipeline
