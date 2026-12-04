@@ -27,19 +27,11 @@ documentation, source and published validation settle. What you supplied is
 the input you built and how you turn what it writes into the answer. The
 input is the real run's, so it is checked in what the solver builds from it
 and in what the pilots write; how you read the outputs, and any reference or
-baseline that reading uses, is checked on the person's own machine against a
-known answer, on made-up data or a local run. A local run needs the
-application there: where a build can run on that machine's platform and
-hardware, the application and any compiler, library or runtime it needs
-there install or build on it as any tool does (one it lacks is an install
-there, asked of the person like any other, not a reason to go to the site), and the reference runs at a size the machine holds. A build there of the same source is the same application,
-whatever its platform, compiler or parallel library and however many
-processes that machine runs it on; how the site's own build behaves is what
-the pilots show, so a reference that ran there does not run again at the
-site. Only when no build of the application can run on that machine's
-platform and hardware, or the machine cannot hold the reference, does it
-go to the site, as a job of its own after the pilots, sized
-from them. A check at the real run's scale
+baseline that reading uses, is checked against a known answer, on made-up
+data or a reference case. A reference case runs where it costs least: on
+the person's machine when the application already runs there or installs as
+quickly as any tool, otherwise inside a pilot (above), since a build made
+only for this check costs more than the pilot that runs it anyway. A check at the real run's scale
 is the real run, read as it goes. What the pilots wrote by the time they end
 answers whether the application runs there, what memory it holds, whether
 its outputs read as
@@ -115,26 +107,16 @@ of its own to build it first shows nothing that start does not.
   length or a time limit: it runs past its startup and any tuning or load
   balancing (the application's documentation says whether it has one) until
   its cost per unit of work stops trending (several measurements agree; one
-  has no trend) and the view open on it (in ParaView, for a state over a
-  space) has moved on to a frame after its first that you have looked at and
-  that shows the state the run should have reached by then, unless the person chose in
-  the plan to have no view while it runs (see `use-relay`, "A view of the
-  run").
-  End it there with `cancel`; when
+  has no trend). End it there with `cancel`; when
   the application takes a request to end cleanly, its package's own `stop()`
   sends it and `cancel` runs that first (see `jarvis-package`); a step count or time limit set short in advance guesses where that is, so the
   input keeps the real run's length and the time limit is only a cap past
-  where it should settle. Its rate and its view are what end it, so time a running pilot goes with nothing waking you on its rate is spent past where it settled: a viewer the job does not carry itself starts with the
-  pilots rather than once they run, and following the rate does not wait on
-  it. Where its package reports its steps, the rate is the pace relay reports
+  where it should settle. Its rate is what ends it, so time a running pilot goes with nothing waking you on its rate is spent past where it settled. Where its package reports its steps, the rate is the pace relay reports
   for it (see `use-relay`, "Long runs and failed runs"). A pilot killed early
-  is fine; a pilot running long is the failure. What a pilot measured is read
-    from its log, run record and outputs, so it holds however things went around
-    it: a card the person answered before you read it (what the job got is read
-    from the scheduler once it runs), a stop a little off plan, a view no one
-    watched while it ran. What a missed look would have shown is in what the
-    pilot wrote, and the real run's view shows itself again as that run starts.
-    None of these runs the pilots again or holds the real run. A run that is one solve with
+  is fine; a pilot running long is the failure. Its view (see `use-relay`, "A
+  view of the run") starts with it and shows the person and you that the
+  science looks right; it does not decide when the pilot ends. What a pilot
+  measured is read from its log, run record and outputs. A run that is one solve with
   no repeating unit has no rate to settle partway: its pilots are whole
   solves of smaller problems of the same kind.
 - What the input turns on (a solver option, an output, a probe, a parallel
