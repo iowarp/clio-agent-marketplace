@@ -147,15 +147,20 @@ guarded site. Anything else, answers included, goes through `exec` with
   is over. Where `serve` has no `until`, a live view's `watch_steps` returns
   when the run is `complete` or `finished`, and relay sends a notice when the
   operation changes. See "Long runs and failed runs".
-  One package can serve beside a run, such as pvserver beside gray_scott, in
-  one `serve` pipeline, with each step's `host_slice` parameter placing it on
-  its own nodes of the job (a `start:end` range of node indices), the service
-  on the nodes it needs and the solver on the nodes its layout was sized for,
-  without overlap. JARVIS decides which step serves from each package's
-  deployment profile. A service can instead be a small job of its own,
-  `serve` with `lifetime.bound_to` set to the run's operation so it ends
-  with the run, reading the run's output on a file system both jobs' nodes
-  share, so a run that uses every node it holds gives none up to it.
+  A service beside a run, such as pvserver reading gray_scott's output, is
+  sized like any job, by what it does: the cores, memory or device its
+  rendering needs, not a node because the run has nodes. Where the site
+  shares nodes it is a small job of its own, `serve` reading the output in
+  place on a file system both jobs' nodes share; `lifetime.bound_to` set to
+  the run's operation ends it with the run. One such service reaches every
+  run whose output it can read, so runs watched together (pilots of several
+  sizes, say) share one, left unbound and ended with `cancel` once the last
+  view has what it needs. It takes nodes of the run's own job, in one `serve` pipeline
+  with each step's `host_slice` parameter placing it on its own nodes (a
+  `start:end` range of node indices, without overlap), only when its
+  rendering needs them, the site gives only whole nodes, or it cannot read
+  the output from a job of its own. JARVIS decides which step serves from
+  each package's deployment profile.
 - The order of a pipeline's packages is the order JARVIS starts them in, not
   the way data moves: a service starts before the solver that feeds it. The
   direction is in the job card's `couplings` (each `from` feeds its `to`) and
@@ -251,7 +256,8 @@ chooses before approving, in the plan's questions: a changed build, a view
 after the run, or none. A plan that falls back to a view after the run if a
 check fails has made that choice for them. Where it can be followed, the live
 view and the pvserver that reads it are part of the run, not a cost to trade:
-the run's budget counts them, and no option or plan drops them to save nodes
+the run's budget counts them at the size their rendering needs (see `serve`),
+and no option or plan drops them to save nodes
 or time. In the plan the person approves, say what the view shows and how often
 and how finely it is written, in the program's own terms, and what reads it
 where it is written: ParaView on the machine the run writes to, or, on a

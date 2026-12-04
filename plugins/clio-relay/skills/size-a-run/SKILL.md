@@ -45,7 +45,10 @@ yet) and whether splitting its work changes them, and no pilot runs
 past its end below to reach a later part: pilots split the same input differently, so where they agree
 over the work they share, the split leaves the answer alone. A detail of the
 input that leaves the cost of its work alone can still change after the
-pilots without running them again, so settling it holds up no pilot. One that
+pilots without running them again, so settling it holds up no pilot. It is
+checked as the rest of the input is (above), and what it changes is read
+again where the real run first writes it, so a wrong one is cancelled there
+and fixed. One that
 would change the cost, such as the geometry the solver builds, shows in what
 the solver logs or writes as it starts, in the pilots or, when they run a
 smaller problem, in the real run, and a wrong one is cancelled there and
@@ -150,7 +153,13 @@ of its own to build it first shows nothing that start does not.
 - Fit the cost against size with a scaling model that suits how the
   application communicates, and project the real run's time at each size it
   could take: its units of work times the projected cost per unit, plus
-  startup and writes.
+  startup and writes. A pilot the fit misses is evidence like the others:
+  its log, the units it held and its run record say whether that job met a
+  fault of its own (a slow or failing unit, a neighbour's traffic) or the
+  model does not hold across those sizes. Leaving it out rests on finding
+  such a fault, and once only as many pilots remain as the model has
+  unknowns, the fit no longer checks itself; how far the offer is trusted
+  says both.
 - Offer a few sizes, each with its projected time, what the site charges for
   it and how far you trust it. Record the measured rates with the site,
   build, problem and resources, so that a later run of the same can skip its
