@@ -369,8 +369,8 @@ wheels = [
 
 [[package]]
 name = "clio-relay"
-version = "2.0.0a114"
-source = { url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.0a114/clio_relay-2.0.0a114-py3-none-any.whl" }
+version = "2.0.0a115"
+source = { url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.0a115/clio_relay-2.0.0a115-py3-none-any.whl" }
 dependencies = [
     { name = "aioquic" },
     { name = "asyncssh" },
@@ -385,6 +385,7 @@ dependencies = [
     { name = "jsonschema" },
     { name = "keyring" },
     { name = "mcp" },
+    { name = "opentelemetry-api" },
     { name = "packaging" },
     { name = "psij-python" },
     { name = "pydantic" },
@@ -394,7 +395,7 @@ dependencies = [
     { name = "websockets" },
 ]
 wheels = [
-    { url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.0a114/clio_relay-2.0.0a114-py3-none-any.whl", hash = "sha256:b9f662f8b5ed9c1778fd9cea8b3f54d54923a9902e7eb295360408d56f676185" },
+    { url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.0a115/clio_relay-2.0.0a115-py3-none-any.whl", hash = "sha256:287237f3c6317f6ec00d5baa8dec6f2efa4fd63c072e73208e1b31d92ea4873a" },
 ]
 
 [package.optional-dependencies]
@@ -421,6 +422,7 @@ requires-dist = [
     { name = "keyring", specifier = ">=25" },
     { name = "keyrings-alt", marker = "extra == 'testing'", specifier = ">=5" },
     { name = "mcp", specifier = "==2.3.0" },
+    { name = "opentelemetry-api", specifier = ">=1.44,<1.46" },
     { name = "packaging", specifier = ">=24.2" },
     { name = "psij-python", specifier = "==0.9.11" },
     { name = "pydantic", specifier = ">=2.8" },
@@ -445,7 +447,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "clio-relay", extras = ["tapis"], url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.0a114/clio_relay-2.0.0a114-py3-none-any.whl" }]
+requires-dist = [{ name = "clio-relay", extras = ["tapis"], url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.0a115/clio_relay-2.0.0a115-py3-none-any.whl" }]
 
 [[package]]
 name = "clio-schemas"
