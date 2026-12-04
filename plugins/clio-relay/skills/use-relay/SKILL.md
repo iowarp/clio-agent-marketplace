@@ -153,7 +153,9 @@ guarded site. Anything else, answers included, goes through `exec` with
   shares nodes it is a small job of its own, `serve` reading the output in
   place on a file system both jobs' nodes share; `lifetime.bound_to` set to
   the run's operation releases it after the run, not with it: relay reports
-  `bound_ended_at` and keeps it up so the person sees the final frame. The
+  `bound_ended_at` and keeps it up so the person sees the final frame (the
+  view's `set_timestep(final=true)` reads the source once more and stops
+  following, so a view on the latest step shows the last one at once). The
   hold is charged, so size `lifetime.hold_after_bound` to how long they
   need to look, or `cancel` it once they have. One such service reaches every
   run whose output it can read, so runs watched together (pilots of several
