@@ -128,7 +128,13 @@ of its own to build it first shows nothing that start does not.
   pilots rather than once they run, and following the rate does not wait on
   it. Where its package reports its steps, the rate is the pace relay reports
   for it (see `use-relay`, "Long runs and failed runs"). A pilot killed early
-  is fine; a pilot running long is the failure. A run that is one solve with
+  is fine; a pilot running long is the failure. What a pilot measured is read
+    from its log, run record and outputs, so it holds however things went around
+    it: a card the person answered before you read it (what the job got is read
+    from the scheduler once it runs), a stop a little off plan, a view no one
+    watched while it ran. What a missed look would have shown is in what the
+    pilot wrote, and the real run's view shows itself again as that run starts.
+    None of these runs the pilots again or holds the real run. A run that is one solve with
   no repeating unit has no rate to settle partway: its pilots are whole
   solves of smaller problems of the same kind.
 - What the input turns on (a solver option, an output, a probe, a parallel
