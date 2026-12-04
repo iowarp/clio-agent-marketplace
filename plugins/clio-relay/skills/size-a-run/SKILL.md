@@ -16,8 +16,11 @@ unit of the application's work takes at its size. A scaling model fitted to
 the pilots gives what the real run needs; the pilots don't run at the real
 run's size.
 
-So the pilots are the first jobs at the site, and no check, calibration or
-reference case runs there that the pilots' output or a local run can answer.
+So the pilots are usually the first jobs at the site. A check, calibration
+or reference case sent there as a job of its own costs a job and a queue
+wait; when the pilots' output or a local run answers it, that job buys
+nothing. Anything that does need the site to find out can run inside a
+pilot, alongside the application, so one job gives both answers.
 How the application defines its inputs,
 units, signs and outputs, and whether it computes them right, its
 documentation, source and published validation settle. What you supplied is
