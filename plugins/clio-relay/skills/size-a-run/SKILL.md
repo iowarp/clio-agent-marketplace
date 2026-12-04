@@ -28,10 +28,13 @@ the input you built and how you turn what it writes into the answer. The
 input is the real run's, so it is checked in what the solver builds from it
 and in what the pilots write; how you read the outputs, and any reference or
 baseline that reading uses, is checked against a known answer, on made-up
-data or a reference case. A reference case runs where it costs least: on
-the person's machine when the application already runs there or installs as
-quickly as any tool, otherwise inside a pilot (above), since a build made
-only for this check costs more than the pilot that runs it anyway. A check at the real run's scale
+data or a reference case. That check is needed before the answer is read,
+not before the pilots, so it holds none of them up. A reference case runs
+where it costs least: on the person's machine when the application runs
+there, already installed or from a release its makers publish for that
+system (its own download and install pages say which), otherwise in a
+pilot's job, after the application there (above), since a build made only
+for this check costs more than the pilot that runs it anyway. A check at the real run's scale
 is the real run, read as it goes. What the pilots wrote by the time they end
 answers whether the application runs there, what memory it holds, whether
 its outputs read as
