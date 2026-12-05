@@ -134,8 +134,13 @@ the other tools act on. `watch_steps` follows steps as they arrive.
   far; a later call includes the steps written since. It reports progress per
   step and can be cancelled. `start`, `end` and `stride` pick part of a long
   run; the view stays on its step.
-- `capture` renders a PNG at the camera on the person's screen: what the view
-  actually shows. Read it as evidence: a picture of one colour, or one whose
+- `capture` renders a PNG at the camera the person's view last reported. It is
+  ParaView's own render, made for you, so it can succeed while the person's
+  panel shows nothing. Its `person_view` reports their side: whether a picture
+  ever reached their view (`drawn`), whether a page is still linked to it
+  (`live`), and the frames it has shown (`frames_shown`, `last_frame_age`).
+  The person's view has moved on when those counts move. Read the picture as
+  evidence: a picture of one colour, or one whose
   structure the field's measured range and the physics do not give, says
   first that the display hides the data (its colour range, field, camera or
   time step), then, once those are right, something about the run.
