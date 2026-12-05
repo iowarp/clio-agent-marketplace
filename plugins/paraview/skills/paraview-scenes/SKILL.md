@@ -98,6 +98,14 @@ before one can be read, it fails with the reason. The run never waits for the
 view: it writes its steps as they come, and the view shows the ones already
 written when it attaches and follows from there.
 
+The view shows only what the run writes. A field written over part of the model
+sits beside geometry that runs past it and reads as misplaced, and a coarse
+sampling shows blocks rather than the field's shape. A slice with no plane set
+cuts the centre of the data's box, which can be empty space. So the output
+planned for the view usually covers the whole model, sampled finely enough to
+read the field, and a slice goes through the part that matters, such as a
+conductor's surface, a source or a wake.
+
 ## Several views at once
 
 Each scene has a view of its own, side by side, each at its own step and drawn its
