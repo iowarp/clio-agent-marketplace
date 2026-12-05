@@ -147,7 +147,14 @@ of its own to build it first shows nothing that start does not.
 - Fit the cost against size with a scaling model that suits how the
   application communicates, and project the real run's time at each size it
   could take: its units of work times the projected cost per unit, plus
-  startup and writes. A pilot the fit misses is evidence like the others:
+  startup and writes. Work that ends when it meets a criterion (it converges,
+  decays, or reaches a tolerance) takes the units that criterion needs, not
+  the most its input allows as a guard against never meeting it: an earlier
+  run of the same or a nearby problem, the pilots' own trend toward it, or the
+  physics of how fast the system settles says about how many. The margin on
+  the limit covers how sure that is, more so where the application cannot
+  restart from where a limit stopped it; with nothing to go on, the most it
+  allows is the projection. A pilot the fit misses is evidence like the others:
   its log, the units it held and its run record say whether that job met a
   fault of its own (a slow or failing unit, a neighbour's traffic) or the
   model does not hold across those sizes. Leaving it out rests on finding
