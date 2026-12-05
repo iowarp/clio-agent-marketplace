@@ -177,11 +177,23 @@ settle it. Which check settles what:
   restart has no size that fits there, and the offer says so. A pilot the fit misses is evidence like the others:
   its log, the units it held and its run record say whether that job met a
   fault of its own (a slow or failing unit, a neighbour's traffic) or the
-  model does not hold across those sizes. Leaving it out rests on finding
+  model does not hold across those sizes. Its records set beside the other
+  pilots' show it: the same phase taking far longer there (startup, reading
+  input, the first steps) or one rank or unit lagging the rest points at the
+  units it held. Leaving it out rests on finding
   such a fault, and once only as many pilots remain as the model has
   unknowns, the fit no longer checks itself; how far the offer is trusted
-  says both.
-- Offer a few sizes, each with its projected time, what the site charges for
-  it and how far you trust it. Record the measured rates with the site,
-  build, problem and resources, so that a later run of the same can skip its
-  pilots.
+  says both. When its records show neither, that size again on other
+  units is a pilot like the others, and costs what it did; a fit that has
+  not settled leaves the real run's size open, so the largest pilot's size
+  is no fallback.
+- When the work splits across units, the real run usually holds more of
+  them than the largest pilot: the pilots
+  stay small so they cost little, and the fit is what reaches past them. The
+  sizes worth offering are where the projection says added units still
+  shorten the run about in proportion: there the site charges about the same
+  and the answer comes sooner, and past where it stops shortening, more
+  units only charge more. Offer a few sizes, each with its projected time,
+  what the site charges for it and how far you trust it. Record the measured
+  rates with the site, build, problem and resources, so that a later run of
+  the same can skip its pilots.
