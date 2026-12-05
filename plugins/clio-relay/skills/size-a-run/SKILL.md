@@ -178,22 +178,25 @@ settle it. Which check settles what:
   its log, the units it held and its run record say whether that job met a
   fault of its own (a slow or failing unit, a neighbour's traffic) or the
   model does not hold across those sizes. Its records set beside the other
-  pilots' show it: the same phase taking far longer there (startup, reading
-  input, the first steps) or one rank or unit lagging the rest points at the
-  units it held. Leaving it out rests on finding
-  such a fault, and once only as many pilots remain as the model has
-  unknowns, the fit no longer checks itself; how far the offer is trusted
-  says both. When its records show neither, that size again on other
-  units is a pilot like the others, and costs what it did; a fit that has
-  not settled leaves the real run's size open, so the largest pilot's size
-  is no fallback.
-- When the work splits across units, the real run usually holds more of
-  them than the largest pilot: the pilots
-  stay small so they cost little, and the fit is what reaches past them. The
-  sizes worth offering are where the projection says added units still
-  shorten the run about in proportion: there the site charges about the same
-  and the answer comes sooner, and past where it stops shortening, more
-  units only charge more. Offer a few sizes, each with its projected time,
-  what the site charges for it and how far you trust it. Record the measured
-  rates with the site, build, problem and resources, so that a later run of
-  the same can skip its pilots.
+  pilots' show which: one rank or unit lagging its peers in the same job,
+  or a phase that held steady or shrank at the other sizes (startup,
+  reading input, the first steps) taking far longer in that one, points at
+  that job's units or a neighbour's load rather than the scaling. Leaving it
+  out rests on finding such a fault, and once only as many pilots remain as
+  the model has unknowns, the fit no longer checks itself; how far the offer
+  is trusted says both. When its records show neither, that size again on
+  other units, where the site has others, is a pilot like the others and
+  costs what it did: a rerun that meets the fit shows the first met a fault,
+  and one that repeats the miss shows the model does not hold there, so
+  another model or another size is what settles it. Until then the real
+  run's size is open, and the largest pilot's size is no fallback.
+- When the work splits across units, the largest pilot is no ceiling on
+  the real run: the pilots stay small so they cost little, and the fit is
+  what reaches past them, within how far the problem splits and what the
+  site's queues allow. The sizes worth offering run from where added units
+  still shorten the run about in proportion (the site charges about the
+  same and the answer comes sooner) to where they buy too little time for
+  what they add to the charge. Offer a few sizes, each with its projected
+  time, what the site charges for it and how far you trust it. Record the
+  measured rates with the site, build, problem and resources, so that a
+  later run of the same can skip its pilots.
