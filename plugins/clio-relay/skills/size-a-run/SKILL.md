@@ -28,8 +28,11 @@ the input you built and how you turn what it writes into the answer. The
 input is the real run's, so it is checked in what the solver builds from it
 and in what the pilots write; how you read the outputs, and any reference or
 baseline that reading uses, is checked against a known answer, on made-up
-data or a reference case. That check is needed before the answer is read,
-not before the pilots, so it holds none of them up. A reference case runs
+data or a reference case, which shows how far that reading can be trusted.
+That check is needed before the answer is read, not before the pilots or
+the real run, so it holds none of them up. One it can't settle doesn't
+either: the answer then states that limit and what would settle it, and
+the run's outputs stay there for a later reading. A reference case runs
 where it costs least: on the person's machine when the application runs
 there, already installed or from a release its makers publish for that
 system (its own download and install pages say which), otherwise in a
