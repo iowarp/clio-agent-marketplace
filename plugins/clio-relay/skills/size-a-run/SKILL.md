@@ -24,48 +24,52 @@ in a pilot as soon as it would in that job, and the pilot is cancelled
 there, so at their small sizes the pilots lose little more than the check
 costs, and waiting for it adds its queue wait and startup to theirs. Anything that does need the site to find out can run inside a
 pilot, alongside the application, so one job gives both answers.
-How the application defines its inputs,
-units, signs and outputs, and whether it computes them right, its
-documentation, source and published validation settle. What you supplied is
-the input you built and how you turn what it writes into the answer. The
-input is the real run's, so it is checked in what the solver builds from it
-and in what the pilots write; how you read the outputs, and any reference or
-baseline that reading uses, is checked against a known answer, on made-up
-data or a reference case, which shows how far that reading can be trusted.
-That check is needed before the answer is read, not before the pilots or
-the real run, so it holds none of them up: what it finds changes how the
-outputs are read, and they stay there to be read again. One it can't
-settle, or has nowhere to run yet, doesn't either: the answer then states
-that limit and what would settle it. A reference case runs
-where it costs least: on the person's machine when the application runs
-there, already installed or from a release its makers publish for that
-system (its own download and install pages say which), otherwise in a
-pilot's job, as one more step of its pipeline on the nodes it already
-holds with the application built there (above), since a build made only
-for this check costs more than the pilot that runs it anyway. A check at the real run's scale
-is the real run, read as it goes. What the pilots wrote by the time they end
-answers whether the application runs there, what memory it holds, whether
-its outputs read as
-expected for what each ran (a part of the run it did not reach shows nothing
-yet) and whether splitting its work changes them, and no pilot runs
-past its end below to reach a later part: pilots split the same input differently, so where they agree
-over the work they share, the split leaves the answer alone. A detail of the
-input that leaves the cost of its work alone can still change after the
-pilots without running them again, so settling it holds up no pilot. It is
-checked as the rest of the input is (above), and what it changes is read
-again where the real run first writes it, so a wrong one is cancelled there
-and fixed. One that
-would change the cost, such as the geometry the solver builds, shows in what
-the solver logs or writes as it starts, in the pilots or, when they run a
-smaller problem, in the real run, and a wrong one is cancelled there and
-fixed. What the solver builds differs from the source wherever the source
-holds detail finer than the resolution the answer needs. Such a difference
-is wrong by how far it can move the answer, judged from its size, where it
-sits and what it joins or separates, against the scales the answer
-resolves; one that cannot move it stays as built, and refining the whole
-input to remove it makes a larger problem, not a more right answer. A job
-of its own to build it first shows nothing that start does not.
+What the pilots wrote by the time they end answers whether the application
+runs there, what memory it holds, whether its outputs read as expected for
+what each ran (a part of the run it did not reach shows nothing yet) and
+whether splitting its work changes them, and no pilot runs past its end
+below to reach a later part: pilots split the same input differently, so
+where they agree over the work they share, the split leaves the answer alone.
 
+## Checks wait on the run, not the run on them
+
+A check, calibration, reference case or audit says how far the answer can be
+trusted. What it finds changes how the run's outputs are read, and those
+outputs stay there to be read again, so it is needed before the answer is
+read, never before the pilots or the real run. Holding a run for one adds
+the run's whole queue wait and length to the answer's delay and buys nothing
+its outputs would not show. One you can't settle yet, or have nowhere to run
+yet, holds nothing up either: the answer states that limit and what would
+settle it. Which check settles what:
+
+- How the application defines its inputs, units, signs and outputs, and
+  whether it computes them right: its documentation, source and published
+  validation.
+- The input you built: what the solver builds from it and what the pilots
+  write. A detail added or changed after the pilots (an output, a probe, a
+  material, the geometry the solver builds) needs no pilot again: what it
+  adds to the cost, such as an output's writes, comes from the application's
+  documentation and source and goes into the projection; whether it is right
+  shows where a run first logs or writes it, a pilot or the real run, and a
+  wrong one is cancelled there and fixed, so a job of its own to find out
+  first shows nothing that start does not. What the solver builds differs from the source
+  wherever the source holds detail finer than the resolution the answer
+  needs. Such a difference is wrong by how far it can move the answer, judged
+  from its size, where it sits and what it joins or separates, against the
+  scales the answer resolves; one that cannot move it stays as built, and
+  refining the whole input to remove it makes a larger problem, not a more
+  right answer.
+- How you read the outputs, and any reference or baseline that reading uses:
+  a known answer, on made-up data or a reference case. A reference case runs
+  where it costs least: on the person's machine when the application runs
+  there, already installed or from a release its makers publish for that
+  system (its own download and install pages say which), otherwise in a
+  pilot's job, as one more step of its pipeline on the nodes it already holds
+  with the application built there, since a build made only for this check
+  costs more than the pilot that runs it anyway.
+- A check at the real run's scale is the real run, read as it goes.
+
+## Pilot sizes and the fit
 - A size is what a job holds, in the units the site hands out and charges
   for (whole nodes on most, devices on some). A pilot uses all it holds, as
   the real run would: running the application on part of a job is still the
