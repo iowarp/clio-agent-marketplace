@@ -129,7 +129,10 @@ settle it. Which check settles what:
   the application takes a request to end cleanly, its package's own `stop()`
   sends it and `cancel` runs that first (see `jarvis-package`); a step count or time limit set short in advance guesses where that is, so the
   input keeps the real run's length and the time limit is only a cap past
-  where it should settle. Its rate is what ends it, so time a running pilot goes with nothing waking you on its rate is spent past where it settled. Where its package reports its steps, the rate is the pace relay reports
+  where it should settle, counted from the job's start: a step the job runs
+  before the application's own work (a reference case, a check) adds its
+  own length, worked out from its size and the application's rate as for
+  any run. Its rate is what ends it, so time a running pilot goes with nothing waking you on its rate is spent past where it settled. Where its package reports its steps, the rate is the pace relay reports
   for it (see `use-relay`, "Long runs and failed runs"). A pilot killed early
   is fine; a pilot running long is the failure. Its view (see `use-relay`, "A
   view of the run") starts with it and shows the person and you that the
