@@ -281,8 +281,8 @@ cost a small share of the run's time and disk; ending it early saves cost
 only by losing the view. The package gives it as a snapshots
 output (see `jarvis-package`). Every run writes it, pilots too: a pilot shows
 that the view, open in ParaView on the run's own output, moves on to a frame
-after its first where the person watches it (the view's `person_view`, since
-your own captures render apart from their panel), and what writing it costs. Each run, each pilot too, lists
+after its first where the person watches it (a capture's `person_view`; its own picture
+renders apart from their panel), and what writing it costs. Each run, each pilot too, lists
 its own view: opened as the run starts, it follows the output where it is
 written, through a ParaView that reaches it there (see `paraview-scenes`;
 on a scheduler's nodes, a pvserver relay serves with the run, see `serve`).
