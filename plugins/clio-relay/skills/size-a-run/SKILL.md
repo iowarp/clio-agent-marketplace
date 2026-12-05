@@ -33,13 +33,15 @@ and in what the pilots write; how you read the outputs, and any reference or
 baseline that reading uses, is checked against a known answer, on made-up
 data or a reference case, which shows how far that reading can be trusted.
 That check is needed before the answer is read, not before the pilots or
-the real run, so it holds none of them up. One it can't settle doesn't
-either: the answer then states that limit and what would settle it, and
-the run's outputs stay there for a later reading. A reference case runs
+the real run, so it holds none of them up: what it finds changes how the
+outputs are read, and they stay there to be read again. One it can't
+settle, or has nowhere to run yet, doesn't either: the answer then states
+that limit and what would settle it. A reference case runs
 where it costs least: on the person's machine when the application runs
 there, already installed or from a release its makers publish for that
 system (its own download and install pages say which), otherwise in a
-pilot's job, after the application there (above), since a build made only
+pilot's job, as one more step of its pipeline on the nodes it already
+holds with the application built there (above), since a build made only
 for this check costs more than the pilot that runs it anyway. A check at the real run's scale
 is the real run, read as it goes. What the pilots wrote by the time they end
 answers whether the application runs there, what memory it holds, whether
@@ -92,8 +94,11 @@ of its own to build it first shows nothing that start does not.
   pilots measure. Each pilot fills every unit it holds, as the real run would;
   a size the problem cannot fill is past that limit, and keeping a partly
   filled layout the same across sizes measures one no real run uses. The
-  fewest units its memory fits on is a floor under the sizes, not a size,
-  and a floor of one still starts them at two: whether more units finish it
+  fewest units its memory fits on is a floor under the sizes, not a size.
+  It is worked out before any job, from what the application stores for
+  each cell, member or particle (its source says) times how many each piece
+  holds, against a unit's memory in the resource graph; a pilot confirms
+  it rather than finds it. A floor of one still starts them at two: whether more units finish it
   sooner for what they charge is what the pilots measure, so every size is
   chosen at the start and none waits for another's result to justify it.
   The model projects from the pilots to the real run's size; the farther
@@ -160,7 +165,12 @@ of its own to build it first shows nothing that start does not.
   physics of how fast the system settles says about how many. The margin on
   the limit covers how sure that is, more so where the application cannot
   restart from where a limit stopped it; with nothing to go on, the most it
-  allows is the projection. A pilot the fit misses is evidence like the others:
+  allows is the projection. When the projection at every size is longer
+  than any queue holds a job, the real run carries on across jobs from the
+  application's own restart files (its documentation says how it writes and
+  reads them), each job sized like the rest with those writes in its time;
+  that is a size to offer, not a reason to stop. An application that cannot
+  restart has no size that fits there, and the offer says so. A pilot the fit misses is evidence like the others:
   its log, the units it held and its run record say whether that job met a
   fault of its own (a slow or failing unit, a neighbour's traffic) or the
   model does not hold across those sizes. Leaving it out rests on finding
