@@ -188,8 +188,12 @@ settle it. Which check settles what:
   other units, where the site has others, is a pilot like the others and
   costs what it did: a rerun that meets the fit shows the first met a fault,
   and one that repeats the miss shows the model does not hold there, so
-  another model or another size is what settles it. Until then the real
-  run's size is open, and the largest pilot's size is no fallback.
+  another model or another size is what settles it. A plan written before
+  the pilots cannot know which a miss will be, so for a miss it plans this
+  look and rerun, not a report of the miss: the records that say why are
+  yours to read, and the person given only the miss has fewer means to
+  find it. Until then the real run's size is open, and the largest pilot's
+  size is no fallback.
 - When the work splits across units, the largest pilot is no ceiling on
   the real run: the pilots stay small so they cost little, and the fit is
   what reaches past them, within how far the problem splits and what the
