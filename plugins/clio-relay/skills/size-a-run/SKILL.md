@@ -196,7 +196,12 @@ settle it. Which check settles what:
   site's queues allow. The sizes worth offering run from where added units
   still shorten the run about in proportion (the site charges about the
   same and the answer comes sooner) to where they buy too little time for
-  what they add to the charge. Offer a few sizes, each with its projected
-  time, what the site charges for it and how far you trust it. Record the
+  what they add to the charge. The person asked for the run's answer, not
+  its size, so the real run belongs to the same plan as its pilots: once
+  they size it, send it at the size you recommend. The site's ask before
+  it runs is where the person agrees or picks another size, so that ask
+  gives each size worth running with its projected time, what the site
+  charges for it and how far you trust it. A report of the sizes in its
+  place leaves the run unsent until the person asks again. Record the
   measured rates with the site, build, problem and resources, so that a
   later run of the same can skip its pilots.
