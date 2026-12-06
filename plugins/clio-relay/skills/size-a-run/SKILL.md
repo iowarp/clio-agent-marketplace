@@ -22,8 +22,7 @@ wait; when the pilots' output or a local run answers it, that job buys
 nothing. Nor does it spare the pilots anything: what it would find shows
 in a pilot as soon as it would in that job, and the pilot is cancelled
 there, so at their small sizes the pilots lose little more than the check
-costs, and waiting for it adds its queue wait and startup to theirs. Anything that does need the site to find out can run inside a
-pilot, alongside the application, so one job gives both answers.
+costs, and waiting for it adds its queue wait and startup to theirs.
 What the pilots wrote by the time they end answers whether the application
 runs there, what memory it holds, whether its outputs read as expected for
 what each ran (a part of the run it did not reach shows nothing yet) and
@@ -64,14 +63,15 @@ settle it. Which check settles what:
   where it costs least: on the person's machine when the application runs
   there, already installed or from a release its makers publish for that
   system (its own download and install pages say which), otherwise at the
-  site, where its length decides its place. One short next to a pilot runs
-  in a pilot's job, as one more step of its pipeline on the nodes it already
-  holds with the application built there, since a build made only for this
-  check costs more than the pilot that runs it anyway. One that is a run in
-  its own right (its length worked out from its size and the application's
-  rate, as for any run) is sized from the pilots like the real run and sent
-  with it, since its answer is needed only when the real run's outputs are
-  read. What the application builds from its input (a port, a material, a
+  site. There its length comes from its size and the application's rate, and
+  that rate is what the pilots measure, so before them its length is a guess:
+  put in a pilot's job, it runs ahead of or after the work the pilot is
+  there to time, and a guess too short spends the pilot's cap before that
+  work settles. So it goes with the real run, sized from the pilots' rate
+  like the real run: one short next to it as one more step of the real run's
+  pipeline, on the nodes it already holds, its length added to that job's
+  limit; one that is a run in its own right as a run of its own sent beside
+  it. Its answer is needed only when the real run's outputs are read. What the application builds from its input (a port, a material, a
   boundary) shows as it starts, in that run as in any other, and a wrong one
   is cancelled there.
 - A check at the real run's scale is the real run, read as it goes.
@@ -136,10 +136,7 @@ settle it. Which check settles what:
   the application takes a request to end cleanly, its package's own `stop()`
   sends it and `cancel` runs that first (see `jarvis-package`); a step count or time limit set short in advance guesses where that is, so the
   input keeps the real run's length and the time limit is only a cap past
-  where it should settle, counted from the job's start: a step the job runs
-  before the application's own work (a reference case, a check) adds its
-  own length, worked out from its size and the application's rate as for
-  any run. Its rate is what ends it, so time a running pilot goes with nothing waking you on its rate is spent past where it settled. Where its package reports its steps, the rate is the pace relay reports
+  where it should settle, counted from the job's start. Its rate is what ends it, so time a running pilot goes with nothing waking you on its rate is spent past where it settled. Where its package reports its steps, the rate is the pace relay reports
   for it (see `use-relay`, "Long runs and failed runs"). A pilot killed early
   is fine; a pilot running long is the failure. Its view (see `use-relay`, "A
   view of the run") starts with it and shows the person and you that the
