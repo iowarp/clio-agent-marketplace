@@ -148,7 +148,12 @@ makes the repository stand alone.
   the application takes a request to end cleanly while it runs (a signal, a
   file it watches; its documentation says), the package defines its own
   `stop()` to send it, and `cancel` runs that before the scheduler cancels
-  the job. When the application honours that request and ends cleanly, the
+  the job. When the application can tell how long that clean end takes
+  (its log reports the time to its next flush or checkpoint, say),
+  `stop()` passes it on with `self.stopping_within(seconds, reason)`, and
+  JARVIS waits that long, within the job's limit, before it releases the
+  nodes; otherwise it waits two minutes, and an end that needs longer
+  loses what it had not yet written. When the application honours that request and ends cleanly, the
   check that calls a run complete accepts the shorter run and records how
   far it got. A run ends before its input's own end only through that
   `stop()`, when its numbers say so, so the package adds no setting of its
