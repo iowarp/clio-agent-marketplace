@@ -63,10 +63,17 @@ settle it. Which check settles what:
   a known answer, on made-up data or a reference case. A reference case runs
   where it costs least: on the person's machine when the application runs
   there, already installed or from a release its makers publish for that
-  system (its own download and install pages say which), otherwise in a
-  pilot's job, as one more step of its pipeline on the nodes it already holds
-  with the application built there, since a build made only for this check
-  costs more than the pilot that runs it anyway.
+  system (its own download and install pages say which), otherwise at the
+  site, where its length decides its place. One short next to a pilot runs
+  in a pilot's job, as one more step of its pipeline on the nodes it already
+  holds with the application built there, since a build made only for this
+  check costs more than the pilot that runs it anyway. One that is a run in
+  its own right (its length worked out from its size and the application's
+  rate, as for any run) is sized from the pilots like the real run and sent
+  with it, since its answer is needed only when the real run's outputs are
+  read. What the application builds from its input (a port, a material, a
+  boundary) shows as it starts, in that run as in any other, and a wrong one
+  is cancelled there.
 - A check at the real run's scale is the real run, read as it goes.
 
 ## Pilot sizes and the fit
