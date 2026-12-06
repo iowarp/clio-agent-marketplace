@@ -1,6 +1,6 @@
 """Research methodologist: a defined subagent of factorio."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 research_methodologist = Subagent(
     "research_methodologist",

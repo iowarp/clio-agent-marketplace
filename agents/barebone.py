@@ -1,6 +1,6 @@
 """Barebone: the model alone, seeing only the conversation."""
 
-from clio_agent.sdk import Agent
+from clio import Agent
 
 
 class BareboneAgent(Agent):

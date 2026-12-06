@@ -1,6 +1,6 @@
 """The browser's tools, built into CLIO: reached from run_code scripts through the binding."""
 
-from clio_agent.sdk import native_tool
+from clio import native_tool
 
 browser_open = native_tool("browser_open", callers="code")
 browser_pages = native_tool("browser_pages", callers="code")

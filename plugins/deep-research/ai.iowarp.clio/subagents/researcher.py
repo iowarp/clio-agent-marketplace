@@ -1,6 +1,6 @@
 """Web Evidence Researcher: a defined subagent of deep-research."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 researcher = Subagent(
     "researcher",

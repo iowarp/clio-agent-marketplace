@@ -1,6 +1,6 @@
 """MCP Calculator Smoke Agent (archived): one plugin and its subagents."""
 
-from clio_agent.sdk import Agent
+from clio import Agent
 
 
 class McpCalculatorSmoke(Agent):

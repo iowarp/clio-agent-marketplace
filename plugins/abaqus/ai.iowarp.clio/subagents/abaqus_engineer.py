@@ -1,6 +1,6 @@
 """Abaqus engineer: a defined subagent of the abaqus plugin."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 abaqus_engineer = Subagent(
     "abaqus_engineer",

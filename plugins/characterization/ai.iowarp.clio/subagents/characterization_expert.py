@@ -1,6 +1,6 @@
 """Characterization expert: a defined subagent of characterization."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 characterization_expert = Subagent(
     "characterization_expert",

@@ -1,6 +1,6 @@
 """Deep Researcher: cited web research run as the deep-research flow."""
 
-from clio_agent.sdk import Agent
+from clio import Agent
 
 
 class DeepResearcher(Agent):

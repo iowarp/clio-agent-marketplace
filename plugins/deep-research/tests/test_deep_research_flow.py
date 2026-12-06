@@ -21,10 +21,10 @@ from typing import Any
 import dspy
 import pytest
 
+from clio.flow import FlowOptionsInvalid
 from clio_agent.flows.outcomes import CallFailed, FlowOutcome, FlowStall, GatherFailed
 from clio_agent.flows.values import CallResult, FlowWorkspace, render_input
 from clio_agent.plugins.loader import import_plugin_module
-from clio_agent.sdk.flow import FlowOptionsInvalid
 
 PLUGIN = Path(__file__).resolve().parents[1]
 FLOW_FILE = PLUGIN / "ai.iowarp.clio" / "flows" / "deep_research.py"

@@ -1,6 +1,6 @@
 """The fixture's own reviewer: a defined subagent, for summoning tests."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 fixture_reviewer = Subagent(
     "fixture-reviewer",

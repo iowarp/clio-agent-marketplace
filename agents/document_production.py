@@ -1,6 +1,6 @@
 """Document Production: one document specialist for CLIO's artifact review loop."""
 
-from clio_agent.sdk import Agent
+from clio import Agent
 
 
 class DocumentProduction(Agent):

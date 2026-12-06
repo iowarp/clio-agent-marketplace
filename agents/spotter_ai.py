@@ -1,6 +1,6 @@
 """SPOTTER: a forensic watcher over a working CLIO session."""
 
-from clio_agent.sdk import Agent
+from clio import Agent
 
 
 class SpotterAI(Agent):

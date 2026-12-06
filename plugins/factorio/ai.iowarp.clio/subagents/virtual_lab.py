@@ -1,6 +1,6 @@
 """Virtual lab and feasibility expert: a defined subagent of factorio."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 virtual_lab = Subagent(
     "virtual_lab",

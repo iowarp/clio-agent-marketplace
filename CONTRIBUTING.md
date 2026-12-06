@@ -14,7 +14,7 @@ This marketplace uses the native Agent Plugins 1.0.0 format with CLIO's
   files without a section are plain prompts such as `prompt/subagents/<id>.md`),
   `subagents/`, `hooks/` and `a2ui/<catalog>/`. MCP launchers reference the
   plugin folder as `${PLUGIN_ROOT}`.
-- `agents/*.py` holds one Python class per agent (`clio_agent.sdk.Agent`, or
+- `agents/*.py` holds one Python class per agent (`clio.Agent`, or
   `StandardAgent`/`ScienceAgent` from `agents/standard.py`). An agent owns only
   its identity (`id`, `version`, `name`, `role`, `description`) and its plugin
   list, which extends a parent's list so it carries `core`. An agent that drops

@@ -1,6 +1,6 @@
 """A2UI surface producers, capture and dashboard publishing."""
 
-from clio_agent.sdk import native_tool
+from clio import native_tool
 
 # Building a surface is listed; inspecting, capturing, deleting and publishing one are
 # deferred: named in the prompt and loaded with search_tools when a surface exists.

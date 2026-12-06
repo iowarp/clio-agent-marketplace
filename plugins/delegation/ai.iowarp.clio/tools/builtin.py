@@ -1,6 +1,6 @@
 """Delegation on the task layer: spawning children and forking oneself."""
 
-from clio_agent.sdk import native_tool
+from clio import native_tool
 
 spawn_agent_task = native_tool("spawn_agent_task")
 spawn_agents_parallel = native_tool("spawn_agents_parallel")

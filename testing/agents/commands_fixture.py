@@ -1,6 +1,6 @@
 """Commands fixture agent: the standard agent's plugins plus the command and summoning fixtures."""
 
-from clio_agent.sdk import Agent
+from clio import Agent
 
 
 class CommandsFixture(Agent):

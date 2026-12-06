@@ -1,6 +1,6 @@
 """Materials scientist: a defined subagent of materials."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 materials_scientist = Subagent(
     "materials_scientist",

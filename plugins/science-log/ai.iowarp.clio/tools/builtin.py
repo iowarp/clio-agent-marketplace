@@ -1,6 +1,6 @@
 """The study log's tools, built into CLIO: entries are written through its task history."""
 
-from clio_agent.sdk import native_tool
+from clio import native_tool
 
 log_entry = native_tool("log_entry")
 link = native_tool("link")

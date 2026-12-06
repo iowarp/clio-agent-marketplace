@@ -1,6 +1,6 @@
 """Workspace file tools: read, list, search, write and edit files, commit, view images."""
 
-from clio_agent.sdk import native_tool
+from clio import native_tool
 
 fs_read_file = native_tool("fs_read_file")
 fs_list_directory = native_tool("fs_list_directory")

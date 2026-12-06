@@ -4,7 +4,7 @@ Formerly ``hooks/pre_message.py``'s ``pre_message(session_id, text)``; it now
 runs as an SDK hook on prompt submission with the same behavior.
 """
 
-from clio_agent.sdk import HookEvent, hook
+from clio import HookEvent, hook
 
 BLOCK_MARKER = "CLIO_HOOK_SMOKE_BLOCK"
 

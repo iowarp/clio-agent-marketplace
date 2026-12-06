@@ -1,6 +1,6 @@
 """Fatigue and failure expert: a defined subagent of fatigue."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 fatigue_failure_expert = Subagent(
     "fatigue_failure_expert",

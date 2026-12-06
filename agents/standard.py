@@ -1,6 +1,6 @@
 """CLIO's standard agent and the science base other agents build on."""
 
-from clio_agent.sdk import Agent
+from clio import Agent
 
 
 class StandardAgent(Agent):

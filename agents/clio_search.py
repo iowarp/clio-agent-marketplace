@@ -1,6 +1,6 @@
 """CLIO Search: answers from the connected service's conversations and files."""
 
-from clio_agent.sdk import Agent
+from clio import Agent
 
 
 class ClioSearch(Agent):

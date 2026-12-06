@@ -1,6 +1,6 @@
 """Mechanical testing expert: a defined subagent of mechanical-testing."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 mechanical_testing_expert = Subagent(
     "mechanical_testing_expert",

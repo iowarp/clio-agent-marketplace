@@ -1,6 +1,6 @@
 """Independent reviewer: a defined subagent of factorio."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 independent_reviewer = Subagent(
     "independent_reviewer",

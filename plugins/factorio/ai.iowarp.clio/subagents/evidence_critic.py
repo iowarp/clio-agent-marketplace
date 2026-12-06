@@ -1,6 +1,6 @@
 """Evidence critic: a defined subagent of factorio."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 evidence_critic = Subagent(
     "evidence_critic",

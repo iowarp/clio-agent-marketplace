@@ -3,7 +3,7 @@
 The National Data Platform's own tools belong to the ndp plugin.
 """
 
-from clio_agent.sdk import native_tool
+from clio import native_tool
 
 # Attaching and reading a source is listed (defer=False): it is how data from a
 # catalog reaches the workspace instead of the context. Indexing, writing and the

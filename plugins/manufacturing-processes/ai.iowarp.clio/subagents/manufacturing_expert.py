@@ -1,6 +1,6 @@
 """Manufacturing expert: a defined subagent of manufacturing-processes."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 manufacturing_expert = Subagent(
     "manufacturing_expert",

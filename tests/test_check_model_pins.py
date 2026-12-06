@@ -9,8 +9,8 @@ from pathlib import Path
 
 from scripts.check_model_pins import find_unjustified_pins
 
-_SUBAGENT = """from clio_agent.sdk import PromptFile, Subagent
-from clio_agent.sdk.model import Prefers
+_SUBAGENT = """from clio import PromptFile, Subagent
+from clio.model import Prefers
 
 reviewer = Subagent(
     "reviewer",
@@ -64,7 +64,7 @@ class ModelPinPolicyTests(unittest.TestCase):
             root = Path(directory)
             _write(
                 root / "agents" / "a.py",
-                "from clio_agent.sdk import Agent, Prefers\n\n"
+                "from clio import Agent, Prefers\n\n"
                 "class A(Agent):\n    id = 'a'\n    prefers = Prefers(provider='openai')\n",
             )
             _write(
@@ -83,7 +83,7 @@ class ModelPinPolicyTests(unittest.TestCase):
             _write(root / "plugins" / "p" / "README.md", "`Prefers(model='sonnet')`\n")
             _write(
                 root / "agents" / "a.py",
-                "from clio_agent.sdk import Prefers\n\nX = Prefers(effort='high', model='')\n"
+                "from clio import Prefers\n\nX = Prefers(effort='high', model='')\n"
                 "Y = Prefers(role='explore')\n",
             )
 
@@ -97,7 +97,7 @@ class ModelPinPolicyTests(unittest.TestCase):
             root = Path(directory)
             _write(
                 root / "plugins" / "p" / "ai.iowarp.clio" / "subagents" / "s.py",
-                "from clio_agent.sdk.model import Prefers\n\n"
+                "from clio.model import Prefers\n\n"
                 "A = Prefers.from_dict({'model': 'from-dict'})\n"
                 "B = Prefers('positional')\n"
                 "C = Prefers(**{'provider': 'splat'})\n"

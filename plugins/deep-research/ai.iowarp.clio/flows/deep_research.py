@@ -33,9 +33,9 @@ from typing import Any
 import dspy
 from pydantic import BaseModel
 
+from clio import Flow
+from clio.flow import FlowOptionsInvalid
 from clio_agent.flows.outcomes import CallCancelled, FlowOutcome, FlowStall, GatherFailed
-from clio_agent.sdk import Flow
-from clio_agent.sdk.flow import FlowOptionsInvalid
 
 from ..audit import (
     Audit,

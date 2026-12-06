@@ -5,7 +5,7 @@ search or a saved Endpoint; they are deferred (named in the prompt, loaded with
 search_tools) so a session that never reaches an Endpoint does not carry them.
 """
 
-from clio_agent.sdk import native_tool
+from clio import native_tool
 
 # Discovery is listed (defer=False). A tool that declares nothing is deferred with
 # every other built-in (tools.defer_builtins); these were, and an agent given the ndp

@@ -5,7 +5,7 @@ started by a manufacturing agent can read what that agent reads. All three are
 read-only: tools that declare no side effects run, every other tool is refused.
 """
 
-from clio_agent.sdk import Prefers, PromptFile, Subagent
+from clio import Prefers, PromptFile, Subagent
 
 explore = Subagent(
     "explore",

@@ -1,6 +1,6 @@
 """Research Evidence Critic: a defined subagent of deep-research."""
 
-from clio_agent.sdk import PromptFile, Subagent
+from clio import PromptFile, Subagent
 
 critic = Subagent(
     "critic",
