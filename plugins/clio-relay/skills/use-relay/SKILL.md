@@ -577,7 +577,9 @@ else as a site skill with `rg skill set`.
 
 `cancel(operation=...)` stops a service or ends a job. For a job, JARVIS
 first runs the pipeline's own stop when one of its packages declares one,
-waits up to two minutes for the job to end, and then releases the nodes;
+waits for the job to end as long as that package says its clean end takes
+(two minutes when it says nothing), within the job's limit, and then
+releases the nodes;
 otherwise the scheduler cancels it. Send a pilot with `pilot: true` in its
 spec: its approval then says it ends when its rate settles, so `cancel` it
 yourself once it has settled, and nothing more is asked. Relay confirms any other
