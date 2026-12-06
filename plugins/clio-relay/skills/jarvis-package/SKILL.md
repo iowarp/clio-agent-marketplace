@@ -88,9 +88,10 @@ makes the repository stand alone.
   `Service` for a service) and returns its parameters from `_configure_menu`
   as one literal list of literal dicts, each with `name`, `msg` and `type`.
   JARVIS lists that menu without importing the package, so it has to be
-  literal. Relay sets `nprocs`, `ppn`, `cores_per_node`, `walltime` and
-  `queue` as the clio-jarvis packages have them, and JARVIS calls `start`,
-  `stop` and `clean`. An
+  literal. The job's scheduler block, which relay builds from the run's
+  resources, sizes the allocation and never reaches the package: the run's
+  pipeline gives the package its own `nprocs` and `ppn` to match that
+  layout, and JARVIS calls `start`, `stop` and `clean`. An
   optional `check_config(self, config)` raises on a configuration the
   program would reject, before the person is asked or any job starts, and its
   message reaches you as the refusal's own words. It writes nothing, but it
