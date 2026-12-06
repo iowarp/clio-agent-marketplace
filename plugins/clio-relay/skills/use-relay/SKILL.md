@@ -541,7 +541,14 @@ phase or scale worse at this size; then the slower rate is the work's, and
 it sizes what follows. Or a resource may be degraded (a slow or throttled
 node or device, a contended filesystem or network); that rate describes the
 fault, not the work, so once the run is off it, size what follows from the
-healthy rate (the pilots', or a run on healthy resources).
+healthy rate (the pilots', or a run on healthy resources). A parallel run
+goes at its slowest node's pace, while the job's totals and the scheduler's
+view of each node (state, load) look alike across them, so one node's fault
+shows only on that node: read the job's nodes side by side while it runs,
+through `exec_read` on the job's own nodes (`srun --jobid=<id> --overlap -l
+<command>`), such as the cores' clock and what each rank gets. A node found
+degraded is one the next job leaves out, and the person may want the site's
+admins told.
 
 When a run fails, `result.issues`, JARVIS's typed issues, usually says more
 than the logs. Each names its `kind` and the field it is about. An
