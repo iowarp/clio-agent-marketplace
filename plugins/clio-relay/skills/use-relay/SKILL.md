@@ -535,6 +535,13 @@ of the site's nodes from the work's parallel units, restarting from its
 latest restart point when it writes one; a partition with a longer limit; or
 stopping. Say the measured rate and the projection. Waiting on is one of
 those options for the person to choose, not one taken for them by silence.
+When the pace falls well short of what the pilots or the run's own earlier
+steps gave, find why before choosing. The work may have reached a heavier
+phase or scale worse at this size; then the slower rate is the work's, and
+it sizes what follows. Or a resource may be degraded (a slow or throttled
+node or device, a contended filesystem or network); that rate describes the
+fault, not the work, so once the run is off it, size what follows from the
+healthy rate (the pilots', or a run on healthy resources).
 
 When a run fails, `result.issues`, JARVIS's typed issues, usually says more
 than the logs. Each names its `kind` and the field it is about. An
