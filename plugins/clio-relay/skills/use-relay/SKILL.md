@@ -544,13 +544,11 @@ it sizes what follows. Or a resource may be degraded (a slow or throttled
 node or device, a contended filesystem or network); that rate describes the
 fault, not the work, so once the run is off it, size what follows from the
 healthy rate (the pilots', or a run on healthy resources). A parallel run
-goes at its slowest node's pace. Ranks waiting on a slow neighbour keep
-spinning in MPI, so every node's CPU time, load and state look alike; what
-differs on the faulty node is how fast its cores actually run. Read the
-job's nodes side by side while it runs, through `exec_read` on the job's own
-nodes (`srun --jobid=<id> --overlap -l <command>`), such as each node's
-current core clock against its nominal one. A node found degraded is one
-the next job leaves out, and the person may want the site's admins told.
+goes at its slowest unit's pace, so a fault in one shows when the job's
+units are read side by side while it runs, through `exec_read` on the
+job's own nodes (`srun --jobid=<id> --overlap -l <command>`). A unit found
+degraded is one the next job may leave out, and the person may want the
+site's admins told.
 
 When a run fails, `result.issues`, JARVIS's typed issues, usually says more
 than the logs. Each names its `kind` and the field it is about. An
