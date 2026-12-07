@@ -140,10 +140,12 @@ the other tools act on. `watch_steps` follows steps as they arrive.
   ever reached their view (`drawn`), whether a page is still linked to it
   (`live`), and the frames it has shown (`frames_shown`, `last_frame_age`).
   The person's view has moved on when those counts move. Read the picture as
-  evidence: a picture of one colour, or one whose
+  evidence: a picture of one colour, one where what the person came to see is
+  covered by something drawn in front of it or out of frame, or one whose
   structure the field's measured range and the physics do not give, says
-  first that the display hides the data (its colour range, field, camera or
-  time step), then, once those are right, something about the run.
+  first that the display hides the data (its colour range, field, camera,
+  time step, or what is drawn around it), then, once those are right,
+  something about the run.
 - `inspect_selection` gives the exact values at the point the person picked,
   which is what "what did I pick" asks for.
 - What the person does in the view (time step, pick, camera, how objects are
