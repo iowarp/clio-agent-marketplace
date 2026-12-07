@@ -159,7 +159,10 @@ makes the repository stand alone.
   `stop()`, when its numbers say so, so the package adds no setting of its
   own that ends it after a set time or step count. Write no node or
   rank count as a default or an example: the case's numbers live in its
-  input, and the machine's in `describe`.
+  input, and the machine's in `describe`. When the program writes restart
+  state as it runs, `artifacts.py` names it with the   `checkpoint` role:
+    relay's job card then shows the newest one written, so
+  whoever watches the run learns of each, and a later run can restart from it.
 - The menu's `install_method`, `install_query` and `install_repos` say how
   JARVIS installs the software. `spack`, the method for every application,
   takes a Spack spec as `install_query`. A spec on the `mpi` virtual, with no
