@@ -14,7 +14,11 @@ them, open and followed as the pilot writes it (see `use-relay`, "A view of
 the run"). And it measures how long a
 unit of the application's work takes at its size. A scaling model fitted to
 the pilots gives what the real run needs; the pilots don't run at the real
-run's size.
+run's size. Work made of several computations sent as jobs of their own,
+each one's input setting its own cost, is several real runs: each is sized
+this way before it is sent, from pilots of its own work or of work that
+costs the same per unit. Sizing one from its own first steps once it runs
+sizes it from nothing.
 
 So the pilots are usually the first jobs at the site. A check, calibration
 or reference case sent there as a job of its own costs a job and a queue
