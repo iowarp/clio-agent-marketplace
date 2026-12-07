@@ -190,7 +190,10 @@ settle it. Which check settles what:
   its log, the units it held and its run record say whether that job met a
   fault of its own (a slow or failing unit, a neighbour's traffic) or the
   model does not hold across those sizes. Its records set beside the other
-  pilots' show which: one rank or unit lagging its peers in the same job,
+  pilots' show which: one unit running slower than its peers in the same
+  job (ranks waiting on it spin in MPI, so load, CPU time and placement
+  look alike on every unit; how fast each unit's cores actually run, read
+  side by side on the job's units while it runs, is what differs),
   or a phase that held steady or shrank at the other sizes (startup,
   reading input, the first steps) taking far longer in that one, points at
   that job's units or a neighbour's load rather than the scaling. Leaving it
