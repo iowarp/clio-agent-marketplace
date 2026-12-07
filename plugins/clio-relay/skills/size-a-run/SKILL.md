@@ -149,7 +149,10 @@ settle it. Which check settles what:
   sends it and `cancel` runs that first (see `jarvis-package`); a step count or time limit set short in advance guesses where that is, so the
   input keeps the real run's length and the time limit is only a cap past
   where it should settle, counted from the job's start. Its rate is what ends it, so time a running pilot goes with nothing waking you on its rate is spent past where it settled. Where its package reports its steps, the rate is the pace relay reports
-  for it (see `use-relay`, "Long runs and failed runs"). A pilot killed early
+    for it (see `use-relay`, "Long runs and failed runs"). A pilot with no
+    step past when one was due, or whose residual is not falling, has
+    already answered: its log says why, and it is a failed pilot (below),
+    not one to wait out. A pilot killed early
   is fine; a pilot running long is the failure. Its view (see `use-relay`, "A
   view of the run") starts with it and shows the person and you that the
   science looks right; it does not decide when the pilot ends. A pilot can

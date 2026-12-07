@@ -146,7 +146,12 @@ makes the repository stand alone.
   nodes. Say there which input sets how much work a run does, how long
   the application's startup, tuning or load balancing lasts before its cost
   per unit of work settles, and which parts write output or change cost as
-  the run goes, so a pilot can end once it settles (see `size-a-run`). When
+  the run goes, so a pilot can end once it settles (see `size-a-run`). The
+  steps its progress reports are the finest unit that repeats many times
+  within a pilot (an inner solver iteration inside a longer outer step, with
+  the residual it reaches), since a pilot paced only by a unit longer than
+  itself reports nothing before its cap, and a loop that stalls or diverges
+  shows only in that residual. When
   the application takes a request to end cleanly while it runs (a signal, a
   file it watches; its documentation says), the package defines its own
   `stop()` to send it, and `cancel` runs that before the scheduler cancels
