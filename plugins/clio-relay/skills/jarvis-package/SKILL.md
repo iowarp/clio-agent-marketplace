@@ -174,7 +174,10 @@ makes the repository stand alone.
   namespace, which may differ from the recipe you would write, and it matches only
   under the name it carries. A build's hash and prefix belong to one site,
   not the package: `install_query` leaves them out, and JARVIS names any
-  matching site builds it offers. Only when none fits does
+  matching site builds it offers. When the person takes one, JARVIS applies it
+  as `install_method: site` and names that build in `install_site` (its
+  `spack_hash` and prefix), so a `check_config` that needs one particular
+  build reads those, not the method. Only when none fits does
   JARVIS build one: from upstream Spack's recipe when it has one, as `wrf`
   does, or from a recipe in `_spack/` when upstream Spack lacks one. A recipe that
   fails for the variants needed can be subclassed in the repository's
