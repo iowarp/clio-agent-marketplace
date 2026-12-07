@@ -39,7 +39,9 @@ clio-jarvis is in every site root relay set up, at the commit relay pins:
   (`spec.py` with `load_contract`, `runtime.py` with the provider adapters,
   `publisher.py` with `PollingPublisher`, which hands package code the
   program's stdout and, every second while it runs, a turn to publish what
-  it has written whole (`lammps` and `gromacs` use it), `files.py`,
+  it has written whole (`lammps` and `gromacs` use it); files the ranks
+  write on other nodes reach it late through the shared filesystem, so how
+  fresh each is comes from its own counters, not the reader's clock), `files.py`,
   `flushwrap.py`, `fetch.py`). They are ordinary repository code,
   loaded the way JARVIS loads any repository.
 - `clio_jarvis/<package>/`: the packages. The one nearest to the new program
