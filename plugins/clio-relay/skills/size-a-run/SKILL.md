@@ -140,7 +140,9 @@ settle it. Which check settles what:
   for it (see `use-relay`, "Long runs and failed runs"). A pilot killed early
   is fine; a pilot running long is the failure. Its view (see `use-relay`, "A
   view of the run") starts with it and shows the person and you that the
-  science looks right; it does not decide when the pilot ends. What a pilot
+  science looks right; it does not decide when the pilot ends. A pilot can
+  settle a few minutes after it starts, so a view opened after the rest of
+  its setup can find it already ending, with nothing shown moving on. What a pilot
   measured is read from its log, run record and outputs. A run that is one solve with
   no repeating unit has no rate to settle partway: its pilots are whole
   solves of smaller problems of the same kind.
