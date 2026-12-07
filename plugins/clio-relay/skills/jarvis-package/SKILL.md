@@ -159,7 +159,13 @@ makes the repository stand alone.
   check that calls a run complete accepts the shorter run and records how
   far it got. A run ends before its input's own end only through that
   `stop()`, when its numbers say so, so the package adds no setting of its
-  own that ends it after a set time or step count. Write no node or
+  own that ends it after a set time or step count. Nor does it add a
+  watcher that holds or ends a run on its own reading of memory, rank
+  placement or telemetry: the job's limit (or `cancel`) bounds what it
+  spends, a whole node's memory is the job's, and a program short of memory
+  stops with its own error in its log, where a pilot shows it. Such a
+  watcher reads counters a site may not keep, so it ends or blocks healthy
+  runs. Write no node or
   rank count as a default or an example: the case's numbers live in its
   input, and the machine's in `describe`. When the program writes restart
   state as it runs, `artifacts.py` names it with the   `checkpoint` role:
