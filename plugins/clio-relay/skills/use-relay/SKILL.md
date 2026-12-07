@@ -162,7 +162,10 @@ guarded site. Anything else, answers included, goes through `exec` with
   need to look, or `cancel` it once they have. One such service reaches every
   run whose output it can read, so runs watched together (pilots of several
   sizes, say) share one, left unbound and ended with `cancel` once the last
-  view has what it needs. It takes nodes of the run's own job, in one `serve` pipeline
+  view has what it needs. Its time limit then covers all of them and what
+  lies between (each run's ask, its queue wait, the look after), since a
+  view whose service ends while a run still writes loses the rest of it;
+  runs far apart are better served by one each. It takes nodes of the run's own job, in one `serve` pipeline
   with each step's `host_slice` parameter placing it on its own nodes (a
   `start:end` range of node indices, without overlap), only when its
   rendering needs them, the site gives only whole nodes, or it cannot read
