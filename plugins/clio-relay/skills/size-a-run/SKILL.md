@@ -116,7 +116,8 @@ settle it. Which check settles what:
   It is worked out before any job, from what the application stores for
   each cell, member or particle (its source says) times how many each piece
   holds, against a unit's memory in the resource graph; a pilot confirms
-  it rather than finds it. Whether asking for memory reserves it is each
+  it rather than finds it, so one that did its work without running out has
+  confirmed it, whatever memory counters the site keeps. Whether asking for memory reserves it is each
   scheduler's own setting: some hold it for the job, others count only
   cores and record the request without holding anything. A whole
   (exclusive) node's memory is the job's either way, so a job that checks
@@ -227,7 +228,12 @@ settle it. Which check settles what:
   same and the answer comes sooner) to where they buy too little time for
   what they add to the charge. The person asked for the run's answer, not
   its size, so the real run belongs to the same plan as its pilots: once
-  they size it, send it at the size you recommend. The site's ask before
+  their rate settles, they have sized it. What they leave unsure (how many
+  units of work the criterion needs, memory the site's counters did not
+  cover, a view no one was watching) widens the margin and goes into the
+  ask with how far you trust it, for the person to weigh; it holds nothing
+  back, since the real run, read as it goes, settles each sooner than
+  another pilot would. So send it at the size you recommend. The site's ask before
   it runs is where the person agrees or picks another size, so that ask
   gives each size worth running with its projected time, what the site
   charges for it and how far you trust it. A report of the sizes in its
