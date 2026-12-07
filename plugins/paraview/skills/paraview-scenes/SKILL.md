@@ -219,8 +219,10 @@ it to a chart that selects on the same path, both ways.
 
 A simulation or other job can name an output to watch while it runs. If the
 live view could not attach while it ran (the connector could not reach the
-machine, the job never published where to join, or the attach failed), the
-finished output can still be opened in ParaView here once the job ends:
+machine, the job never published where to join, or the attach failed), or
+stopped before the run ended, the finished output can still be opened in
+ParaView once the job ends; the person still sees the run's result, though
+not live:
 
 - `open_view` takes the output's `view` with only its path changed, to the one
   on the machine where ParaView runs (the job's run folder, or a copy the job

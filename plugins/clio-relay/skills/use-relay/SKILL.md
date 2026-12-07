@@ -550,6 +550,13 @@ job's own nodes (`srun --jobid=<id> --overlap -l <command>`). A unit found
 degraded is one the next job may leave out, and the person may want the
 site's admins told.
 
+When a run ends, its outputs are on the site, and the person has only what
+reaches this machine. What they asked to see or will work with (a field to
+open, a table, a figure of the final state) comes here with
+`files(op="download")`, or is shown by a view reading it in place, before you
+say what the run found; the rest stays on the site, and your answer says
+where.
+
 When a run fails, `result.issues`, JARVIS's typed issues, usually says more
 than the logs. Each names its `kind` and the field it is about. An
 `mpi_network` issue means the ranks could not reach each other on the network
