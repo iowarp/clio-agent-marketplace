@@ -548,7 +548,13 @@ goes at its slowest unit's pace, so a fault in one shows when the job's
 units are read side by side while it runs, through `exec_read` on the
 job's own nodes (`srun --jobid=<id> --overlap -l <command>`). A unit found
 degraded is one the next job may leave out, and the person may want the
-site's admins told.
+site's admins told. What a job's nodes write reaches a reader on another
+node through the site's shared filesystem late, by tens of seconds while the
+writer keeps its file open, so a reading that looks stale or missing there
+is first the reader's view, not the run's: the writer's own counters (its
+sample or step numbers advancing) say whether it is still writing, and
+`exec_read` on the job's own nodes says what they hold now. Stopping a run
+over a gap in what watches it ends healthy work for the watcher's fault.
 
 When a run ends, its outputs are on the site, and the person has only what
 reaches this machine. What they asked to see or will work with (a field to
