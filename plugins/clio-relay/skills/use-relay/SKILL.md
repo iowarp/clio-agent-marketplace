@@ -88,7 +88,9 @@ bear on a queue, a node count, storage or an MPI for a run are in
   the site that fills an empty `net`. A `net` in JARVIS's older list form
   reads `form: legacy_list` with the advisory `resource_graph_net_legacy`: the
   net is there, and the first multi-node launch collects it again into relay's
-  own home, not into the site's file.
+  own home, not into the site's file. Its `node_facts` are what was measured
+  about single nodes, each with who measured it, how, when and the evidence;
+  a node not listed is unknown, not known healthy.
 - A site skill is what the person or the site's admins wrote down about the
   machine. `facts.sched.site_skills` lists them; the JARVIS command below
   reads one (`rg skill show NAME +json`).

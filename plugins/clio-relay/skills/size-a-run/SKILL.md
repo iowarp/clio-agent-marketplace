@@ -206,6 +206,11 @@ settle it. Which check settles what:
   yours to read, and the person given only the miss has fewer means to
   find it. Until then the real run's size is open, and the largest pilot's
   size is no fallback.
+- A fault the records pin on one unit (its clock, its memory, its link) is
+  the site's, not this run's, and a later run there knows it only if it is
+  written down: `site_fact` proposes it to the person with the evidence that
+  showed it, and `describe` returns it to every run after. Whether a run
+  leaves that unit out stays that run's choice, from what the fact says.
 - When the work splits across units, the largest pilot is no ceiling on
   the real run: the pilots stay small so they cost little, and the fit is
   what reaches past them, within how far the problem splits and what the
