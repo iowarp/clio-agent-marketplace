@@ -116,7 +116,11 @@ settle it. Which check settles what:
   It is worked out before any job, from what the application stores for
   each cell, member or particle (its source says) times how many each piece
   holds, against a unit's memory in the resource graph; a pilot confirms
-  it rather than finds it. A floor of one still starts them at two: whether more units finish it
+  it rather than finds it. Whether asking for memory reserves it is each
+  scheduler's own setting: some hold it for the job, others count only
+  cores and record the request without holding anything. A whole
+  (exclusive) node's memory is the job's either way, so a job that checks
+  for a reservation the site never makes fails before it starts. A floor of one still starts them at two: whether more units finish it
   sooner for what they charge is what the pilots measure, so every size is
   chosen at the start and none waits for another's result to justify it.
   The model projects from the pilots to the real run's size; the farther
