@@ -18,8 +18,11 @@ run's size.
 
 So the pilots are usually the first jobs at the site. A check, calibration
 or reference case sent there as a job of its own costs a job and a queue
-wait; when the pilots' output or a local run answers it, that job buys
-nothing. Nor does it spare the pilots anything: what it would find shows
+wait. One that looks at the run's own input or outputs buys nothing: what it
+would find shows where a pilot or the real run first writes that part, a
+part later than the pilots reach included, and that run is cancelled there
+if it is wrong, at about the check's cost and with no queue wait or startup
+of its own. Nor does it spare the pilots anything: what it would find shows
 in a pilot as soon as it would in that job, and the pilot is cancelled
 there, so at their small sizes the pilots lose little more than the check
 costs, and waiting for it adds its queue wait and startup to theirs.
