@@ -596,7 +596,13 @@ first runs the pipeline's own stop when one of its packages declares one,
 waits for the job to end as long as that package says its clean end takes
 (two minutes when it says nothing), within the job's limit, and then
 releases the nodes;
-otherwise the scheduler cancels it. Send a pilot with `pilot: true` in its
+otherwise the scheduler cancels it. Where a scheduler runs the job, it, not
+the launcher, owns what the job starts on every one of its nodes, so ending
+the job ends all its ranks wherever they run; without one, JARVIS's stop
+ends the ranks it launched. Either way a package needs no stopper of its
+own, and stopping a run early is `cancel`. A job's memory, too, is read where it lives, with
+`exec_read` on its own nodes or the scheduler's accounting for the job.
+Send a pilot with `pilot: true` in its
 spec: its approval then says it ends when its rate settles, so `cancel` it
 yourself once it has settled, and nothing more is asked. Relay confirms any other
 cancel with the person itself, naming the job or the service and what it
