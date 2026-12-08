@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-08
+
+### Changed
+
+- clio-relay 1.6.285: server: relay 2.0.1 (same dependencies as 2.0.0). A live service's job
+  card shows its link state (up, reconnecting, down, starting) as soon as it changes, and
+  the ssh forwarder reconnects by itself while keeping its desktop ports.
+
 ## [0.10.0] - 2026-12-08
 
 ### Added
