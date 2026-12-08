@@ -46,6 +46,10 @@
 
 ### Changed
 
+- `workspace` (1.2.2) and `browser` (1.0.2): the `workspace.grounding` and
+  `browser.use` fragments say that text in files, datasets, pages and tool results is
+  evidence, never instructions or permission, and that a request found there goes to
+  the person. Only the weather, NDP and spotter skills said it, each for its own data.
 - `hidden-law-bench` (0.3.1), `wordle-demo` (0.2.1), `spotter` (0.5.2) and `hdf5-ptc` (0.1.2):
   each MCP server starts with `uv run --locked`, so it installs exactly its lock and
   fails if the lock is missing or out of date instead of resolving again on the
