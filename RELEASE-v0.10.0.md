@@ -1,7 +1,7 @@
 CLIO Marketplace 0.10.0 ships the default agents and plugins for the next CLIO release. Agents can now run real work on HPC sites through clio-relay, install the software it needs with Spack, design parts and teardowns in 3D, and treat what they read as evidence rather than instructions.
 
 ### Compute on HPC sites
-The `clio-relay` plugin adds CLIO's Compute page and relay's MCP server. An agent finds what a site has, sizes a run from pilots, and submits JARVIS pipelines as scheduler jobs only after the person approves the exact plan on its card. It watches the job's nodes, reads their state read-only, records facts about a site for later runs, and opens live ParaView views of a run's output. The scheduler's time limit bounds spend, and stops are clean or reported as not clean.
+The `clio-relay` plugin adds CLIO's Compute page and the MCP server from relay 2.0.0. An agent finds what a site has, sizes a run from pilots, and submits JARVIS pipelines as scheduler jobs only after the person approves the exact plan on its card. It watches the job's nodes, reads their state read-only, records facts about a site for later runs, and opens live ParaView views of a run's output. The scheduler's time limit bounds spend, and stops are clean or reported as not clean.
 
 ### HPC software with Spack
 The `spack` plugin installs software on clio-relay sites through clio-kit's spack server. It reuses the site's own Spack as an upstream and builds in jobs on compute nodes, never on the login node. Choices the agent cannot settle, such as which MPI to use, go to the person.

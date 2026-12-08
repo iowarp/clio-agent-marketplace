@@ -53,6 +53,7 @@
 
 ### Changed
 
+- clio-relay 1.6.284: server: relay 2.0.0, the first stable release (same dependencies as 2.0.0a137).
 - spotter 0.5.3: the impl pins clio-schemas 0.9.0 (36fc6ce), the release CLIO ships with.
 - earthscope 0.6.3: the station picker's notes no longer say `approval.respond` routes
   away from the agent; since clio-schemas 0.9.0 a surface's answers, approvals included,
