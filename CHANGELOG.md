@@ -767,6 +767,10 @@
 
 ### Fixed
 
+- `fdmnes` (1.0.2): `install-fdmnes` clones Spack v1.0.4 and clio-kit v2.13.0 and
+  checks each by commit before building, and stops if a check fails. It had cloned
+  Spack's release branch and clio-kit's default branch, so the Spack recipes (Python
+  that runs as the person) were whatever those branches held that day.
 - `marimo` (1.0.2): `use-marimo` starts the notebook server with a token from a file
   only the person's account can read (`--token-password-file`), opens the page with it,
   and passes it to marimo-pair as `MARIMO_TOKEN`; it says never to use `--no-token` or
