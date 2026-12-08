@@ -17,15 +17,6 @@ compile-bytecode = true
 constraint-dependencies = ["atomicwrites==1.4.0"]
 
 [tool.marketplace.relay-sync]
-# Relay's blobs of the plugin files the marketplace keeps, as last merged here
-# (scripts/repin_clio_relay.py stops when relay's differ).
+# The relay tag whose plugin/ files plugins/clio-relay last took
+# (scripts/repin_clio_relay.py).
 tag = "v2.0.1"
-
-[tool.marketplace.relay-sync.reviewed]
-"README.md" = "21e2d2cfb1b1cf8674d31f612b7692cf41c008d1"
-"mcp.json" = "5f7debc7783aec884b689155093915581ce4244f"
-"plugin.json" = "c294e7ae270b347eebc846c4ac75a7d96e8cd59f"
-"server/.gitignore" = "a230a78aea291ec7c0c35eefbc89b3898612a118"
-"server/pyproject.toml" = "558692a7349188769598f02d6329c02c14581984"
-"server/uv.lock" = "be5b63a50bf142767921b9e092df1871818dfb24"
-"skills/use-relay/SKILL.md" = "1ed3c8ba2ce61775943ed6425edbffe7d4779f94"

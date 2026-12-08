@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Changed
+
+- scripts/repin_clio_relay.py: relay's `plugin/` now ships only its `ai.iowarp.clio/`
+  files (relay 229c1b5d), so the marketplace-kept files it no longer ships are expected
+  and `[tool.marketplace.relay-sync]` keeps no reviewed blobs. The script stops only if
+  relay ships one of them again. `--check <ref>` compares against any relay ref without
+  writing.
+- tests/test_plugin_layout.py: clio-relay's manifest and launch checks moved here from
+  relay: the Compute page, the Globus account, loopback sign-in on tacc.tapis.io, the
+  sites file, the locked `uv run` launch, the wheel pin with no-build, the launch env and
+  use-relay's pointers.
+
 ## [0.10.2] - 2026-12-08
 
 ### Fixed
