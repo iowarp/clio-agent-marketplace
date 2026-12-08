@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-08
+
+### Fixed
+
+- clio-relay: the Compute page's A2UI catalog and instructions are relay 2.0.1's again.
+  0.10.1 pinned relay 2.0.1's server but kept 2.0.0's catalog, so an agent on clio-schemas
+  0.9.1 refused Compute's Saved table ("'cells' was unexpected").
+
+### Changed
+
+- clio-relay 1.6.286: server: relay 2.0.1, unchanged. Relay's Compute catalog and instructions
+  are copied from the v2.0.1 tag and match it byte for byte.
+- scripts/repin_clio_relay.py: the re-pin script now lives in the repository. It copies
+  relay's own plugin files (`ai.iowarp.clio/`) from the tag and checks them against the
+  tag's blobs, stops when relay changed a file the marketplace keeps (manifests, README,
+  skills, `server/`) until that change is merged and recorded, then pins the wheel,
+  relocks and bumps.
+- use-relay skill: `exec_read` reads a node's state (lscpu, free, uptime, numactl,
+  numastat, ip, ss, /proc and /sys); `install` on a site with no root sets the root up
+  and ends, and a second call installs the software; a stale pinned digest is refused
+  with the current one named.
+
 ## [0.10.1] - 2026-12-08
 
 ### Changed
