@@ -29,6 +29,7 @@ MANIFEST_FIELDS = {
     "repository",
     "license",
     "keywords",
+    "category",
     "extensions",
 }
 EXTENSION_FIELDS = {

@@ -15,6 +15,8 @@ SKILLS = PLUGIN / "skills"
 #: Server tools of the KiCad connector (kicad-mcp-pro at the pinned commit) the
 #: plugin's own skills name.
 CLIO_TOOLS = {"export_3d_render", "view_pdf"}
+# The KiCad connector's values, set with set_connector_value (catalogs/connectors/kicad.yaml).
+CONNECTOR_VALUES = {"kicad_cli"}
 TOOLS = {
     "lib_search_footprints",
     "lib_generate_footprint_custom",
@@ -152,8 +154,8 @@ class KicadPluginTests(unittest.TestCase):
         for skill in sorted(OWN):
             with self.subTest(skill=skill):
                 text = (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
-                # CLIO's own tools that share a prefix with the connector's (view_pdf).
-                named = set(pattern.findall(text)) - CLIO_TOOLS
+                # CLIO's own tools that share a prefix with the connector's (view_pdf), and connector values.
+                named = set(pattern.findall(text)) - CLIO_TOOLS - CONNECTOR_VALUES
                 self.assertLessEqual(named, TOOLS)
                 self.assertNotIn(HIDDEN_PREFIX, " ".join(named))
 

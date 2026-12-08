@@ -806,6 +806,9 @@
 
 ### Fixed
 
+- `abaqus` (0.6.3): the `abaqus-topology` catalog's TopologyViewport `camera` takes the
+  mesh viewport's literal `MeshCamera` or a data binding, as clio-schemas 0.9.0 declares
+  it, so a view turned to a part validates the same way in both.
 - `fdmnes` (1.0.2): `install-fdmnes` clones Spack v1.0.4 and clio-kit v2.13.0 and
   checks each by commit before building, and stops if a check fails. It had cloned
   Spack's release branch and clio-kit's default branch, so the Spack recipes (Python

@@ -21,6 +21,8 @@ TOOLS = {
     "shell_bash",  # CLIO core
 }
 COLUMNS = {"SA", "CT", "sigma0", "water_mass", "profile", "pressure", "kind", "label"}
+# Tool parameters a skill discusses (eddy_track's high-pass and shape tolerance).
+PARAMETERS = {"wavelength_km", "shape_error"}
 
 
 class OceanPluginTests(unittest.TestCase):
@@ -35,7 +37,7 @@ class OceanPluginTests(unittest.TestCase):
         for skill in SKILLS.iterdir():
             text = (skill / "SKILL.md").read_text(encoding="utf-8")
             named = {n for n in re.findall(r"`([a-z0-9]+_[a-z0-9_]+)`", text)
-                     if n not in COLUMNS}
+                     if n not in COLUMNS | PARAMETERS}
             self.assertLessEqual(named, TOOLS, skill.name)
 
     def test_the_ts_spec_reads_teos10_columns_from_the_named_source(self) -> None:
