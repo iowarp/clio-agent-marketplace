@@ -48,7 +48,9 @@ planning too; `exec`, `files` and `packages` are for changes.
 - `exec_read` runs one read-only command, given as an argument list with no
   shell: listings and file reads (`ls`, `cat`, `head`, `tail`, `grep`,
   `stat`, `du`, `df`), the scheduler (`squeue`, `sinfo`, `sacct`,
-  `scontrol show`), the machine (`hostname`, `nproc`, `uname`), modules and
+  `scontrol show`), the machine and a node's own state (`hostname`, `nproc`,
+  `uname`, `lscpu`, `free`, `uptime`, `numactl -H`, `numastat`, `ip addr`,
+  `ss`, and `cat` of `/proc` and `/sys`), modules and
   quotas, Spack queries (`spack find`, `spack info`, where the site has
   `spack` on its path) and the JARVIS reads below. Anything else is refused with `policy_refused` and the next step
   `exec`.
@@ -356,7 +358,9 @@ the site.
 Adding runs nothing. Each package's review identity is its digest, computed
 on the site from the package as it sits in the root; on a guarded site the
 person reviews that digest before its first run there, and an edit is a new
-digest that is reviewed again. A job's packages that are not reviewed yet come
+digest that is reviewed again. A `run` that pins a digest the site's root no
+longer holds refuses with the current one; leaving the pin out takes it. A
+job's packages that are not reviewed yet come
 as one review, so one yes covers a pipeline.
 
 ## Install ahead of a run
@@ -366,8 +370,9 @@ gray_scott on ares, don't run anything yet"),
 `install(site=..., package={name, parameters})` takes the same `package` a
 run takes. It is `run`'s install step on its own, and nothing launches:
 
-- A site that is not set up gets its JARVIS root first, after the person says
-  yes; `install` does this itself.
+- A site that is not set up gets its JARVIS root first (uv, relay's jarvis-cd
+  and clio-jarvis), after the person says yes; `install` does this itself and
+  ends there, and the same `install` called again installs the software.
 - JARVIS checks what the site has where the site chose (below): on the login
   node under JARVIS's limits, or inside a short job on the compute nodes, and
   the task waits while that job queues and runs. Later installs and runs of
