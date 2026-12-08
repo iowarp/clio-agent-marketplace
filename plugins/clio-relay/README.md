@@ -6,7 +6,7 @@ This folder is relay's plugin for CLIO. Installing it gives CLIO:
   `describe`, `run`, `exec`, `files` and `serve`, and beside them `install`,
   the read tools `exec_read`, `files_read` and `packages_read`, `packages`,
   `cancel`, `site_clean` and `shutdown` (see relay's
-  [architecture](https://github.com/iowarp/clio-relay/blob/jaimecernuda-relay-rework/docs/architecture.md));
+  [architecture](https://github.com/iowarp/clio-relay/blob/main/docs/architecture.md));
 - the Compute page in CLIO's left bar, where a person adds, probes, edits and
   removes compute endpoints (relay's sites) and picks each one's protocol,
   security and spending;
@@ -37,4 +37,4 @@ which relay sets up with jarvis-cd and clio-jarvis at the commits the relay
 release pins, and `run` takes the packages that root holds. A person's own
 package reaches a site with `files` and joins the root through `packages`
 (see relay's
-[operations](https://github.com/iowarp/clio-relay/blob/relay_ready/docs/operations.md#the-sites-jarvis-root-and-its-packages)).
+[operations](https://github.com/iowarp/clio-relay/blob/main/docs/operations.md#the-sites-jarvis-root-and-its-packages)).
