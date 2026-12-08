@@ -21,12 +21,27 @@ skill in this plugin documents it and carries its scripts.
 - **The notebook file.** The person may name one. `marimo edit` on a name that does not
   exist yet starts an empty notebook in the workspace. A file that starts with a
   `# /// script` header is covered under `--sandbox` below.
+- **The token.** Anyone who can reach a marimo server can run code in its kernel, and
+  every account on this computer can reach a port on `127.0.0.1`, so the server always
+  requires a token. It lives in a file only this user can read, written by an ordinary
+  `shell_bash` call that prints the file's path:
+
+  ```bash
+  TOKEN_FILE=$(umask 077 && mktemp) && \
+    "$CLIO_PYTHON" -c 'import secrets; print(secrets.token_urlsafe(24))' > "$TOKEN_FILE" && \
+    echo "$TOKEN_FILE"
+  ```
+
+  marimo is never started with `--no-token` or `--host 0.0.0.0`, even where marimo-pair's
+  reference suggests it for discovery or for WSL: without a token, other accounts on this
+  computer can run code as the person, and `0.0.0.0` opens it to the network.
 - **The server** runs in the background with `shell_bash` and `background=true`, bound to
-  this computer only, on a free port:
+  this computer only, on a free port, with that file as `TOKEN_FILE`:
 
   ```bash
   "$CLIO_UV" run --no-project --python "$CLIO_PYTHON" --with "marimo>=0.21.1" \
-    marimo edit NOTEBOOK.py --headless --host 127.0.0.1 -p PORT --no-token --skip-update-check
+    marimo edit NOTEBOOK.py --headless --host 127.0.0.1 -p PORT \
+    --token-password-file TOKEN_FILE --skip-update-check
   ```
 
   `CLIO_UV` and `CLIO_PYTHON` are the uv and the Python CLIO brings with it, so this
@@ -41,14 +56,17 @@ skill in this plugin documents it and carries its scripts.
   The shell waits for every process a command leaves running, so a server started with
   `&` or `nohup` inside an ordinary command keeps that command, and the turn, waiting;
   `background=true` returns a task handle and leaves the server running. The server is
-  up once `curl -sf http://127.0.0.1:PORT/api/sessions` answers.
-- **The page** opens in the shared browser from `run_code`:
-  `page = await browser.open("http://127.0.0.1:PORT/")`. Opening the page is what starts
-  the notebook's kernel session, and the person sees it in the Browser tab. Without the
-  browser, the person can open the address themselves.
+  up once `curl -sf http://127.0.0.1:PORT/health` answers (`/api/sessions` needs the
+  token).
+- **The page** opens in the shared browser from `run_code`, with the token read from the
+  file: `page = await browser.open(f"http://127.0.0.1:PORT/?access_token={token}")`.
+  Opening the page is what starts the notebook's kernel session, and the person sees it
+  in the Browser tab. Without the browser, the person can open that address themselves.
 - **The kernel** is reached through marimo-pair's scripts, run from its skill directory
-  with `--url http://127.0.0.1:PORT`; the skill describes the `help(cm)` inspection its
-  interface expects first. Scratchpad code reads the live notebook; lasting changes go
+  with `--url http://127.0.0.1:PORT` and the token in the environment,
+  `MARIMO_TOKEN="$(cat TOKEN_FILE)"`; its server discovery lists only servers without a
+  token, so `--url` is what finds this one. The skill describes the `help(cm)` inspection
+  its interface expects first. Scratchpad code reads the live notebook; lasting changes go
   through `marimo._code_mode`, since edits to the `.py` file while it runs are not what
   the kernel holds.
 
@@ -69,4 +87,4 @@ of its output after each change made through marimo-pair; the image shows what t
 next change needs to fix.
 
 The server keeps running between turns until its background task is cancelled, which
-fits when the person is done with it or asks.
+fits when the person is done with it or asks; `TOKEN_FILE` is deleted with it.
