@@ -46,6 +46,13 @@
 
 ### Changed
 
+- `hidden-law-bench` (0.3.1), `wordle-demo` (0.2.1), `spotter` (0.5.2) and `hdf5-ptc` (0.1.2):
+  each MCP server starts with `uv run --locked`, so it installs exactly its lock and
+  fails if the lock is missing or out of date instead of resolving again on the
+  person's computer. `hidden-law-bench` and `wordle-demo` now ship a `uv.lock`;
+  without one, the first launch resolved `fastmcp>=4.1` and its dependencies from
+  PyPI. A layout test checks that every `uv run --project` server has a lock and runs
+  `--locked` or, like `clio-relay` and `spack`, `--frozen`.
 - `paraview` (1.0.16): paraview-scenes: where no ParaView is found on this machine, the connector fetches Kitware's own once `version` is set; a picture drawn another way is not the live view.
 - paraview 1.0.17: paraview-scenes: on a machine with no ParaView the connector fetches Kitware's itself and the call goes on; a remaining no_paraview names the values that reach one.
 - clio-relay 1.6.254: server: relay 2.0.0a125 (JARVIS 1.9.31 cf35bd10). A queue's room counts only nodes a job can start on now, naming those planned for other pending jobs and the job's own exclusions; ending a running job on a guarded site asks first, with its elapsed time, nodes and node-hours so far; a node without `ucx_info` is labelled `ucx_info_missing`. Also carries relay 2.0.0a123 (a served pipeline reports its progress) and 2.0.0a124 (`exec_read` reads inside a held allocation).
