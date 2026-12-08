@@ -16,6 +16,7 @@ def test_plugin_launcher_needs_no_deployment_variables() -> None:
     assert spec["command"] == "uv"
     assert spec["args"] == [
         "run",
+        "--locked",
         "--project",
         "${PLUGIN_ROOT}/impl",
         "spotter-mcp",

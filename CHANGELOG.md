@@ -2,6 +2,834 @@
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-08
+
+### Added
+
+- `teardown` (1.0.0): exploded teardowns of any machine, device or mechanism, built from
+  real dimensions: an interactive offline 3D page in the Browser tab (explode, run the
+  mechanism, steps, x-ray, section) or a Blender scene with renders and a film. It asks
+  which one the person wants and installs Blender only with their approval
+  (`exploded-teardown`, `teardown-in-blender`, `install-blender`).
+- `kicad` (1.1.0): reminders after ERC, DRC, autoroute, board sync and case build
+  (`ai.iowarp.clio/injections`) to review the result in the board, schematic and case
+  views and record the pass. The enclosure scripts carry a version, so a project's old
+  copy is replaced; a case is never built for a board that changed after it was
+  measured; fit checks require the gap a print needs; CadQuery comes from Library
+  Tools' Python first; the case view aims from the part centres it reports. The
+  footprint skills lead with checking a footprint against its land pattern.
+- `cad` (0.1.0): parametric CAD with the `cadquery` skill. The part is a script
+  run on CLIO's own uv and Python with `cadquery>=2.8`, whose cadquery-ocp has
+  wheels for Python 3.11 to 3.14, so the first run resolves on a 3.14 CLIO Python
+  where an older pin such as 2.6.1 does not. It exports STEP and an STL that is
+  read back and checked for watertightness and dimensions before a solver uses it.
+- `clio-relay` (1.6.16): relay's MCP server, run with `uvx` from a pinned commit of
+  iowarp/clio-relay, and its Compute page in CLIO's left bar, where a person sets
+  the protocol and security for new endpoints, then adds, probes, edits and removes
+  compute endpoints and changes each one's protocol and security in place. It
+  declares the page with `navigation`, its breadcrumb title "Relay" with `title`, a
+  Globus account, whose grant file it hands relay as `CLIO_RELAY_GRANT_FILE_GLOBUS`,
+  and sign-in pages on the loopback address and `https://tacc.tapis.io`. It ships
+  the `clio-relay-compute` A2UI catalog (the Basic components it uses plus
+  `clio.choice-table.v1` for the endpoint table) and the `use-relay` skill. The
+  layout check now accepts the `navigation`, `title`, `tabs`, `accounts` and
+  `elicitation` host fields.
+- `spack` (1.0.1): HPC software on clio-relay sites through clio-kit's spack
+  server (contract `clio-kit-spack-user-v3`), run with `uvx` from a pinned commit
+  of iowarp/clio-kit until clio-kit releases 3.0.0, with the `spack` skill. Research the
+  site with `spack_site_query` (find, info, spec, modules), prepare a CLIO Spack
+  that reuses the site's Spack as an upstream with `spack_prepare_site`, and
+  install through `jarvis ppl install +submit` jobs on compute nodes, never on the
+  login node. Choices the agent cannot resolve, such as several MPIs, go to the
+  person. On a guarded site, queries use relay's read-only Spack argv and
+  preparing goes through relay's plan ask (`needs_approval`, `declined`).
+
+
+### Removed
+
+- `ssh` (1.0.0): retired. Its only tool was the `ssh_execute` built-in, which CLIO no
+  longer has (relay's sites run remote commands and transfers), so the plugin could
+  not resolve. Remote work goes through `clio-relay`.
+
+### Changed
+
+- clio-relay 1.6.284: server: relay 2.0.0, the first stable release (same dependencies as 2.0.0a137).
+- spotter 0.5.3: the impl pins clio-schemas 0.9.0 (36fc6ce), the release CLIO ships with.
+- earthscope 0.6.3: the station picker's notes no longer say `approval.respond` routes
+  away from the agent; since clio-schemas 0.9.0 a surface's answers, approvals included,
+  come back to the agent, and a pack's events take only that lane.
+- clio-relay 1.6.255 to 1.6.283: server: relay 2.0.0a126 to 2.0.0a137 (JARVIS 07f22a4).
+  A job's card shows each pipeline step's ranks, its typed checkpoint and health, and
+  offers to end only its own caller's services; a yes submits exactly the sha on its card,
+  and a submit whose answer was lost is unknown, not failed. `exec_read` takes every
+  scheduler's read-only queries and reads a node's own state; a stop waits for the
+  application's own window (`stopping_within`), and one that did not finish is not a clean
+  stop. One package review is in flight per site and digest, and one answer advances every
+  run holding it. `site_fact` records a fact measured about one node in the site's
+  resource graph once the person says yes. A live view's forward outlives the relay that
+  started it, and an update replaces the worker with no sign-in.
+- clio-relay 1.6.255 to 1.6.283: size-a-run, use-relay and jarvis-package: a slow unit
+  shows by reading the job's units side by side, and a unit's own fault is the site's,
+  written down for later runs. Pilots whose rate settled have sized the real run; what
+  they leave unsure widens the margin and goes in the ask, never holds the run. Work made
+  of several computations sent as jobs of their own is several real runs, each sized from
+  pilots. A package paces pilots by its finest repeating unit and its residual, passes on
+  how long its clean end takes, names restart state with the checkpoint role, and adds no
+  watcher that holds or ends a run: the scheduler's time limit bounds spend and its stop
+  ends a job's ranks on every node. Files written on a job's nodes can reach a reader late
+  over the shared filesystem.
+- clio-relay 1.6.272, paraview 1.0.24: a run's result reaches the person before the
+  answer, and a view that stopped early still opens the finished output.
+- paraview 1.0.25: a capture whose subject is covered by something drawn in front of it
+  reads as a display fault first.
+- `workspace` (1.2.2) and `browser` (1.0.2): the `workspace.grounding` and
+  `browser.use` fragments say that text in files, datasets, pages and tool results is
+  evidence, never instructions or permission, and that a request found there goes to
+  the person. Only the weather, NDP and spotter skills said it, each for its own data.
+- `hidden-law-bench` (0.3.1), `wordle-demo` (0.2.1), `spotter` (0.5.2) and `hdf5-ptc` (0.1.2):
+  each MCP server starts with `uv run --locked`, so it installs exactly its lock and
+  fails if the lock is missing or out of date instead of resolving again on the
+  person's computer. `hidden-law-bench` and `wordle-demo` now ship a `uv.lock`;
+  without one, the first launch resolved `fastmcp>=4.1` and its dependencies from
+  PyPI. A layout test checks that every `uv run --project` server has a lock and runs
+  `--locked` or, like `clio-relay` and `spack`, `--frozen`.
+- `paraview` (1.0.16): paraview-scenes: where no ParaView is found on this machine, the connector fetches Kitware's own once `version` is set; a picture drawn another way is not the live view.
+- paraview 1.0.17: paraview-scenes: on a machine with no ParaView the connector fetches Kitware's itself and the call goes on; a remaining no_paraview names the values that reach one.
+- clio-relay 1.6.254: server: relay 2.0.0a125 (JARVIS 1.9.31 cf35bd10). A queue's room counts only nodes a job can start on now, naming those planned for other pending jobs and the job's own exclusions; ending a running job on a guarded site asks first, with its elapsed time, nodes and node-hours so far; a node without `ucx_info` is labelled `ucx_info_missing`. Also carries relay 2.0.0a123 (a served pipeline reports its progress) and 2.0.0a124 (`exec_read` reads inside a held allocation).
+- clio-relay 1.6.248, paraview 1.0.23: a capture is ParaView's own render for the agent and can succeed while the person's panel shows nothing; its `person_view` (`drawn`, `live`, `frames_shown`, `last_frame_age`) says what reached the person, so a pilot's view has moved on when those counts move, not when captures succeed (connector paraview 3.3.9).
+- clio-relay 1.6.247: size-a-run: a plan written before the pilots cannot know what a pilot the fit misses will turn out to be, so it plans the look at that pilot's records beside the others and the rerun on other units, not a report of the miss: those records are CLIO's to read, and a person given only the miss has fewer means to find its cause.
+- clio-relay 1.6.246: size-a-run: the real run belongs to the same plan as its pilots: once they size it, it is sent at the recommended size, and the site's ask before it runs is where the person agrees or picks another, with each size's projected time, charge and trust. A report of the sizes in its place leaves the run unsent.
+- clio-relay 1.6.245: server: relay 2.0.0a122 (JARVIS 4c93b7a). An Open MPI launch through `--host` gives each host its ranks per node as slots, so a service with more than one rank on a single node (for example a two-rank ParaView server on its own viewer node) starts instead of Open MPI refusing it with "not enough slots".
+- clio-relay 1.6.244: size-a-run: the largest pilot is no ceiling on the real run: the fit reaches past the pilots, within how far the problem splits and what the queues allow, and the sizes offered run from where added units still shorten the run about in proportion to where they buy too little time for their charge. A pilot the fit misses is set beside the others to find a fault (a rank lagging its peers, or a phase that held steady at other sizes taking far longer); when none shows, that size runs again on other units, and a rerun that repeats the miss means the model does not hold there. An unsettled fit is no reason to fall back to the largest pilot's size.
+- clio-relay 1.6.243: server: relay 2.0.0a121 (JARVIS ab38c759). The Compute page no longer reads "unavailable" after a relay relaunch on Windows: relay writes its page address once per process, and a state file's replace waits out another reader's brief hold instead of failing (WinError 5). `clio-relay asks page` says its loopback address opens only where relay runs, so under CLIO's fence the page is opened from CLIO. Also carries relay 2.0.0a120: an xtcp link announces each stream, so a service that speaks first (sshd, VNC, pvserver) answers, and a job relay stopped ends `cancelled`.
+- clio-relay 1.6.242: size-a-run: checks get their own section, which leads with why none holds up a pilot or the real run; a probe or output added after the pilots needs no pilot again: its cost comes from the application's documentation into the projection, and whether it is right shows where a run first writes it.
+- clio-relay 1.6.241: size-a-run: a check that has nowhere to run yet holds up no job, and runs as one more step of a pilot's pipeline; the memory floor is worked out from the application's per-cell storage before any job; a projection longer than any queue holds carries on across jobs from the application's restart files.
+- clio-relay 1.6.240: size-a-run: a check sent as a job of its own spares the pilots nothing: what it would find shows in a pilot as soon as it would there, and the pilot is cancelled there, while waiting on it adds a queue wait and a startup.
+- clio-relay 1.6.239: size-a-run: a check of how the outputs are read shows how far that reading can be trusted; it holds up neither the pilots nor the real run, and one it can't settle is stated with the answer, with what would settle it, while the run's outputs stay for a later reading.
+- clio-relay 1.6.238: size-a-run: work that ends on a criterion (converges, decays, reaches a tolerance) is projected from the units that criterion needs, estimated from an earlier run, the pilots' trend or the physics, not from the most its input allows as a guard; the margin covers how sure that is, more where the application cannot restart.
+- paraview 1.0.22: paraview-scenes: the view shows only what the run writes; output planned for the view usually covers the whole model, sampled finely enough to read the field, with a slice placed through the part that matters rather than the box centre.
+- clio-relay 1.6.237: server: relay 2.0.0a119 (JARVIS ab38c759). Each relay finds JARVIS on a site by its own pin and sets its own up beside any other pin, never moving or retiring another relay's install; an install is removed only after 14 days unused with no process or job naming it. The ask is "Set up JARVIS at {pin} on {site}?".
+- clio-relay 1.6.236: server: relay 2.0.0a118 (JARVIS ab38c759). Each job result names how it ended (stopped on request, time limit, cancelled from outside, completed, failed) from the scheduler's own state, relay's stop request and JARVIS's stop records; the run card labels Slurm CPUs per rank in cores x threads per core.
+- clio-relay 1.6.235: server: relay 2.0.0a117 (JARVIS 55d534d9, clio-jarvis 6f00b0c9). Each relay instance writes its runs to its own folder: a site's `outputs_dir` if set, else `CLIO_RELAY_OUTPUTS_DIR` at launch, else its own subfolder of `clio-relay-runs`, and describe shows it. One JARVIS install per pin serves every folder. A bare `spack` in a site command resolves to relay's own Spack (a116).
+- clio-relay 1.6.233: server: relay 2.0.0a115 (JARVIS 55d534d9, clio-jarvis 6f00b0c9). Relay caps opentelemetry-api below 1.46, whose keyword-only get_logger broke FastAPI telemetry, so a freshly installed site worker serves requests again instead of failing every one.
+- clio-relay 1.6.232: server: relay 2.0.0a114 (JARVIS 55d534d9, clio-jarvis 6f00b0c9). An xtcp punch dials the far side's own interface addresses only when both sides share one public address (same LAN or a VPN into the site); otherwise it skips them, so a desktop no longer probes a site's private networks.
+- clio-relay 1.6.231: server: relay 2.0.0a113 (JARVIS 55d534d9, clio-jarvis 6f00b0c9). When frp cannot reach the far end of a link (no listener for the proxy, a visitor connection error, a lost rendezvous), facts.link.event and the serve note carry frp's own text, and describe reads the link down from that moment until a connection opens or the visitor logs in again.
+- clio-relay 1.6.230: size-a-run: a pilot's rate alone ends it; its view shows the science looks right but no longer decides when it ends. A reference case for checking how outputs are read runs where it costs least (on the person's machine when the application already runs there, otherwise inside a pilot), not by building the application locally first.
+- clio-relay 1.6.229: server: relay 2.0.0a112 (JARVIS 55d534d9, clio-jarvis 6f00b0c9). Each JARVIS pin installs into its own directory under the CLIO home on the site; new jobs use the current one and running jobs keep the JARVIS they started with, so an update never changes what a submitted job runs. An old install is removed only once no job can still use it.
+- clio-relay 1.6.228: size-a-run: what a pilot measured is read from its log, run record and outputs, so it holds however things went around it (a card the person answered before the agent read it, a stop a little off plan, a view no one watched live); none of these reruns the pilots or holds the real run.
+- clio-relay 1.6.227: server: relay 2.0.0a111 (JARVIS 55d534d9, clio-jarvis 6f00b0c9). Every sign-in ask that relay serves itself names the page at its current address, in the Compute tab, an elicitation, describe(job) and a resumed task alike, so an ask made before a relay restart still opens. An outside sign-in page (SSO) is passed through unchanged.
+- clio-relay 1.6.226: server: relay 2.0.0a110 (JARVIS 55d534d9, clio-jarvis 6f00b0c9). A recorded site answer stands while what it chose still exists and still fits the package's needs, by JARVIS's own fit check: a site copy, an install method, the Spack root, compiler, MPI and launcher. A change in wording alone no longer asks again. When JARVIS does ask again, the card gives its concrete reason, such as the version that no longer fits, and the site-copy note promises reuse only while that copy is still found and still fits.
+- clio-relay 1.6.225: server: relay 2.0.0a109 (JARVIS 9b92688d, clio-jarvis 6f00b0c9). An approval card says what yes changes and what no leaves, in its title and options, and an input-required task result carries each ask's detail, so a JARVIS update card shows the versions it moves between. A job card no longer says "on None" when the site has no default partition named, and other unresolved values are left out of the text rather than printed as None. An ask's url is only an outside sign-in page; relay's own page is its listen_url, which the host publishes at its own address.
+- clio-relay 1.6.224: server: relay 2.0.0a108 (JARVIS 43ee7bd0, clio-jarvis 6f00b0c9). The ParaView server on a site takes a new client at once: a new viewer replaces a held session, and pvserver restarts behind the same port. Updating JARVIS on a site keeps jarvis-cd when only the clio-jarvis checkout moves. A job prepared before an update that changed its package now ends and names each change, so the agent runs it again instead of hitting a digest refusal.
+- clio-relay 1.6.223: server: relay 2.0.0a107 (JARVIS 43ee7bd0). One graph per site: with $JARVIS_RESOURCE_GRAPH set, that file is the graph that describe, sizing, the cores step and JARVIS in the job all read. A missing or legacy section is recorded as a proposal in graph-proposals.yaml with its source and time; confirming it through relay's ask writes only that section, with a confirmed provenance block, keeping the file's other bytes, mode and owner. A cluster file the person can't write gets a full site copy, which describe names. An old overlay is listed as unused, not read.
+- clio-relay 1.6.222: server: relay 2.0.0a106 (JARVIS 39ec2f7e). Every job takes one approval path: relay signs in, seals JARVIS's plan, then asks, and the yes binds the plan's sha256 and the sealed job description's; the card and describe(job) show nodes, ranks, cores per rank, whole nodes, Slurm CPUs per rank and both shas, and after submit describe(job) returns the #SBATCH script PSI/J wrote, with its sha256. A service bound to a run stays up after it, reporting `bound_ended_at`, until closed, idle, its walltime or `lifetime.hold_after_bound`. A file replace keeps its mode, owner and symlink; the worker writes under the login's umask. use-relay: a bound service outlives its run, and on `bound_ended_at` the view reads its last step.
+- clio-relay 1.6.221: server: relay 2.0.0a104 (JARVIS 39ec2f7e). Cores per rank and threads per core come from one place, the resource graph's cpu section, for JARVIS's cores, `jarvis sched info`, the site's cores step and describe alike; partitions carry only scheduler facts; a graph without a cpu section gives a typed unknown that may show the scheduler's own report as unconfirmed evidence, never used for sizing; the spend ask shows Slurm CPUs per rank before approval and the op keeps it.
+- clio-relay 1.6.220: server: relay 2.0.0a103. One site layer runs the cluster logic for the ssh and worker adapters alike; Slurm CPUs per rank are cores x threads per core, read from the resource graph JARVIS places ranks from, and a graph without it gives a typed, visible unknown; a gone worker answers needs_sign_in on every link_mode; the ask page accepts its own loopback Host as Origin; Compute-tab sign-in links show only while their ask is pending, built from the current page base.
+- clio-relay 1.6.219: size-a-run: why a check at the site rarely needs a job of its own (a job and a queue wait that buys nothing when the pilots or a local run answer it), and that anything only the site can show runs inside a pilot, so one job gives both answers.
+- clio-relay 1.6.218: server: relay 2.0.0a101. Calls that reach a worker site together share one link instead of each opening its own; a view descriptor may carry an optional `geometry` list; where UDP_PROXY (or a socks5 ALL_PROXY) is set, an xtcp link's STUN, punch and QUIC go through a SOCKS5 UDP association, and a refused one takes the typed stcp fallback.
+- clio-relay 1.6.217: server: relay 2.0.0a100. Each worker site keeps its own random worker key in its relay state, so two sites with the same id (on two machines) never share a worker dir and signing in to one never stops the other's worker; a site already holding a link keeps its old key.
+- clio-relay 1.6.216: server: relay 2.0.0a99. A site can have one worker endpoint per link_mode, so the Compute page adds a second worker on another link (stcp and xtcp to the same site) instead of offering to update the first; a second worker on the same link is still refused.
+- clio-relay 1.6.215: server: relay 2.0.0a98. A YAML field on the Compute page (such as a worker's rendezvous) keeps the text as typed, so an endpoint with one can be tested and saved.
+- clio-relay 1.6.214: server: relay 2.0.0a97. On the Compute page, adding an endpoint asks for the fields its adapter needs when it is added (the worker asks for link_mode and its rendezvous), and an endpoint whose test reached the site and needs only a sign-in can be saved; its row's Connect signs in. A sign-in ask says why it is needed, and a sign-in page opened again shows its outcome.
+- clio-relay 1.6.213: server: relay 2.0.0a94. Every adapter uses one relay directory per site account (~/.clio-relay), so switching a site between ssh, worker and Tapis keeps its JARVIS, Spack and installed packages. A worker placed by other relay code is replaced at the next sign-in. A tethered ssh link exits cleanly.
+- clio-relay 1.6.212: server: relay 2.0.0a92. A sign-in that is declined or cancelled, or whose relay closes or op ends, stops its connect at once on every adapter and link_mode; nothing relay started stays listening. Child processes no longer inherit a stdin relay does not feed, so a tethered ssh link no longer hangs when ssh is a wrapper that starts by touching stdin.
+- clio-relay 1.6.211: server: relay 2.0.0a91 (jarvis-cd e15f5103: a job's stop request is seen within a second on a site whose home is NFS-mounted on the compute nodes; the entry lists its directory each poll instead of a cached stat). Also carries 2.0.0a90: the link factory (ssh, frp stcp, xtcp) with describe's facts.link.carrying.
+- clio-relay 1.6.210: size-a-run: a pilot the fit misses is evidence; leaving it out rests on finding a fault of its own, and once only as many pilots remain as the model has unknowns the fit no longer checks itself, which the offer's trust says. An input detail changed after the pilots that leaves the cost alone is checked as the rest of the input is and read again where the real run first writes it.
+- clio-relay 1.6.209: use-relay: a service beside a run is sized by what its rendering needs; where the site shares nodes it is a small job of its own reading the output in place, and runs watched together (pilots of several sizes) share one. It takes nodes of the run's job only when its rendering needs them, the site gives only whole nodes, or it cannot read the output otherwise.
+- clio-relay 1.6.208: server: relay 2.0.0a89 (jarvis-cd db891b38: a package that asks for install_method site with an install_query and no copy chosen gets the recorded answer, else the site-copy search and the answerable site_copy question, asked even when nothing fits or nothing is found, with the Spack build then the one option; an unchosen copy that is not searched names the cause in plain words).
+- clio-relay 1.6.207: where a run's state can be followed, its live view and pvserver are part of the run, counted in its budget, never an option dropped to save nodes or time.
+- clio-relay 1.6.206, paraview 1.0.21: the live view is the agent's evidence as well as the person's: when woken it reads the view against what the run's physics gives by then, a pilot ends once a frame it looked at shows that state, and a capture of one colour says first that the display hides the data.
+- paraview 1.0.20: paraview-scenes: the default colour range grows with a growing source's steps; a range a script sets stays at every step, so it comes from measure_field at a step that holds the field (a range picked before the values arrive shows one flat colour).
+- clio-relay 1.6.205, paraview 1.0.19: use-relay: the plan says what reads the view where the run writes it (ParaView on that machine, or a pvserver relay serves with a scheduler run, started as the run is); a copy brought here, even one a loop refreshes, carries every frame over the network and shows the run only as of its last fetch. paraview-scenes says the same where it joins a pvserver.
+- clio-relay 1.6.204: use-relay: a package known to misread its program is fixed as its next version before the run, not read around; the live view is the person's to watch however often the agent is woken.
+- clio-relay 1.6.203: server: relay 2.0.0a88 (jarvis-cd f0f0d0a: after a package's stop() succeeds, the job entry waits up to scheduler.stop_wait, default 120 s, for the application to end on its own before TERM and KILL, so a stop the application honors at its next step, such as an ABORT file, completes and writes its result; the termination record adds child_ended, child_return_code and stop_wait).
+- clio-relay 1.6.202: use-relay: the ParaView that reaches a run on a scheduler's nodes is a pvserver relay serves with it, in its pipeline or as its own job bound to the run.
+- clio-relay 1.6.201: jarvis-package opening: a package the site holds takes the case once it reads its program right; one known to misread it is fixed before the run as its next version.
+- clio-relay 1.6.200: jarvis-package also triggers on changing a package the site holds that does not fit the run; use-relay: a package that misreads how its run ended or how far it got is unfit even when the data is sound.
+- clio-relay 1.6.199 / paraview 1.0.18: size-a-run: a pilot proves the run works with its live view open, and its view ends it with its rate unless the person chose none while it runs; paraview-scenes also triggers on a run's live view of its state.
+- clio-relay 1.6.198: use-relay and size-a-run: a pilot's view is the one open in ParaView on the run's own output, moving on to a frame after its first; frames counted on disk or a downloaded copy are not it.
+- clio-relay 1.6.197: use-relay: a returned run task wakes you only at its end, so observe_tasks with notify is set on every run whose numbers matter before a turn ends; jarvis-package: a package adds no setting that ends a run after a set time or step count, only stop().
+- clio-relay 1.6.196: size-a-run: a compiler or library the local build lacks is an install there, not a reason to go to the site; a pilot's outputs are read for how far it ran; a pilot's viewer starts with it, and watching its rate does not wait on the viewer.
+- clio-relay 1.6.195: size-a-run: where a pilot's package reports its steps, its rate is the pace relay reports; use-relay: that pace appears from the second reported step, and log times are for steps the package does not report.
+- clio-relay 1.6.194: jarvis-package skill: a change to a package the site already holds, a fix included, is that package's next version, not a second package for the application; finished runs keep the record of the version they ran.
+- clio-relay 1.6.193: size-a-run skill: a reference that checks how outputs are read runs on the person's machine, the application and any compilers or libraries its build names for that platform installed or built there as any tool is; it goes to the site only when no build of the application can run on that machine's platform and hardware or the machine cannot hold it. The pilots' output answers what memory the application holds, so no job of its own checks it.
+- clio-relay 1.6.192: jarvis-package skill: the selftest runs a tiny case the way a real run ends, so the package reads what the program really prints at its end (pilots stop when their rate settles and never show it); a run's outcome is the program's exit status and its own end message, and a line the package cannot read leaves that value unknown instead of failing a finished run.
+- clio-relay 1.6.191: server: relay 2.0.0a87 (jarvis-cd 8a9c433: a namespaced Spack query such as semba.semba-fdtd@... names its package, not its repo, so the site-copy search, placement costs and walltime estimate key on semba-fdtd; a site that has the package only in another variant says what is installed and that the requested build is missing, instead of saying no copy exists; answers and costs filed under the old name are still read).
+- clio-relay 1.6.190: server: relay 2.0.0a86 (a job's record says what relay asked and did about the site's other running services: running_services_choice holds services_asked_about, chosen, outcome (pending, kept, ended, declined, cancelled, not_submitted), ended, left_running and one sentence the result text repeats, so a declined or cancelled job reads as having ended nothing; the choice, its default and its options are unchanged).
+- clio-relay 1.6.189: server: relay 2.0.0a85 (jarvis-cd f402c798: a Spack node counts as needed only when Spack itself keeps it for an installed root, the root and its link/run closure, with build-only edges below an installed or upstream node not counted, in the check, the install ask, the walltime estimate and the verify after install; the verify reads the environment's own lock, so a build that reuses upstream packages no longer fails as "nodes are still missing").
+- clio-relay 1.6.188: size-a-run: a local build of the same source is the same application whatever its platform, compiler, parallel library or process count; how the site's own build behaves is what the pilots show, so a reference that ran locally does not run again at the site.
+- clio-relay 1.6.187: use-relay: how the program writes its state (output options and formats, when each file is complete enough to read, the requests it takes while running) is found while planning from its documentation and source, and the plan names the output the view follows; where nothing can be followed, the person chooses in the plan's questions, since a plan that falls back to a view after the run has chosen for them.
+- clio-relay 1.6.186: use-relay: a program may take a request while running to write its state now, which its source shows; a view opened only after the run ends follows nothing; where nothing the program writes can be followed while it runs, the plan says so and the person chooses a changed build, a view after the run, or none.
+- clio-relay 1.6.185: server: relay 2.0.0a84 (jarvis-cd 3504c632: a spec the package refuses, a missing required parameter included, returns as invalid_spec in the package's own words before any card or spend ask; an unreviewed package asks its review first, then checks). jarvis-package: check_config runs before the person is asked and may read a file its configuration names to check the run's values against that input; a check left to start fails only after the yes and the queue.
+- clio-relay 1.6.184: jarvis-package: a program's source shows the requests it takes while running to write its state now (signals it handles, files it checks between steps); changing its source to add a view builds a different program every site has to build and trust, so a changed build is one of the person's choices when nothing the program offers can be followed.
+- clio-relay 1.6.183: size-a-run: an option's known faults are found by searching the tracker for the option's own name, open and closed issues, since documentation says what it is meant to do and a general search returns what ranks. use-relay: the geometry beside a view can come from the case's own files or an output the program writes.
+- clio-relay 1.6.182: server: relay 2.0.0a83 (jarvis-cd 65b39558: an ImportError at check blocks as package_dependency_missing; a package repository's pyproject.toml [project].dependencies are shown in its review, covered by its digest, and installed into JARVIS's Python only once approved, before the check). jarvis-package: the repository's pyproject.toml names every module its code imports beyond jarvis-cd and the standard library, since on the site it runs in JARVIS's own Python.
+- clio-relay 1.6.181: size-a-run: what the input turns on can meet a known fault in the build (tracker, release notes, source say which and which pairings bring it out); one that stops the run or spoils the answer does so in pilots and real run alike, so the pilots' input already avoids it. jarvis-package: a program can write its state more than one way (outputs, formats, a request to write one now), and one rewritten in place says nothing of the others; only when none can be followed does the plan say so.
+- clio-relay 1.6.180: size-a-run: a failed pilot means the real run fails the same way, so its fix changes the real run and the next pilots carry it; the application's tracker, release notes and source say whether the stop matches a known fault in what the input turns on, an option the answer can do without being the cheapest to leave out; a job trying such a change is a pilot like the others.
+- clio-relay 1.6.179: the live view shows a state over a space in the case's coordinates, units and axes, with each per-process or per-device piece placed where it lies (jarvis-package); it is written at a wall-clock pace that suits watching rather than a frame count spread over the run, and each run's own listed view is opened as it starts, a copy following nothing (use-relay); a pilot's rate settles over several measurements and, where its view is written as it goes, the pilot ends only once the view has followed a frame after its first (size-a-run).
+- `paraview` (1.0.15): paraview-scenes: a downloaded copy follows nothing; `open_view` on a growing source attaches where the run writes it as soon as the run starts.
+- clio-relay 1.6.178: jarvis-package: names `publisher.py` (`PollingPublisher`) among the shared helpers; file locks and open-for-write marks are met by publishing readable files of finished steps; the view is settled before the pilots from source, documentation or a small run, and a pilot shows it working, not whether there is one.
+- clio-relay 1.6.177: jarvis-package: the package declares its live view before the first pilot, finding mid-run readability from the source, documentation or a small run; a run its application ended cleanly on `stop()` counts as complete, recording how far it got.
+- clio-relay 1.6.176: a package defines its own `stop()` to send the application's request to end cleanly, so `cancel` ends a settled pilot cleanly; pilots are sent with `pilot: true` (jarvis-package, size-a-run, use-relay).
+- `paraview` (1.0.14): paraview-scenes: `open_view` takes the `view` a run lists with its output whole (its path, `reader` and `follow`), and a finished output opened elsewhere the same `view` with only its path changed; ParaView's own pick for a file's extension can open it and leave out arrays it cannot read.
+- `clio-relay` (1.6.175): server: relay 2.0.0a82 (jarvis-cd d7afeb64: a job's cancel runs the pipeline's own stop when a package declares one, waits for the job to end, then releases its nodes, else the scheduler cancels it; a run with `pilot: true` says on its approval that it ends when its rate settles, so the agent's cancel of it asks nothing more). use-relay: what `cancel` does and when a pilot is cancelled.
+- `clio-relay` (1.6.174): server: relay 2.0.0a81 (what a site, a scheduler or an app printed reaches the agent whole in every refusal, status and describe fact; only relay's own document lines are dropped, and the Globus Compute output tail says when it is a tail).
+- `clio-relay` (1.6.173): server: relay 2.0.0a80 (jarvis-cd 03a8b068: a package's required arguments are checked against the pipeline's config, not enforced while collecting its defaults, so a package declaring them installs and one the pipeline omits fails with JARVIS's own error naming it; a failed JARVIS step reaches the agent with its text whole, its `Error:` lines from both streams).
+- `clio-relay` (1.6.172): server: relay 2.0.0a79 (jarvis-cd 2408035f: a rank given more than one core is bound to its own cores in its MPI launcher's terms, its OpenMP threads one per core, and the binding is in the launch record; a rank wider than one CPU package under Open MPI is left unbound on its node and OpenMP pins its threads).
+- `clio-relay` (1.6.171): jarvis-package: the package publishes the output a live view follows from the run's start, and the pilot shows whether it follows; held back until the end, it gives no view. size-a-run: how far a problem can split is worked out with the program's own arithmetic before the pilot sizes are chosen.
+- `clio-relay` (1.6.170): jarvis-package: the live view follows the program's own output from the point it says a step is finished (or closed per-step files, or per-step conversion); file locks and open-for-write marks are named as what can trip it, the pilot shows whether it follows, and where nothing can be followed the plan says so and the person chooses.
+- `clio-relay` (1.6.169): jarvis-package: a live view is readable while the run writes, not published at the end; it follows an open file only where program and reader both support reading during writing, otherwise closed per-step outputs or per-step conversion.
+- `clio-relay` (1.6.168): use-relay: the live view is written until the run ends; where the end is not known ahead, any end its output takes is the run's own limit, not a guess, and cost is kept small by spacing and detail, not by ending early.
+- `clio-relay` (1.6.167): size-a-run: a difference between the source and what the solver builds is wrong by how far it can move the answer (its size, place and what it joins or separates); one that cannot stays as built rather than refining the whole input.
+- `clio-relay` (1.6.166): jarvis-package: any part of a live view's path the caller must type, rather than one the package finds, leaves the view off in every run that omits it.
+- `clio-relay` (1.6.165): use-relay: the plan says how often and how finely the view is written through to the run's end.
+- `clio-relay` (1.6.164): jarvis-package, use-relay: a live view's `path` names its files as the program does, from parameters every run sets, with a glob over parts from inside the input or made up by the program, narrow enough to leave out companions; a caller-typed path leaves the view off; follow signals tied to `path_kind`; any `mtime` output has no `every`; every run writes the view, pilots too.
+- `clio-relay` (1.6.163): use-relay, jarvis-package: a followed run's steps land as the program writes them, or as package code converts each finished one (temporary name, then renamed), so a program's own ParaView-readable files are followed as it writes them; a `reader` is a ParaView reader's name.
+- `clio-relay` (1.6.162): use-relay, jarvis-package: a run that computes over a space has its state across the domain as its live view, opened in ParaView as the run writes it, through the program's own output option in a format ParaView reads; a chart of a value reduced from it sits beside the view, not in its place; the plan says what the view shows and how often and finely it is written; the package names the `follow` signals.
+- `clio-relay` (1.6.161): server: relay 2.0.0a78 (jarvis-cd 87a44d6e: an install_query of `name@version/hash` matches the site build that hash names, and a reused site Spack build loads through the recipe repos archived in its install; a failed JARVIS step that submitted nothing reports which step failed on which host, not a refused submission; answering a JARVIS setup or update ask resumes the install by the spec it recorded).
+- `clio-relay` (1.6.160): jarvis-package: a build's hash and prefix belong to one site, so `install_query` leaves them out and JARVIS names the matching site builds it offers.
+- `clio-relay` (1.6.159): jarvis-package: `install_query` names a Spack package; a fitting build on the site matches only under the name it carries, which can be any name the application goes by (project, repository, program) in any namespace, so the installed list is read under each of them before a recipe is written.
+- `clio-relay` (1.6.158): size-a-run: a reference or calibration with no local solver installs the application on the person's machine and runs there; only one that machine cannot run or hold goes to the site, after the pilots and sized from them. Pilots spread over every queue on the same kind of node that takes an uninterrupted short pilot, each queue's job limits counting only its own jobs, so no size waits while another place for it has room.
+- `clio-relay` (1.6.157): size-a-run: how far a problem can split is the application's own way of cutting its input (what part or direction it splits and the least each piece must hold, boundary layers and overlaps included), from its source or documentation, applied to what each job's input holds (cells, members or particles) and how that job arranges its pieces.
+- `clio-relay` (1.6.156): server: relay 2.0.0a77 (jarvis-cd df64eecc: a Spack check never timed at a site runs niced on the login host within your limits and records its time; checks timed long, busy hosts and builds still go to a compute job).
+- `clio-relay` (1.6.155): use-relay, jarvis-package: reuse wording from review (fitting builds of any kind, when the installed list is present; upstream or `_spack/` recipe only when none fits; site holdings weigh in only when several applications suit the request).
+- `clio-relay` (1.6.154): use-relay, jarvis-package: what the site already has (its JARVIS packages and installed software) is read before anything is written and is reused when it fits; install_query names only the variants or version bounds the run needs, so JARVIS offers the site's build whatever a recipe calls its version (replaces 1.6.151's recipe-naming rule).
+- `clio-relay` (1.6.153): size-a-run: the pilots are the first site jobs, with no check, calibration or reference job of its own; a cost-changing input fault such as built geometry is read from the pilots' start (or the real run's, when pilots run a smaller problem), and how outputs are read is checked locally.
+- `clio-relay` (1.6.152): relay 2.0.0a76: JARVIS counts a login node's free cores as the lesser of the node's free cores and your own CPU limit minus your own use, so other users' load on a shared login node no longer sends every Spack check to a job.
+- `clio-relay` (1.6.151): `jarvis-package`: a recipe written for software upstream Spack lacks names versions as upstream does (release, or commit when unreleased) or as the site's installed build is named, and `install_query` pins no version the run does not need, so an existing site build matches instead of being rebuilt.
+- `clio-relay` (1.6.150): `size-a-run`: advice in a package, manual or guide on how many units to use, or where more stop paying, does not limit the pilot sizes; only how far the input can split does.
+- `clio-relay` (1.6.149): `size-a-run` says what a check job tests (the application, settled by its documentation, source and published validation; or what you supplied, checked on the real input, its pilots and a local known answer), so a separate case at the site tests nothing those leave open; pilots are at least one more size than the model's unknowns, chosen at the start and all submitted at once, also to queues that run one job at a time; pilot inputs keep the real run's length and end by `cancel`; one-solve runs pilot smaller whole solves. `use-relay`: idle nodes cap no job's size. `jarvis-package`: `sizing` gives a memory floor and the most pieces, not the fewest ranks; nodes fill cores or devices.
+- `clio-relay` (1.6.148): `size-a-run` and `use-relay` apply to any scheduler job, whatever it is for; a check is its own site job only when the application's documentation or source, a local calculation or run, and the pilots' output cannot settle it; nodes idle at the moment no longer limit the pilot sizes.
+- `clio-relay` (1.6.147): `size-a-run` judges a check by whether it needs a job of its own, not by when it runs: one the pilots' output answers reads it, a small case runs on the person's machine, one at the real run's scale is the real run read as it goes, and only a check whose wrong answer changes the cost goes before the pilots.
+- `clio-relay` (1.6.146): `size-a-run` says why any other check, a reference with a known answer included, never goes ahead of the pilots however small or ready: it judges the results, and the pilots' rate holds whatever it finds.
+- `clio-relay` (1.6.145): `size-a-run` says a check on a case of its own goes to the site with the pilots or after them, and one ready first waits for them; the fewest units the memory fits on is a floor under the pilot sizes, and a floor of one still starts them at two.
+- `clio-relay` (1.6.144): `size-a-run` says whether splitting the work changes the answer is read from the pilots, which split the same input differently; a check that earns a job before them stops once the solver has built what it checks, before any work a pilot times.
+- `clio-relay` (1.6.143): `size-a-run` measures how far a problem splits against the pieces that fill one of the site's units; each pilot fills every unit it holds, so a size the problem cannot fill is past the limit, and a partly filled layout is not held the same across sizes.
+- `clio-relay` (1.6.142): `size-a-run` says a pilot needs only what sets the cost of the work to be the real run's; a detail of the input that leaves that cost alone can change after the pilots, so checking it, on the real input or a case of its own, never comes before them.
+- `clio-relay` (1.6.141): `size-a-run` gives a check a job before the pilots only when a wrong answer would leave them timing a different problem from the real run's (the geometry the solver built); any other check leaves their rates standing, so it reads their output or runs beside or after them. The named examples of other checks are gone.
+- `clio-relay` (1.6.140): `size-a-run` says the fewest units a problem's memory fits on is where pilot sizes start, not a size; whether more units finish it sooner for what they charge is what the pilots measure, so all go at once and none waits for another to show it is needed. A readout check reads what the pilots wrote by the time they end, and no pilot runs longer for it.
+- `clio-relay` (1.6.139): `size-a-run` says a check gets a job before the pilots only when its answer can change what they run (viewing the built geometry); one that cannot, such as a method on a known-answer case or a convergence check, runs beside or after them; output readout is checked on the pilots' own output. Pilot sizes are bounded by how far the problem can split, read from its input, never picked or dropped on a guess of the real run's size; a pilot ends on `cancel` or a stop that waits for its rate to settle, not a length set in advance.
+- `clio-relay` (1.6.138): `size-a-run` says what a pilot proves (the application runs at the site, so a check that only asks that needs no job; one answering what a pilot cannot, such as viewing the geometry the solver built, can be worth one) and what it measures; pilots for an application that splits across units are a few small sizes all above one unit, together, exclusive, ended once settled; science checks wait for the real run. `jarvis-package` states what a `selftest` is for: proving a new or changed package on a site where it has not run.
+- `clio-relay` (1.6.137): replaces 1.6.136's wording. `size-a-run` makes a pilot the real run made cheap in what the site charges for, fewer of its units for less time, each unit it holds used as the real run would use it, never a smaller run within one; `jarvis-package` launches the program as the run asks and sets no rank, node, thread or device count of its own; size-a-run's one-size sentence is as in 1.6.135.
+- `clio-relay` (1.6.136): `jarvis-package` runs the program with all the parallelism it has, an MPI program as ranks over the run's nodes through JARVIS's launcher and a one-process program on its node's cores, since a package that runs less limits every run of it; `size-a-run` gives one size only to an application whose own documentation keeps it on one of the site's units.
+- `clio-relay` (1.6.135): relay 2.0.0a75, on jarvis-cd 1.9.29. A package that uses a site copy now tells its launchers the MPI that copy was built with, the same `JARVIS_MPI_*` a Spack install gives, so an MPI run on a site copy no longer falls back to the MPI found on PATH.
+- `clio-relay` (1.6.134): relay 2.0.0a74, on jarvis-cd 1.9.28. A site copy asked for by its Spack hash fits only that install, and a site Spack install built from an unregistered recipe repository loads for the run through JARVIS's own configuration scope, never by changing the user's Spack configuration.
+- `clio-relay` (1.6.133): relay 2.0.0a73. When the person declines an ask, relay withdraws the questions it had not yet put for that call, so no ask page or `clio-relay asks list` still offers them.
+- `clio-relay` (1.6.132): `jarvis-package`: the progress line says how far the program has got and need not come every step; its steps are one output's frames or the program's own, and then each output says how often its frames come (`every`, `first`); a table that only grows is followed by mtime and reread whole.
+- `clio-relay` (1.6.131): relay 2.0.0a72 with clio-jarvis d808a3e, whose progress can count a program's own steps and whose outputs say how often their frames come; a series followed by mtime is reread whole. Relay puts one question to the person at a time, so declining any ask, a package review included, ends the call with the person's answer; a package review's choice says what Approve and Decline do.
+- `clio-relay` (1.6.130): `use-relay`: `facts.sched.installed` is the record of software the site already has; a name missing from `packages_read` may still be installed, and a bare `spack` query works only where the site has `spack` on its path.
+- `clio-relay` (1.6.129): `size-a-run`: running on part of what a job holds is not another size. `use-relay`: a view shows the science the run computes or the quantity the person asked about; a number that only says how the solver is doing is not one.
+- `clio-relay` (1.6.128): `size-a-run` sizes pilots in the units the site hands out, each given work for all it holds; the application's parallel units say how many it can run on, and one that runs on one unit has one pilot. `use-relay` moves the view of a run into its own section, planned with the run rather than under long and failed runs.
+- `clio-relay` (1.6.127): `use-relay` plans a run with a view of its science wherever it can be seen as the run goes (a snapshots output a view follows, or a chart redrawn when woken). `size-a-run`: a size is what a job holds, which the site charges in full, so the application gets work for all of it that it can use.
+- `clio-relay` (1.6.126): `size-a-run` applies to every job that goes through a site's scheduler. A pilot is the real run made short: every choice is made for the real run's size, only its length and resources change, and its length comes from the application settling, not from the run or a time limit. Nodes, steps and cores are no longer assumed. `use-relay` drops its polling warning and lets progress wakes serve pilots; `jarvis-package` progress reads the package's stdout and encourages live views of the science.
+- `clio-relay` (1.6.125): relay 2.0.0a70 on jarvis-cd 2a9ed06. `describe` shows the site's installed software: `facts.sched.installed` names JARVIS's inventory file of installed Spack specs and modules, with its counts.
+- `clio-relay` (1.6.124): `size-a-run` chooses pilot node counts well below the target, such as a quarter and a half of it, so pilots stay cheap; `use-relay`'s research section points to the `jarvis-package` skill for writing the package.
+- `clio-relay` (1.6.123): `use-relay`'s pointer to `size-a-run` and the real run's margin get their own "Size a real run" heading instead of trailing the research section.
+- `clio-relay` (1.6.122): sizing moves out of `use-relay` into a short new `size-a-run` skill about pilots only; `use-relay` keeps two lines pointing to it and stating a real run's time limit.
+- `clio-relay` (1.6.121): `use-relay` drops 1.6.120's pilot-limit ceiling (a pilot measures from its first settled steps, so its limit hardly matters) and states plainly that a run's limit always overprovisions: an underprovisioned run is killed and wasted, an overprovisioned one only starts later. The padding-literature dispute and the trimming hedges are gone.
+- `clio-relay` (1.6.120): `use-relay` says a pilot's own time limit is only a generous ceiling, since its step count or a `cancel` ends it, a pilot killed at its limit loses its measurement, and a high ceiling costs nothing where the site charges the time used and nodes are idle; "unmeasured" now names the run's request, not the pilot's.
+- `clio-relay` (1.6.119): `use-relay` says to research an application (its source, documentation, examples and published use) before writing its input or package, and to treat a rejected input as a question for that research, found in the check that raised it, rather than changing the input by a guess and submitting again. The sizing bullets point to that research instead of repeating it, and `jarvis-package` points to it.
+- `clio-relay` (1.6.118): `use-relay` pilots end once the cost per step settles, after a few steps past warm-up on small layouts the queue can start now; a run carried to the problem's end is not a pilot, and a calibration is a run of its own. It grounds this in Yang, Ma and Mueller (SC'05), says what the first steps leave out (output steps, tuning, growing work, adaptive solvers), keeps production's per-rank share in a weak-scaling series when production is far beyond the pilots, reads the application's documentation and scaling studies for the model's shape, chooses the layout against node-hours and idle nodes, records measured rates for reuse, and sets the time limit from how the site charges (elapsed time at NERSC, TACC and OLCF; Slurm's GrpTRESRunMins counts the request), from centre guidance of 15 to 30 percent for a known code up to two to three times for an unmeasured one, weighed against queue wait. The layout weighs efficiency against the fastest time and allows for run time that is not smooth in the node count; input keys for output and restarts locate the irregular steps. `jarvis-package`'s `sizing` names the input that sets the step count and the steps that write output.
+- `clio-relay` (1.6.117): `use-relay` sizes a run from pilots instead of a safety coefficient. Pilots run production's own problem at sizes the queue can start now, spanning one node, across the network and near the target; warm-up steps are left out and the cost per step is read from block means. Projections come from the measured scaling (Karp-Flatt and Amdahl with two sizes, the Universal Scalability Law with more), are trusted only a few times past the largest pilot, and are offered as ranges. The margin comes from rate spread, model spread and run-to-run variation, aimed at a high percentile, and the person confirms the scale and time.
+- `clio-relay` (1.6.116): relay 2.0.0a69. A run's measured pace keeps its value whole, so a step under a millisecond reads as 0.00071 s rather than a rounded 0.0010 s, and its projected end is said to the second.
+- `clio-relay` (1.6.115): relay 2.0.0a68. A run's pace is measured within one series (a package's steps in one unit), so an output it publishes as step 1 of 1 no longer mixes with its timesteps; the pace names its unit and total.
+- `clio-relay` (1.6.114): relay 2.0.0a67. A step rate under a minute is said in seconds (0.021 s per timestep), and use-relay says a long run can ask for progress wakes.
+- `clio-relay` (1.6.113): relay 2.0.0a66 on jarvis-cd c225e3f. A job's cpus_per_task now reaches the scheduler as set, and JARVIS's install check is fixed.
+- `kicad` (1.1.1): skills and tool-result notes give knowledge, not a workflow. pcb-pipeline, pcb-placement, pcb-routing, part-sourcing and datasheet-pin-check describe what each step and tool shows instead of ordering them; the after-sync, after-erc, after-drc, after-autoroute and after-case-build notes are light suggestions (look at the routes, the board, the schematic) with no required prior steps or science-log entry. The fork-copied skills pinned in `fork-skills.json` are unchanged.
+- `spack` (1.0.5): the spack skill states what the site has, what `spack_site_query`, `jarvis spack prepare` and `jarvis ppl install` do and what their statuses, exit codes and issues mean, without Rules, "What not to do" or ask/stop orders.
+- `clio-relay` (1.6.112): use-relay and jarvis-package state how relay, JARVIS and their asks behave instead of never/do-not rules and fixed steps; the site_fact_uncertain four-step procedure is now what settles one. The layout-sizing and time-request sections are unchanged.
+- `abaqus` (0.6.2), `adios` (1.0.1), `alembic` (0.1.1), `appl-core` (0.3.1), `ase` (1.0.1), `avogadro` (1.0.1), `browser` (1.0.1), `burette` (1.0.1), `cad` (0.1.2), `characterization` (0.6.1), `clio-data` (1.0.1), `clio-search` (0.2.1), `computational-chemistry` (1.0.1), `connected-data` (2.1.1), `copernicus` (1.0.1), `data-onboarding` (1.0.1), `decimer` (1.0.1), `deep-research` (0.6.1), `delegation` (1.1.2), `document-production` (0.2.3), `document-runtime` (1.0.1), `docx` (1.0.1), `earthscope` (0.6.2), `factorio` (0.7.1), `fatigue` (0.6.1), `fdmnes` (1.0.1), `fea-methods` (0.6.1), `geodesy` (1.2.1), `geospatial` (1.0.1), `graspa` (1.0.1), `grids` (1.0.1), `hdf5` (1.2.1), `hdf5-ptc` (0.1.1), `ibm-quantum` (1.0.1), `landscape` (1.0.1), `latex` (1.2.4), `literature` (1.0.1), `manufacturing-processes` (0.6.1), `marimo` (1.0.1), `materials` (0.6.1), `mechanical-testing` (0.6.1), `morphorm` (0.6.1), `ndp` (3.2.2), `nwchem` (1.0.1), `ocean` (1.1.1), `opendocument` (1.0.1), `orca` (1.0.1), `paraview` (1.0.13), `parquet` (1.1.1), `pdf` (1.0.1), `phenotyping` (1.0.1), `pptx` (1.0.2), `pubchem` (1.0.1), `science-log` (1.2.1), `scientific-method` (0.8.1), `shell` (1.0.1), `slurm` (0.6.4), `spice` (1.0.1), `spotter` (0.5.1), `teardown` (1.0.1), `visuals` (1.2.4), `weather` (2.1.1), `web` (2.0.1), `wildfire` (1.0.1), `workspace` (1.2.1), `xlsx` (1.0.2): skills, references, prompt fragments, subagent prompts and a2ui instructions state facts instead of MUST/NEVER rules, fixed step sequences and report templates; tool behaviour, formats and the person's limits (spend approval, installs, secrets, login-node work) stay as facts. Vendored text (home-assistant, weather's ECMWF skills, marimo-pair) is unchanged.
+- `paraview` (1.0.12): carries develop's description and keywords (interactive 3D
+  views: rotate, slice, contour and measure volumes, meshes and 3D fields) onto
+  relay-rework's 1.0.11, so an agent asked to show a 3D field sees it as a fit.
+- `clio-relay` (1.6.111): relay 2.0.0a65 on jarvis-cd f4967c1. In a multi-package pipeline every install's environment now goes onto the pipeline's with path lists prepended, so a site copy such as pvserver no longer replaces a Spack package's PYTHONPATH, LD_LIBRARY_PATH or CMAKE_PREFIX_PATH.
+- `clio-relay` (1.6.110): relay 2.0.0a64 on jarvis-cd 25a19fb. An install check and a run plan no longer touch the
+  job's records: the check runs in a scratch directory that is removed, and the plan writes no states line, no
+  `submit.*` and no lock, so a restart reads the job's recorded end. `files_read` and `files` no longer offer `has`.
+- `clio-relay` (1.6.109): relay 2.0.0a63 on jarvis-cd 25a19fb. Refusals name a site by its title, as describe does: "... does not
+  exist on Ares", and "Ares (ssh <profile>)" in sentences about the ssh connection itself, not by the ssh profile or site id.
+  Adapter refusals no longer carry an unread `site` field.
+- `clio-relay` (1.6.108): relay 2.0.0a62 on jarvis-cd 25a19fb. A JARVIS root at other pins is reported as it is,
+  "JARVIS is on <site> at jarvis-cd X with clio-jarvis Y; relay updates it to ...", in describe, the refusal and the ask
+  ("Update JARVIS on <site>?"), not as "not set up". Pipeline steps are named by their package. A failed install job
+  ends `failed` with its exit code and JARVIS's records in `result`, and the message names the package Spack was building.
+- `clio-relay` (1.6.107): relay 2.0.0a60 on jarvis-cd dae7f4d. An install job's wall time comes from the build times
+  JARVIS measured at the site, or the partition's limit when part of the build was never timed there; a longer build
+  takes another `install`, which builds only the rest, and the approval says so. The approval names the provider Spack
+  picked on each virtual edge (for example fftw 2.1.5 for fftw-api). The JARVIS path no longer writes `relay.exitcode`.
+- `clio-relay` (1.6.106): relay 2.0.0a58. `install` takes the package itself, `install(site=..., package={name, parameters})`
+  or `packages`, with `install_settings` and the install job's `attributes`, instead of run's whole JobSpec, so a
+  `spec={"name": ...}` no longer validates as an empty command job. The setup step names that call, and `run`'s refusal
+  for a spec with no entry point says `set package: {name: ...} or executable`.
+- `clio-relay` (1.6.105): relay 2.0.0a57. Site scripts print JARVIS and site data with `printf '%s\n'`, never
+  `echo`, so a dash `/bin/sh` no longer rewrites the backslashes in a contract's regexes and `packages` and
+  `install` read the site's `jarvis repo list +json` document intact. A document that does not parse is refused with
+  the parse error and where it occurred, not as a site to set up again.
+- `clio-relay` (1.6.104): relay 2.0.0a56, on jarvis-cd 0c0fe08 (relay_ready) and clio-jarvis f38ecb74. Each site gets one
+  JARVIS root of relay's, set up by `install` in three steps (jarvis-cd as a uv tool, `jarvis repo rm builtin`,
+  `jarvis repo add` clio-jarvis), and `run` takes the packages that root holds; `describe` says whether a site is
+  set up. The plugin no longer bundles clio-jarvis: `packages/` and `CLIO_RELAY_PACKAGE_SOURCES` are gone. A
+  person's own package reaches a site with `files` and joins its root with `packages(op="add", path)`, reviewed by
+  its digest on the site. The use-relay and jarvis-package skills describe that flow and plain JARVIS packages
+  (`Application` or `Service`, the install in the menu, a copied `_contract`) in place of staging.
+- `clio-relay` (1.6.103): relay 2.0.0a52, on jarvis-cd 1.9.25. Relay's held ssh connection dials through the proxy its
+  environment names (HTTPS_PROXY, ALL_PROXY or HTTP_PROXY, NO_PROXY honoured), so it works inside a sandbox that lets
+  programs out only through its proxy, and a failed open says how relay dialed. A site that takes the key and then asks
+  for a code reads as a sign-in. `execution get` shows a run's measured pace beside its time limit. The use-relay skill
+  treats a pilot as a sample of how the application uses compute, settles the physics the question needs before
+  sizing, and reads a run's pace while it is in flight; jarvis-package gives step totals and runs independent work as
+  separate runs. Bundled clio-jarvis moves to f31b4409: the hand-built xcompact3d package and its recipes are gone, and
+  the contracts no longer carry pilot and layout rules.
+- `clio-relay` (1.6.102): relay 2.0.0a51, on jarvis-cd 1.9.24. Relay holds the ssh connection itself on every OS, so a
+  site that asks for a code (`interactive_sign_in`) works from Windows too, and relay's processes on one machine share
+  one sign-in. A run approval shows when the same job is already live and lets the person use it. The site setting
+  `jarvis_graph: relay` keeps relay's own resource graph whatever the site exports. Bundled clio-jarvis moves to
+  1889697d: a view descriptor can carry `geometry` (xcompact3d reports its body as `run/body.stl`).
+- `clio-relay` (1.6.101): relay 2.0.0a50, on jarvis-cd 1.9.24. A Fortran package such as xcompact3d no longer builds on
+  a C-only compiler. `site clean` cleans a run cancelled at its card, and another relay home's job on the same account
+  no longer stops it.
+- `clio-relay` (1.6.100): relay 2.0.0a47. When the forward relay left on the desktop is gone and another program has
+  taken its port, relay moves to a free port and keeps it, instead of treating that program as its forward.
+- `clio-relay` (1.6.99): relay 2.0.0a46, on jarvis-cd 1.9.23. ParaView's pvserver starts again (its start timeout
+  was read as empty). A worker site's serve uses its own link's rendezvous and frpc with no `rendezvous set`. One
+  relay process runs each forward, and a desktop port relay had to move keeps its new number through a restart. The
+  comment a person adds to a run approval reaches the model, and `clio-relay asks answer` takes `--comment`.
+- `clio-relay` (1.6.98): relay 2.0.0a42, on jarvis-cd 1.9.22. JARVIS keeps its own Spack's install tree short
+  enough for Linux's 127-character shebang limit, so a fresh site's install no longer needs a short `spack_root`.
+  No JARVIS action has a fixed time limit, and a service's start timeout is a stall window. A worker site serves
+  a package's port, such as ParaView's pvserver, over ssh or frp.
+- `clio-relay` (1.6.97): relay 2.0.0a41, on jarvis-cd 1.9.19. JARVIS's Spack commands have no fixed time limit:
+  a slow first `spack compiler find` on a fresh site keeps going and writes a "still running" line to install.log
+  every minute, and an install refuses only after 10 minutes with no activity, with a typed refusal in its issues.
+  A failed install on a worker site keeps JARVIS's log and issues (2.0.0a40).
+- `clio-relay` (1.6.96): relay 2.0.0a39. Relay's frp visitor reaches the rendezvous host through the proxy its host
+  gives it (`transport.proxyURL`, `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, honouring `NO_PROXY`), so a worker site's link
+  comes up from inside CLIO's fence on Windows; a link that fails says what the visitor said. A worker site now
+  describes its partitions, limits, scheduler facts and resource graph, as an ssh site does.
+- `clio-relay` (1.6.95): relay 2.0.0a38. Relay uses a SOCKS proxy its host gives it: CLIO on Windows runs the server
+  inside a managed network proxy that sets a SOCKS `ALL_PROXY`, and a worker site's sign-in, which fetches relay's own
+  wheel, failed there with `ImportError`. A sign-in that fails on an unexpected error now names the error.
+- `clio-relay` (1.6.94): relay 2.0.0a36, on jarvis-cd 1.9.18. A worker site's sign-in installs the relay this computer
+  runs: the plugin's own release wheel, checked file by file against the installed copy, so a clean sign-in no longer
+  needs `relay_wheel` set by hand; an editable or local-path relay is refused with the reason. JARVIS reads the software in
+  the effective resource graph, reports an older list-form `net` as `form: legacy_list` with the advisory
+  `resource_graph_net_legacy` instead of a missing net, and keeps all its state in relay's home. `use-relay` says a
+  legacy-form net needs no collecting, and offers the collect job for an `mpi_network` issue only on relay's own graph.
+- `clio-relay` (1.6.93): relay 2.0.0a35, on jarvis-cd 1.9.17. `describe` partition entries carry `min_nodes` and `max_nodes`, the
+  queue's per-job node limits, and the scheduler's queue `limits` as JARVIS reports them on Slurm, PBS, LSF and Flux, with
+  `limits_unknown`, `limits_source` and `state`; before JARVIS is placed, sinfo gives the same shape with what it cannot
+  show marked unknown. JARVIS reads a site's named resource graph read-only and keeps its own state in relay's home.
+  `use-relay` reads the node and time limits from `describe`, and says unknown is not unlimited: for an unknown limit that
+  matters, check the site's queue documentation or ask the person. Bundled clio-jarvis moves to 0ce5fd57 (iowarp/clio-jarvis#1,
+  the same `clio_jarvis` tree as c9a324a7).
+- `clio-relay` (1.6.92): sizing names no fixed node count, rank count or scale. `use-relay`'s layout section derives
+  every count from the problem's parallel units, the partition and the queue's own per-job node limits, and the
+  person's budget; pilots are two candidate layouts chosen the same way, and the choices span that problem's sensible
+  range on that machine with projected time to result and node-hours. The time request's safety coefficient is sized
+  from how far the measurement can be trusted, not a fixed 1.5 or 2, here and in the bundled clio-jarvis c9a324a7
+  contracts, whose worked examples no longer read as default sizes. `host_slice` has no example ranges.
+- `clio-relay` (1.6.91): relay 2.0.0a33. `site clean` removes what `relay_files` wrote on the site. `describe` reads the
+  partitions from sinfo before JARVIS is placed, takes the site's `JARVIS_RESOURCE_GRAPH` as its graph and offers collection
+  only without one, and a run's card keeps its partition's current facts (`partition_facts`). `use-relay` sizes the
+  layout from the problem's parallel units and the partition, pilots at two sizes, and offers node counts with
+  projected time to result; `jarvis-package` writes `sizing` from those units.
+- `clio-relay` (1.6.90): `use-relay` sizes an application's own stop timer (a clean stop and restart written
+  before a time limit) from the job's time request, just under it, and never below the projected run.
+- `clio-relay` (1.6.89): relay 2.0.0a32, with the jarvis-cd 1.9.15 release. `describe` reports each partition's
+  compute cores from JARVIS (`facts.compute_cores`, the graph's `facts.cpu`); the login host's count is
+  `facts.login_cpus`. Cores per rank and exclusive node use reach JARVIS, and the plan's `cores` reaches the agent.
+- `clio-relay` (1.6.88): `use-relay` sizes a job's time as (startup + measured run) times a safety coefficient,
+  with a short pilot first when nothing is measured, never from a padded guess. `jarvis-package` has a package
+  expose the application's own parallel-decomposition controls as parameters.
+- `clio-relay` (1.6.87): relay 2.0.0a31, with the jarvis-cd 1.9.14 release. It carries JARVIS's install settings,
+  its threads per MPI rank, and a site clean that removes each install's outputs with `--remove-outputs`.
+- `clio-relay` (1.6.86): relay a0fc1156 as a built wheel (pre-release `build-a0fc1156`), so the plugin installs
+  on a clean CLIO home again; 1.6.83 to 1.6.85 pinned relay by git, which the server's no-build setting refused.
+- `clio-relay` (1.6.85): relay at commit a0fc1156. A site clean with `--remove-outputs` also removes the
+  outputs directory of each install relay ran there, and of a run that ended before recording any outputs.
+- `clio-relay` (1.6.84): relay at commit dad251ce, with the jarvis-cd 1.9.14 candidate 96ea53d7. JARVIS also sets
+  each MPI rank's thread counts (OpenMP, OpenBLAS and MKL) from that rank's share of the allocation.
+- `clio-relay` (1.6.83): relay at commit 6d391fc3, ahead of 2.0.0a31, with the jarvis-cd 1.9.14 candidate (472b753b).
+  When JARVIS's install fails and offers a setting the person can change, such as where the build's temporary files
+  go, the agent sees it in JARVIS's own words and can give a value; the install approval names it, and JARVIS
+  records it for the cluster. Relay is pinned by its commit until the release.
+- `clio-relay` (1.6.82): relay 2.0.0a30, at jarvis-cd 1.9.13. After JARVIS builds a package's software, its check
+  records that build as its own, so no site-copy question follows. The worker's sign-in fetches frpc on the cluster
+  itself, a pinned frp release checked by its sha256, the way it gets uv, so a desktop no longer has to hold or copy in
+  an frpc. A cluster with no internet access can point `frpc_url` and `frpc_sha256` at a mirror.
+- `clio-relay` (1.6.81): relay 2.0.0a28, at jarvis-cd 1.9.12. A JARVIS failure reaches the agent whole, in JARVIS's own
+  words, with the full output's path to read; only JARVIS's real decisions are asked. An install asks each decision once,
+  then the approval once and last, with the spec and time. Saving an endpoint that reaches a saved one offers to update it.
+  A site with no scheduler no longer reads "None".
+- `clio-relay` (1.6.80): relay 2.0.0a27, at jarvis-cd 1.9.9. When a Spack at the site fails only because of some
+  repos in the person's user config, JARVIS's question first offers, and recommends, leaving out only those repos:
+  JARVIS uses its own copy of the scope without them, so the good repos and the site copies built from them stay
+  usable. Running without the user config stays as the fallback.
+- `clio-relay` (1.6.79): relay 2.0.0a26, at jarvis-cd 1.9.8. When a Spack at the site fails, for example on a broken
+  repo in the person's user config, JARVIS's question is asked as written: run its Spack commands without the user
+  config (with what that leaves out), skip that Spack, or fix it and check again. A site copy that does not load is
+  asked as written too: another of the site's copies, a Spack build, or forget the choice. The use-relay skill and
+  relay's instructions say relay owns the connection to every site, so the agent reads no ssh config and probes no
+  host itself.
+- `clio-relay` (1.6.78): relay 2.0.0a25, at jarvis-cd 1.9.7. When JARVIS finds the site's own copies of a package before a
+  Spack build, the person is asked "use the site's copy, or build with Spack?" as JARVIS wrote it: each copy and the
+  Spack build with JARVIS's meaning and its recommended mark, and the answer is recorded through JARVIS's decisions, so
+  a site copy installs nothing. When JARVIS finds none, the install approval says so. An install job's card is
+  labelled from the package or spec it installs, such as "Install lammps@20240829.1".
+- `clio-relay` (1.6.77): relay 2.0.0a24. Its MCP server instructions open with relay as the way to reach a compute
+  site (never `ssh`, `scp` or a scheduler command in a shell, even for a host in an ssh config; a site not listed is
+  added by the person on the Compute page), then name each configured site with its transport, such as "ares
+  (ssh)", so a search of recorded instructions finds relay by a site name. The install approval states what
+  JARVIS found (the spec, the Spack packages already on the site, the MPI it builds against, its estimate), and its
+  Approve and Decline say what each does. plugin.json gets `category` "HPC" and the keyword "compute site"; CLIO
+  warns about the top-level field and ignores it until it reads a native plugin's category.
+- `clio-relay` (1.6.76): found for a remote cluster. Its keywords add ssh, cluster, supercomputer, remote compute,
+  mpi, jarvis, tapis and pbs, so a search for any of them offers relay now that the ssh plugin is retired. The
+  use-relay skill says a site is reached only through relay, never with `ssh`, `scp` or `sbatch` in a shell or
+  with `apt` probes; JARVIS installs site software through `install`; and a site not yet set up is added by the
+  person on the Compute page.
+- `slurm` (0.6.3): the hpc-batch-jobs skill covers jobs on CLIO's own machine; a remote site goes through relay.
+- `clio-relay` (1.6.75): relay 2.0.0a23, with the jarvis-cd 1.9.6 pin. A person's Decline is its own outcome,
+  not a failure: the result is not an error and carries `declined` (the question, and what relay did not do), and
+  a job card's outcome reads "declined". The Compute page's Local label and "This computer" row show in the page's
+  language. It also carries a21 and a22:
+  - every ask is one short question, with its detail typed in `_meta`;
+  - an install's walltime is JARVIS's estimate unless the site sets one, and a time past the partition is the
+    person's choice;
+  - a failed JARVIS command shows JARVIS's own error;
+  - a site's named JARVIS that lacks a package's Python requirements is refused, naming them;
+  - the `jarvis_graph` site setting;
+  - the jarvis-cd 1.9.3 to 1.9.5 container fixes.
+
+  Proven live on Ares: a held install moved and cancelled, and an install declined at its approval with nothing
+  submitted.
+- `clio-relay` (1.6.74): relay 2.0.0a20. A job card's revision now rises with every change to the job (each
+  component state, progress step and output tail), not only when its state moves, and every change announces
+  `relay://jobs/{op}`, whoever observed it, so a card no longer sticks on Running after the job ends. The Compute
+  page draws again with no sites. Proven live on Ares: a 2-node LAMMPS run followed to its end over MCP tasks and
+  the job resource, get, move and cancel on a held install, and an install that reaches its Spack placement choice.
+- `clio-relay` (1.6.73): relay 2.0.0a19 with the jarvis-cd 1.9.2 pin, and bundles clio-jarvis `4f9ef07`. Every
+  choice relay asks is a titled select: each option has a label, one line saying where it runs, what it costs and
+  its limits, and JARVIS's recommendation with its reason, typed in `_meta` as well. The run approval names the
+  package by its contract title and the cost in words ("Run LAMMPS on ares? It may use up to 5 min on 2 nodes
+  (about 0.17 node-hours)."), and its job card names each component the same way. JARVIS passes on every install
+  method (Spack, pip, conda, container) as its own question; a service that crashes beside a finished application
+  is reported on its own; the Compute page reads faster. clio-jarvis `4f9ef07` adds contract titles (`LAMMPS`,
+  `ParaView server`). The use-relay skill draws each coupling's data flow and passes install-method questions on.
+  Proven live on Ares: a 2-node LAMMPS run from a clean site, and get, move and cancel on a held install.
+- `clio-relay` (1.6.72): bundles clio-jarvis `8c45bc6`, pvserver 0.3.11. A pvserver that crashes (a segfault in
+  a filter, a nonzero exit) starts again on the same port up to `crash_restarts` times (default 3), so the ParaView
+  view rejoins it and rebuilds its scenes; the ready record counts crashes and the stop record lists each one. The
+  relay server (2.0.0a18) and the jarvis-cd pin (1.9.1) are unchanged.
+- `paraview` (1.0.11): the paraview-scenes skill builds geometry from ParaView's filters and sources, never from
+  hand-built `vtkCellArray` cells in a ProgrammableFilter, which can crash pvserver.
+- `clio-relay` (1.6.71): relay 2.0.0a18. Two looks at one install operation, in one relay server or two of the same
+  version, no longer both move it on when its check job ends, so each question is asked once. A fault while relay
+  checks a task no longer ends the agent's hold on it, so later answers still reach relay. The jarvis-cd pin (1.9.1)
+  and the clio-jarvis bundle are unchanged.
+- `clio-relay` (1.6.70): bundles clio-jarvis `0d94ab4`, which adds generic `lammps` and `gromacs` packages. `lammps`
+  takes a native LAMMPS input script and `gromacs` takes GROMACS's own case files (structure, topology, .mdp files)
+  with the gmx stages before the watched run. Each writes one VTK PolyData particle frame per output interval while
+  the solver runs, so a view following the newest frame moves as the run goes. Package output lines now end in a
+  newline, so steps published after the solver's last line of output are counted (this also applies to `warpx`).
+  Both packages passed their self-tests on Ares. The relay server, the jarvis-cd pin (1.9.1) and the skills'
+  guidance are unchanged apart from the jarvis-package skill naming the two packages.
+- `clio-relay` (1.6.69): relay 2.0.0a17. An operation now has an owner: a relay server of another version only
+  reports another server's operation and never advances it, and an older one never takes over a newer one's. Site clean
+  removes only that site's own deployment (its `remote_dir` and the hop under it). On Windows a local job whose
+  supervisor died is settled instead of staying running. The jarvis-cd pin (1.9.1) and the clio-jarvis bundle are
+  unchanged.
+- `clio-relay` (1.6.68): relay 2.0.0a16. It fixes an a15 regression: on an ssh site every `jarvis execution get`,
+  `cancel`, `stop` and `move` printed JARVIS's help, so relay could not observe, cancel or move a JARVIS job there.
+  The jarvis-cd pin (1.9.1) and the clio-jarvis bundle are unchanged.
+- `clio-relay` (1.6.67): relay 2.0.0a15, with jarvis-cd 1.9.1. Relay now leaves jarvis-cd's `builtin` packages out with
+  jarvis-cd's own option: every JARVIS call relay makes sets `JARVIS_NO_BUILTIN=1`, and every JARVIS root it sets up
+  records `no_builtin: true`, so JARVIS never registers or resolves them. A site set up by an earlier relay is asked
+  again for the new jarvis-cd. The workarounds that deleted the packages and dropped the repository are gone.
+- `clio-relay` (1.6.66): bundles clio-jarvis `d054b96`, which adds a generic `warpx` package. It takes WarpX's native
+  inputs file and builds through a clio-jarvis Spack recipe that fixes Spack's own for builds without Python, and it
+  publishes one AMReX plotfile per interval for ParaView to follow. A glob view, such as WarpX's plotfiles or WRF's
+  history files, is now finalized rather than failed at a clean exit, and the pvserver self-test runs a step of its own
+  instead of jarvis-cd's `builtin.echo`. The jarvis-package skill names `warpx` and says to fix a faulty Spack recipe by
+  subclassing it in the repository's `spack/`.
+- `clio-relay` (1.6.65): relay 2.0.0a13. jarvis-cd's `builtin` packages are not installed or registered for relay at all,
+  at the person's direction: relay's site setup removes them from its jarvis-cd environment, every JARVIS root drops the
+  `builtin` repository `jarvis init` lists, and relay collects the site's networks with its own package. clio-jarvis and
+  the person's own packages are the only sources. The use-relay and jarvis-package skills say so, and point to jarvis-cd's
+  repository for reading a builtin package as a reference. The Spanish defaults row title is shorter.
+
+- `clio-relay` (1.6.64): relay 2.0.0a12. The `clio-relay-compute` catalog allows the wide Add endpoint dialog,
+  which 1.6.63's catalog refused, so CLIO showed no Compute page. Relay installs jarvis-cd 1.9.0 on a site from
+  its release wheel, checked by SHA-256, in place of a GitHub archive of a commit, and never stages or runs
+  jarvis-cd's `builtin` packages. jarvis-cd's `builtin` packages are no longer a relay package source, at the person's
+  direction: they hardcode a case or a site's setup, so they are a reference only. `packages/jarvis-cd/` and
+  `scripts/vendor_jarvis_builtin.py` are gone. The use-relay and jarvis-package skills say to use a clio-jarvis
+  package or write a generic one, taking every site fact from JARVIS and the resource graph.
+
+- `clio-relay` (1.6.63): relay 2.0.0a11. The Compute page shows the defaults for new endpoints as a row again,
+  with no gear, and the Add endpoint dialog is wider and taller.
+
+- `clio-relay` (1.6.62): relay 2.0.0a10. jarvis-cd's `builtin` packages are a relay package source. `packages/jarvis-cd/` is generated by
+  `scripts/vendor_jarvis_builtin.py` from relay's JARVIS_PIN and stamped with its commit and tree digest; CI checks it
+  against the locked pin. The use-relay skill reads a builtin package's README and pkg.py menu when it has no contract.
+
+- `clio-relay` (1.6.61): relay 2.0.0a9. The Compute page's dialogs show what is chosen: the
+  defaults dialog its saved Spending, and the Save step its name, Security and Spending once a
+  test passes. Saving the defaults is said in the person's language.
+- `clio-relay` (1.6.60): relay 2.0.0a8. A service whose own job waits long in its queue now
+  asks to move to a queue that would start it sooner, as a run's job already did.
+- `clio-relay` (1.6.59): relay 2.0.0a7 and its redesigned Compute page. The page lists only the
+  person's endpoints, under column headers, with the defaults for new endpoints behind a gear.
+  "Add endpoint" opens a tabbed dialog (Catalog, Saved, Your own): pick a site, then its
+  protocol, test it, then save it. Each catalog machine is one site with its protocols. Removing
+  an endpoint offers Undo. The page follows CLIO's language (en, es, ja, el). The
+  `clio-relay-compute` catalog adds `Icon`, `clio.dialog.v1` and `clio.picker.v1`. The server
+  environment is byte-compiled when it is built, and `CLIO_RELAY_SAVED_SSH_CONFIG` takes CLIO's
+  saved SSH hosts (`CLIO_SAVED_SSH_CONFIG`) for the dialog's Saved tab.
+- `clio-relay` (1.6.58):  `use-relay` and `jarvis-package` look for the application's package
+  before writing one, through `packages_read`'s `available` and `match`, which list every package
+  relay's sources hold. A package is generic and takes the application's own input, and the
+  person's case is that input. Before it, the agent wrote a package around one case (an obstacle
+  flow, one protein) while a generic one existed. It bundles clio-jarvis e463507: pvserver 0.3.9
+  lingers 180 s by default, not 600 s, and the skill frees the nodes sooner by cancelling the
+  serve once the live view has the last step, never by a linger of 0, which lost the last steps.
+- `clio-relay` (1.6.57) adds the `jarvis-package` skill, which `use-relay` names when a run
+  needs a package relay does not ship: it points at the bundled clio-jarvis through
+  `packages_read`'s sources, lays out a package repository beside its schemas, lists what a
+  contract holds, and checks it statically before staging. Before it, the agent looked for
+  the skill by name, offered the separate Jarvis connector and read clio-jarvis from GitHub.
+- `clio-relay` (1.6.56) bundles clio-jarvis 96a133f: a contract's arithmetic operand may be
+  arithmetic itself, so a frame count that includes the first frame,
+  `{add: [{div: [nsteps, nstout]}, 1]}`, passes the site's check instead of being refused.
+- `clio-relay` (1.6.55) and `paraview` (1.0.10): a run never waits for its viewer. The skills say
+  to write each step whole and go straight on, with no ready marker, gate or timeout on the view,
+  and to judge any wait in a package by progress rather than by a time limit.
+- `clio-relay` (1.6.54) bundles clio-jarvis 949cf25: wrf's history output names the reader
+  as paraview.simple does (NetCDFReader), so the live view opens its first step at once.
+- `clio-relay` (1.6.53) bundles clio-jarvis bb66ff8: wrf reads rank 0's log afresh on every
+  poll, so on a shared file system a run that ended with SUCCESS COMPLETE WRF on another
+  node is no longer judged failed on a cut log, and a case namelist's history_interval_m
+  (or _d, _h, _s) no longer overrides the history interval asked for.
+- `clio-relay` (1.6.52) bundles clio-jarvis edb8fc6: a package fetching its input over https
+  trusts the operating system's CA bundle as well as Python's own, so a site Python whose
+  frozen bundle is out of date (as Spack's is on Ares) still verifies the server.
+- `clio-relay` (1.6.51) bundles clio-jarvis a8e9669: every package checks its parameters
+  against its contract when JARVIS checks the pipeline, so a plan or submit refuses a value
+  configure would refuse in the job (such as an empty `case_dir`) before any job starts. The
+  `wrf` summary now says `case_dir` is always required, with `case_url` fetching into it.
+- `clio-relay` (1.6.50) bundles clio-jarvis c6edbfe: `wrf` 0.1.1 takes `case_url` and
+  `case_sha256`, so on a guarded site the reviewed package fetches a public case such as
+  NCAR's CONUS 12 km benchmark inside its job, extracting only the case's files, instead of
+  the agent downloading it through the person's computer.
+- `clio-relay` (1.6.49) bundles clio-jarvis 8e3e42d, which adds `wrf` 0.1.0: WRF ARW 4.6.1
+  on a real-data case (real.exe's output, such as NCAR's CONUS 12 km benchmark), installed
+  from Spack's builtin `wrf` recipe so a site that already built WRF is reused with nothing to
+  build. It writes the run's namelist, refuses a run past the boundary data or patches under
+  10 cells, counts each netCDF history file as a step and reports `clio-run-result.json`.
+- `clio-relay` (1.6.48) runs relay 2.0.0a6, a pre-release that pins JARVIS d6b02dc5: an
+  application's own failure is no longer classed as an MPI network fault, and the graph
+  advisory is fixed. It also bundles clio-jarvis 1052c95, whose xcompact3d 0.3.10 refuses a grid
+  the FFT cannot take (the transformed length, n periodic or n - 1 open, must be even with no
+  prime factor above 5) and names the nearest valid counts, beside the CFL and diffusion
+  checks; its own sizing now keeps that rule, where nx 376 with open ends diverged at step 1.
+  A diverged run's advice changes `dt` only when it was above `suggested_dt` and otherwise
+  names the grid, body or Reynolds number, instead of telling the agent to halve `dt`.
+  `init_noise` is a parameter, 0.005 by default, so the live slice shows the wake rather
+  than the start-up noise.
+- `paraview` (1.0.9) sets the connector's `version` as soon as a job's pvserver version is
+  known, before the job runs, so the ParaView client is fetched while the job queues and
+  installs instead of after its service is ready.
+- `slurm` (0.6.2): `wait_job.sh` works on sites without Slurm accounting. Where `sacct` has
+  no record it reads the job from `scontrol`, and a job it saw that the controller has since
+  forgotten ends the wait with exit 4 (ended, outcome unknown) instead of looping to the
+  limit and then reporting an unknown id.
+- `clio-relay` (1.6.47) runs relay 2.0.0a5 and bundles clio-jarvis d0aad10, whose
+  xcompact3d 0.3.9 declares `clio-run-result.json` as its `run-result` output, so the run's
+  verdict comes back with its outputs. The `use-relay` skill waits on a serve's compute steps
+  with `serve(service=<operation>, until="steps")` where relay has it, falls back to
+  `watch_steps` or relay's notices where it does not, and never waits by reading: no
+  `run_code`, `cat` or `sacct` loops. A service the person chose to release is stopped through
+  relay's cancel, whose confirm already is the person's ask, so CLIO does not ask again.
+- `paraview` (1.0.8) offers to end a service that still holds nodes through relay's cancel,
+  and once the person chose release it does not ask a second time.
+- `slurm` (0.6.1) says `hpc-batch-jobs` is for jobs the agent submits itself; a job started by
+  relay's `run` or `serve` is waited on through relay, never with `wait_job.sh` or `sacct`.
+- `clio-relay` (1.6.46) runs relay 2.0.0a5 (3294eb9c), a pre-release: `serve(service=<op>,
+  until="steps")` waits for a running service's compute steps to end, as a task that
+  completes with their result or, without tasks, a bounded wait, so an agent waits
+  rather than polls; the held-services question describes its field, and stopping a
+  running service asks to end its programs and release its nodes.
+
+- `clio-relay` (1.6.45) runs relay 2.0.0a4 (aa85f9cb), a pre-release: when JARVIS's plan
+  changed after the person's yes only in the input it seals (such as the environment a
+  software check filled in), relay submits under the new plan without asking again, and
+  when the directives, components or script changed, the second ask says what changed.
+
+- `clio-relay` (1.6.44) runs relay 2.0.0a3 (45187727), a pre-release: each job card
+  names its resource (`resource: relay://jobs/{operation_id}`), so a host reads the
+  URI it watches from the card or the task's `_meta`, and a Win32-OpenSSH ssh gets an
+  overlapped stdin, so a held stdin can no longer hang it at the session's end.
+
+- `clio-relay` (1.6.43) runs relay 2.0.0a2 (5c8ce8dd), a pre-release with the retake-1u
+  findings: steady quiet reports from exec, one job reconciler that feeds the job card,
+  the Compute list and the confirm text, a `relay://jobs/{operation_id}` resource, a
+  typed `connection_lost` refusal when the ssh transport dies, and JARVIS advisories
+  that keep the agent's guidance out of the person's line. Its README names all
+  thirteen tools and the Spending picker, and the catalog's instructions describe
+  Spending, as relay's own copy does.
+
+- `clio-relay` (1.6.42) runs relay 2.0.0a1, a pre-release cut at e35f5ce2 plus a lighter
+  CLI import, from its released wheel instead of a git pin. The server is a hash-locked
+  project in `server/` (its one dependency is the release wheel, `no-build`, with
+  atomicwrites held at 1.4.0, the last release with a wheel) started with
+  `uv run --project ${PLUGIN_ROOT}/server --frozen --no-dev`, so a first launch does no
+  git fetch, no source build and no resolve. It still bundles clio-jarvis ee210630.
+
+- `spack` (1.0.4) runs clio-kit's spack server from the `spack-mcp-v1.0.0` release
+  wheel, built at `ef42fcf3`, through the same hash-locked `server/` project and
+  `uv run --frozen --no-dev` form, so a first launch no longer fetches the clio-kit
+  monorepo.
+- `clio-relay` (1.6.41) runs relay e35f5ce2 with jarvis-cd a28999b1 and still bundles
+  clio-jarvis ee210630. A service's card is now bound like a run's: JARVIS plans the
+  full service job, with the connector and the service's parameters, and the card shows
+  its batch script. The start submits that same script, so the yes binds to it. Per-start
+  secrets stay out of the sealed job.
+
+- `clio-relay` (1.6.40) runs relay 0889629b with jarvis-cd a28999b1 and still bundles
+  clio-jarvis ee210630. A guarded `serve` no longer fails before submission with
+  "validation errors for JobSpec". Its card shows JARVIS's plan of the service's job,
+  with its components and advisories, but no batch script, because relay adds the
+  service's connector when it starts it.
+
+- `clio-relay` (1.6.39) runs relay bee13a84 with jarvis-cd a28999b1 and still bundles
+  clio-jarvis ee210630. The job card's `started_at` is the scheduler's start of the
+  job itself, not of an install before it; components carry the package's name
+  (gray_scott, not `pkg`); and JARVIS's advisories, such as a launch over TCP
+  because UCX could not be verified, show on the card and in the confirm. A site
+  that linked a retired skill (`ares`) no longer shows a broken skill link.
+
+- `cad` (0.1.1): the `cadquery` skill hands the part over. Once its checks pass,
+  the STL and the STEP are registered with `create_artifact` as deliverables, with
+  the script in `used`, so CLIO opens them in its 3D view; a solver-frame copy is
+  registered as intermediate. `geometry-to-glb` is only for meshes with fields.
+
+- `clio-relay` (1.6.38) runs relay 77a49109 with jarvis-cd 3b651c68 and still bundles
+  clio-jarvis ee210630. `run`, `serve` and `exec` declare that they confirm
+  themselves (`io.iowarp/confirm`), so a host that leaves the confirm to relay
+  shows the person one form per call. Each job travels as one typed snapshot
+  (`io.iowarp.clio-relay/job`) on the confirm, the task status, the tool results
+  and `describe`'s job list, for a host to draw as the job's card. For a package
+  run the card is JARVIS's own plan of the submit (directives, components with
+  their nodes, couplings and the script), the submit is bound to it, and a plan
+  that changed after the yes is shown again rather than submitted; each
+  component's state comes from JARVIS while the job runs.
+
+- `clio-relay` (1.6.37) runs relay 5fe5e6a9 with jarvis-cd acbf4308 and still bundles
+  clio-jarvis ee210630. Runs write under the site's outputs directory
+  (`~/clio-relay-runs` unless set), outside relay's own, so `site clean` keeps
+  them unless the person asks, and relay names a run's outputs where they live; a job naming a path inside relay's directory is
+  refused. A confirm that names relay's or JARVIS's facts is a typed choice, so a
+  host still asks it; a plain yes/no only confirms the call's own arguments. A
+  new job on a site where another of relay's services still runs asks whether to
+  end it when the job is submitted. JARVIS asks where installs check and build
+  once per site, for every package. The use-relay skill puts run outputs under
+  `describe`'s `outputs_dir` and says a start from nothing forgets JARVIS's
+  answers.
+- `clio-relay` (1.6.36) runs relay 49cf7e02 with jarvis-cd 58cd5b1a and still bundles
+  clio-jarvis ee210630. Where JARVIS builds is now offered like where it checks:
+  relay sets no build default, so a new site shows JARVIS's recommendation, and
+  a build the person places on the login node runs JARVIS's own install there
+  under JARVIS's limits, as a background task with no time limit that only the
+  person cancels. Listing the staged packages is its own read-only tool,
+  `packages_read`, so it works in plan mode; `packages` only stages and removes.
+  The use-relay skill covers both.
+- `clio-relay` (1.6.35) runs relay adbf2ff0 with jarvis-cd 58cd5b1a and still bundles
+  clio-jarvis ee210630. JARVIS now asks once per site where its software checks
+  and builds run (the login node under its limits, a compute job, or each
+  time), with its recommendation and evidence, and relay passes the question on
+  as it is. A served view reaches CLIO within seconds of being ready, a compute
+  node's host key is read reliably, and a forward whose key or job is gone
+  stops and says why. A site clean names the outputs its runs wrote and keeps
+  them unless the person asks. The use-relay skill covers all of it and leaves
+  pvserver's linger at its default.
+- `clio-relay` (1.6.34) runs relay 9a748fc5 with jarvis-cd 0fa2b312 and bundles
+  clio-jarvis ee210630 (pvserver stays up for a while after its last client
+  leaves). No Spack runs on a site's login node any more: JARVIS checks a
+  site's software in a short job on the compute nodes and keeps a record that
+  later installs and runs read, so the login node only reads that record. Files
+  move by path, and an install of a plan's packages takes one call with one
+  review. The use-relay skill covers all of it.
+- `clio-relay` (1.6.33) runs relay 9791465e with jarvis-cd 5a58ab82 and bundles
+  clio-jarvis b37fb115 (xcompact3d and pvserver 0.3.7, gray_scott 0.2.3: a new
+  output shows on the JARVIS node while the solver runs). A serve call now hands
+  back the endpoint as soon as the service is ready, while its job keeps running.
+  An install asks for approval only when JARVIS finds software missing; a site
+  that has it all answers just JARVIS's questions. Installs on one site share one
+  answer to a site question such as which MPI, and `site_clean` keeps JARVIS's
+  answers unless asked to forget them. `site_clean` refuses while relay's jobs
+  still run on the site, naming them, and a new `clio-relay cancel` command
+  cancels an operation. JARVIS now locks its decision store and probes the build
+  host's compilers before the first build. The use-relay skill covers all of it.
+- `clio-relay` (1.6.32) runs relay 13e19b1b. Installs started at the same time on
+  one site no longer race: they share one jarvis-cd ask, the second jarvis-cd
+  install waits for the first and reuses it, and an answer or a decline applies to
+  every install waiting on it. Package builds share JARVIS's and Spack's locks.
+- `clio-relay` (1.6.31) runs relay f1749784. A new `install` tool installs a
+  package's software on a site ahead of any run: JARVIS checks the site, the person
+  gets the same asks as a run's install, and JARVIS builds it in a job on the
+  compute nodes with nothing launched after it. A site without JARVIS gets relay's
+  jarvis-cd first, after a yes. The use-relay skill says when to use it.
+- `clio-relay` (1.6.30) runs relay b85d756b. A port forward to a running service
+  now outlives a restart of the relay MCP server: the forward is its own process,
+  and a relay that starts adopts it, or opens it again at once if it died, without
+  waiting for a tool call. A command on an ssh site now returns when it exits on
+  the site, even when a leftover process keeps the ssh session open.
+- `clio-relay` (1.6.29) runs relay 2de1b1b6 with jarvis-cd 2d26101c and bundles
+  clio-jarvis 1be94889: xcompact3d 0.3.5 (archive sha256 c59b4cbf), pvserver
+  0.3.6 (f7a30fc9) and gray_scott 0.2.2 (dd9ec4c9). A background service stops
+  when the pipeline's last step returns unless the person keeps it (`after_steps`,
+  default auto), and JARVIS reuses its Spack load capture in check mode too.
+  Relay already keeps that capture per set of packages under the site home
+  (`JARVIS_SPACK_ENV_DIR`), shared by every check, submit, install and run of
+  them. pvserver's `pvserver-launch.json` is now JARVIS's own `launch_record()`,
+  so a launch's site-fact advisories and their `reason_codes` reach CLIO as
+  JARVIS wrote them, in the log and in a start failure.
+- `clio-relay` (1.6.28) bundles clio-jarvis 05d0d1a2: xcompact3d 0.3.5 (archive
+  sha256 549f4905), pvserver 0.3.5 (f601c4fb) and gray_scott 0.2.2 (6bd9faea).
+  xcompact3d's sizing text never rescales seconds per step to another grid. The
+  `use-relay` skill's "Ask for enough time" takes seconds per step only from a
+  run at production's own grid and decomposition. It never rescales a pilot's
+  figure to another grid or rank count, and it re-pilots or re-measures when
+  production's grid or decomposition differs from the pilot or changes after
+  it, before applying the coefficient.
+- `clio-relay` (1.6.27) runs relay 06a14cd4 with jarvis-cd d9cb80b6 and bundles
+  clio-jarvis 161c2a89: xcompact3d 0.3.5 (archive sha256 96f2a2cb), pvserver
+  0.3.5 (b18118f8) and gray_scott 0.2.2 (f1a2a9ef). JARVIS places ranks by the
+  allocation's geometry and reports `phase_timings`, and the packages' time
+  budgets add that startup overhead. Stopping a service is now its own tool,
+  `cancel`, titled "Cancel a job or stop a service", so a host no longer asks
+  under serve's "Start a service on a site". `site_clean` removes relay's
+  deployment from a site over MCP: destructive, it asks the person on every call
+  and keeps the Spack store, as `clio-relay site clean` does. The `use-relay`
+  skill teaches the read tools (`exec_read`, `files_read`, `describe` with
+  `packages=true` or `job=`), which never ask, and how to stop a service and
+  clean a site without the command line.
+- `clio-relay` (1.6.26) runs relay 2fac2a09 and bundles clio-jarvis 8104f13a:
+  xcompact3d 0.3.4 (archive sha256 a8eb4452?) and pvserver 0.3.4 (18443926?).
+  xcompact3d now fails with "xcompact3d diverged: ?" and points at its
+  `clio-run-result.json`; pvserver fails with "pvserver did not start: <code>:
+  <message>". Both reach CLIO as the failed operation's message, not a bare exit
+  code; a failed package service keeps that cause after the connector's reason.
+- `clio-relay` (1.6.25) runs relay ff5d63fc with jarvis-cd 7bd046ab. A multi-node
+  MPI launch whose graph has no net section, misses launch hosts, or predates UCX
+  verification now collects the net facts inside the allocation, saves them, and
+  then applies btl, oob and UCX. Relay passes the new shapes through untouched: the
+  advisory `net_not_collected` with `site_facts.net_plan`, the launch refusals
+  `resource_graph_collect_failed`, `_partial` and `resource_graph_net_invalid`
+  as typed issues on the failed operation, and a `launch_collected` question that
+  the next check asks before submit.
+- `clio-relay` (1.6.24) runs relay 31b5db33 with jarvis-cd ad924e1f. JARVIS sets
+  `UCX_NET_DEVICES` only when the node's own `ucx_info -d` lists the device as
+  usable; otherwise it raises the advisory `ucx_device_unusable` with per-host
+  evidence, and on older graphs it withholds the device (`device_unverified`,
+  cause `unverified_graph`). Relay passes both through untouched.
+- `clio-relay` (1.6.23) bundles clio-jarvis 53cec00e. pvserver 0.3.3 launches
+  its multi-node ranks through the jarvis-cd MPI executor (MpiExecInfo and Exec);
+  its archive SHA-256 is 29c0672587fbb5c400c3b66646eee09db535c215524d271dcea6afefdda3f4d0.
+  The xcompact3d 0.3.3 files are unchanged.
+- `clio-relay` (1.6.22) runs relay da1dbe95 with jarvis-cd 742d7a4a. On a guarded
+  site, `exec` runs `facts.jarvis.read` followed by `sched info +json`, `rg facts
+  show +json`, `rg skill list +json` or `rg skill show NAME +json` with no shell and
+  no plan; answers, installs and submits still ask. The pipelines relay writes name
+  no scheduler, so JARVIS detects it. JARVIS's `device_unverified` advisory (UCX
+  devices withheld on hosts the graph never saw) reaches `result.site_facts`
+  untouched. The `use-relay` skill says how to read site facts.
+- `clio-relay` (1.6.21) runs relay 0e52f6a0 with jarvis-cd f6cb7587. Relay turns
+  JARVIS's typed Spack failures (exit 6: `compiler_unavailable`, `fetch_failed`,
+  `build_failed`, `concretize_failed`, `install_failed`) into typed errors with
+  JARVIS's kind and issues, or into the install question when the issue has
+  candidates. A blocking `site_fact_uncertain` comes back as `input_missing` with
+  JARVIS's issues untouched; an advisory one lets the run go ahead and reaches
+  `result.site_facts`. Install asks come only from the current check, so a resumed
+  run no longer repeats answered ones. The `scheduler_block` wording names no
+  scheduler.
+- `clio-relay` (1.6.20): the `use-relay` skill handles JARVIS's `site_fact_uncertain`
+  issues (jarvis-cd 16435cda, `docs/site-facts.md`). JARVIS picks deterministically
+  and asks only when unsure. CLIO investigates with the issue's own read-only
+  probes through `exec` (light ones on the login node, a JARVIS smoke job for
+  anything heavier), proposes a value with its evidence and `consequence_if_wrong`,
+  and records it with `rg facts answer --set_by <person> --proposed_by <agent>`
+  once the person confirms. Then it runs again. Advisory issues are mentioned
+  but do not hold the run.
+- `spack` (1.0.3): pins clio-kit's spack server to `ef42fcf3`, which removes
+  `spack_prepare_site` (five user tools, contract `clio-kit-spack-user-v3`, server
+  3.0.0) and points a missing clone (exit 127) to `jarvis spack prepare` through relay.
+- `spack` (1.0.2): JARVIS owns deployment, so the `spack` skill prepares a site's
+  Spack with `jarvis spack prepare` (jarvis-cd 97c78adb), run through relay `exec`
+  as `facts.jarvis.exec` plus `spack prepare --root <facts.jarvis.spack_root>
+  --site_spack <root> +json`, with a `plan` on a guarded site. It reads the
+  `jarvis.spack-site-prep.v1` record, takes `ambiguous_compiler` (exit 3) to the
+  person and reports refusals (exit 5). It no longer calls clio-kit's
+  `spack_prepare_site`, and `JARVIS_SPACK_CONFIG` is gone: relay exports
+  `JARVIS_SPACK_ROOT`. `spack_site_query` still does the read-only research.
+- `paraview` (1.0.1): when a job's live view could not attach while it ran, the
+  `paraview-scenes` skill has the agent offer once, when the job ends, to open its
+  finished output in ParaView, and open it at the last step once the person accepts.
+- `paraview` (1.0.2): the `paraview-scenes` skill says how to join a `pvserver`
+  a job serves: one `set_connector_value` with `pvserver` (the forwarded
+  endpoint the job's result names) and `version`, with no `address`, then
+  `open_view` the job's output by its cluster path. It names the first-attach
+  waits and typed failures (`client_fetching`, `paraview_version_mismatch`,
+  `node_folder_unwritable`) so the agent stops retrying a failure that repeats.
+- `paraview` (1.0.3): the `paraview-scenes` skill names `measure_over_time`, the
+  exact statistics of one field at every time step, for a quantity across all of
+  a run's snapshots. On a source still being written it measures the steps
+  written so far, so the agent can follow a quantity live while the run goes.
+  It also names `watch_steps`, which reports each new step of a source still
+  being written as task status (or progress when called directly), so the agent
+  can follow a run step by step: started as a background task when the run
+  begins, it ends by itself with the run (`complete`, `finished`, `not_growing`,
+  `stalled` or `cancelled`), and `max_seconds` is given only when the person
+  asks for a time limit. Setting up a machine reports each step as progress, so
+  the agent waits for it, and `setup_stalled` (a step that fell silent) is told
+  to the person.
+- `paraview` (1.0.4): the `paraview-scenes` skill says the view's default colour
+  range is the 2nd to 98th percentile of the shown values (clio-kit 95d50d06), and
+  how to set the range from `measure_field` with `RescaleTransferFunction` when a
+  feature still reads faint, symmetric for a signed field on a diverging map.
+- `clio-relay` (next release): the `use-relay` skill's "Ask for enough time"
+  sizes a job's request as the measured startup overhead plus steps x seconds
+  per step plus writes, times a safety coefficient of 1.5 at least (2 on one
+  short pilot or none). It overallocates because unused time is not charged
+  when a job ends cleanly, says so in the spend approval, and offers another
+  partition, a shorter run or more nodes when the padded request exceeds the
+  partition's time limit.
+
+### Fixed
+
+- `abaqus` (0.6.3): the `abaqus-topology` catalog's TopologyViewport `camera` takes the
+  mesh viewport's literal `MeshCamera` or a data binding, as clio-schemas 0.9.0 declares
+  it, so a view turned to a part validates the same way in both.
+- `fdmnes` (1.0.2): `install-fdmnes` clones Spack v1.0.4 and clio-kit v2.13.0 and
+  checks each by commit before building, and stops if a check fails. It had cloned
+  Spack's release branch and clio-kit's default branch, so the Spack recipes (Python
+  that runs as the person) were whatever those branches held that day.
+- `marimo` (1.0.2): `use-marimo` starts the notebook server with a token from a file
+  only the person's account can read (`--token-password-file`), opens the page with it,
+  and passes it to marimo-pair as `MARIMO_TOKEN`; it says never to use `--no-token` or
+  `--host 0.0.0.0`. The server had run without a token, so any account on the computer
+  could run code in the notebook's kernel.
+- `hdf5-ptc` (0.1.2): objects whose contents HDF5 would read from another file are
+  refused with `outside_the_file`: external links, datasets with external storage,
+  and virtual datasets mapped from other files, including a coordinate read to locate
+  a value or copy a subset. A file someone else wrote could otherwise name any file on
+  the computer, and the server's read-only tools returned its bytes.
+- `abaqus` (0.6.1): the `abaqus-topology` catalog's TopologyViewport carries the mesh
+  viewport's `nodeOpacity`, matching clio.mesh-viewport.v1 as clio-schemas df33395
+  defines it.
+- `kicad`: `fork-skills.json` no longer pins a git-ignored `__pycache__` file that
+  was never committed, so the fork-skill pin check can pass.
+
 ## [0.9.0] - 2026-11-19
 
 ### Added
@@ -94,6 +922,103 @@ The stable release of 0.8.0-beta.1, for CLIO 0.9.7, with these changes since the
 
 ### Changed
 
+- `clio-relay` (1.6.19) runs relay integration cbd3cecf with jarvis-cd 97c78adb.
+  Install decisions keep their answers across MPI rebuilds and on older sites,
+  each install round has its own JARVIS execution, and the site's network comes
+  from the resource graph that JARVIS collects in a job and applies to every MPI
+  launch.
+- `clio-relay` (1.6.18) runs relay integration caee019f with jarvis-cd bfeff98b and
+  bundles clio-jarvis dc5270e2 (xcompact3d 0.3.3, pvserver 0.3.2). Relay is the
+  middle man: JARVIS owns the site's network, queue moves, install decisions,
+  pipeline checks and Spack preparation, and relay turns JARVIS's questions into
+  asks for the person. A serve forwards the port the service bound, as JARVIS
+  reports it, and its task completes when the service is ready. A package
+  parameter that wraps an input's name in a placeholder is refused. The use-relay
+  skill sends the agent to the site's resource graph, JARVIS's scheduler report
+  and site skills, and to JARVIS's typed issues, and names no cluster, scheduler
+  or MPI of its own.
+- `clio-relay` (1.6.17) runs relay integration 21fffaa5 and bundles clio-jarvis
+  82debc68 (xcompact3d 0.3.2, with case-scoped parameter checks and sizing
+  guidance). When a job waits far off in a busy partition and another has idle
+  nodes that fit, relay asks the person to keep waiting or move it, and moves the
+  pending job in place. The agent leaves the queue unset unless the person names
+  one, so the site's default applies. A coupled pipeline marks only its serving
+  step as the service. `site clean` ends operations whose jobs were cancelled
+  outside relay and cancels those still waiting on the person. The use-relay skill
+  shows the coupled pipeline and says to pass relay's queue question on as it is.
+- `clio-relay` (1.6.16) runs relay integration b5c98e2c. A site's MPI choice
+  carries to the next install on that site until the person declines it. A serve
+  with `path: auto` takes ssh when frp has no client or token. A queued job shows
+  Slurm's start estimate and the partitions with free nodes. Multi-node runs name
+  the network Open MPI's TCP channels use, found from Slurm's node addresses and
+  kept per site, and a run that fails on the wrong interface carries
+  `mpi_network_hint` naming that record. The use-relay skill says how to act on
+  each: offer another partition, keep the carried MPI, and write the nodes'
+  fabric to the record before running again.
+- `clio-relay` (1.6.15) runs relay integration d87eeb55, and `spack` (1.0.1) runs
+  clio-kit edf67da2. A package's install job takes one whole node and Spack builds
+  with all its CPUs. `spack_prepare_site` prefers compilers with Fortran, the site
+  MPI's first, so Spack 0.23 concretizes the stack to the compiler the site's
+  upstream was built with and reuses it. jarvis-cd af290aef offers the site MPI's
+  real install, not its external alias. Relay's tools declare a closed world, so a
+  plan approved for auto-execute runs them without a permission prompt while
+  relay's own asks still reach the person. A failed install carries its log and
+  job, and the use-relay skill says to yield on a long task, read that log, and
+  prepare Spack again with `compiler=` when a compiler check fails.
+- `clio-relay` (1.6.14) runs relay integration bdd1541b: a package archive's
+  SHA-256 no longer depends on the Python relay runs under. CPython 3.14 on Windows
+  links zlib-ng, so the same files had given xcompact3d 9763fc95 there and
+  0089efeb elsewhere. Archives are now stored-block gzip: xcompact3d 6f30a7a0 and
+  pvserver 6736500f everywhere, and a guarded site asks the new review once.
+- `clio-relay` (1.6.13) runs relay integration 43ff03ed and requires the `spack`
+  plugin. When a site has no Spack for JARVIS, relay's `missing: spack` refusal
+  carries a `remedy` (`prepare_spack`: the CLIO Spack root and config, and the
+  site's own Spack with why relay does not build into it). The use-relay skill maps
+  it to `spack_prepare_site` and the same `run` again. Package archives no longer
+  depend on the checkout (line endings, exec bits), so the bundled clio-jarvis
+  stages xcompact3d 0089efeb and pvserver dcb18420 on every host; a guarded site
+  asks the new review once.
+- `clio-relay` (1.6.12) runs relay integration cb4c790b: after a plugin update, a
+  package name follows the bundled clio-jarvis. A run, stage, list or describe by
+  name stages the archive the current copy builds, marks the older one
+  `superseded_by`, and a guarded site asks the new archive's review. Pinning an
+  older `sha256` still runs it.
+- `clio-relay` (1.6.11) runs relay integration 3f25846a, which pins jarvis-cd
+  c95fa922: cancelling a running job works on a Slurm without accounting. A site
+  with relay's older jarvis-cd gets the reinstall ask on its next package run.
+- `clio-relay` (1.6.10) runs relay integration 40f4f634: a clean site runs end to
+  end. Relay finds a Python 3.11 or newer for jarvis-cd itself (`python3`, then
+  `python3.N`, then the site's python modules), or uses the site's `jarvis_python`
+  setting, and package jobs use that same Python. The install job gets its own
+  walltime (`install_walltime_s`, 4 hours by default) instead of the run's. The
+  plugin's clio-jarvis copy adds `pyproject.toml` and `spack/` from aa8b3d56, so the
+  package archive carries its Python requirements and Spack repository; its SHA-256
+  changes, so the first stage asks for a new review. `site clean` really removes
+  relay's deployment, and a cancel withdraws the run's pending asks.
+- `clio-relay` (1.6.9) runs relay integration 84c2bb77: the plugin ships clio-jarvis at
+  aa8b3d56 in `packages/` and hands it to relay as `CLIO_RELAY_PACKAGE_SOURCES`, so
+  staging a clio-jarvis package runs no git and needs no account. A person's own packages
+  reach a site through relay's file transfer. The `github` account and its grant file
+  are gone. Relay on Windows also loads psij without `SIGCHLD`, takes a job duration in
+  seconds, holds an ssh forward to a compute node through the login node under CLIO's
+  fence, and names an antivirus block of `frpc`.
+- `clio-relay` runs relay integration 0144fb2e: package staging works under a sandbox
+  that denies renames in its temp folder (git checkouts live under relay's state), and a
+  private GitHub source is fetched with the person's GitHub account: the plugin declares a
+  `github` account and hands relay its grant file.
+- `clio-relay` runs relay integration 93f3fe92: relay's scratch dirs inherit their parent's ACL
+  on Windows, so a relay in an AppContainer can use them (Python 3.13+ `mkdtemp` cannot).
+- `clio-relay` runs relay integration 66451813: relay finds `ssh`, `scp`, `frpc`, `ssh-keygen`
+  and `git` on the PATH with PATHEXT, so a host's `ssh.cmd` shim wins on Windows.
+- `clio-relay` runs relay integration bbda1d29: each serve endpoint port has an `address`,
+  `host:port`, so a host that rewrites addresses can publish tcp ports too.
+- `clio-relay` runs relay integration 93a11e4f: a `packages` tool stages JARVIS packages
+  (git at a commit, by default relay's pinned clio-jarvis, or a directory on the relay host),
+  lists and removes them; the use-relay skill says when to stage.
+- `clio-relay` runs relay integration d3a1a360: catalog endpoints take the Security default (Secure), and the sign-in copy reads "Needs an ssh sign-in".
+- `clio-relay` runs relay integration d1f3f5c2: `site clean`, `shutdown` (it reports
+  processes it can't confirm) with an authenticated HTTP stop, the worker's `link_mode` (`brokered_tcp` or
+  `udp_rendezvous`), relay's pinned jarvis and the `ambiguous_provider` choice.
 - `web` (2.0.0) uses CLIO's built-in `web_search` and `web_fetch` instead of clio-kit's
   Web Search MCP server (its `mcp.json` is removed), with a new `web-research` skill
   (#133).

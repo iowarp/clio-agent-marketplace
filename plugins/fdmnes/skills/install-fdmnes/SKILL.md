@@ -9,18 +9,22 @@ keywords: [fdmnes, spack, install, level:L2]
 The FDMNES connector runs an FDMNES program already on the machine and never downloads
 one. Reading, normalizing and comparing spectra work without it; only `run_xanes` needs it.
 
-## Look first
+## Where FDMNES may already be
 
-FDMNES may already be installed, from this conversation or another: `fdmnes_status` finds
-`fdmnes` on PATH; also check `command -v fdmnes`. If it is there, use it and do not ask to
-build it again.
+`binary_missing` means only that the connector found no FDMNES where it looks: its **FDMNES
+program** value and `fdmnes` or `fdmnes_linux` on PATH. FDMNES may be elsewhere: a Spack
+install (`spack find -p fdmnes`, or this skill's own `~/.local/opt/clio-spack`), a cluster
+module (`module avail fdmnes`), or an unpacked download in another folder. Using one found
+there is the person's choice (`ask_user`, naming its path). **FDMNES program** (`fdmnes`)
+set with `set_connector_value` belongs to this conversation; the FDMNES connector's
+settings hold a saved default.
 
-## Ask first
+## The person's choice
 
-Ask once with `ask_user` (a choice), naming what you would do: **build it now** (about a
+Installing is the person's decision (`ask_user`, a choice): **build it now** (about a
 minute to compile, a few more the first time Spack builds its maths libraries, under 1 GB
-in one folder), **I'll install it myself** (give the steps and wait), or **skip computing
-spectra** (say what stays unverified). If they decline, do not ask again in this
+in one folder), **I'll install it myself** (with the steps), or **skip computing
+spectra** (spectra then stay uncomputed). A declined build stays declined for the
 conversation.
 
 ## Build it with Spack, in one folder
@@ -36,10 +40,12 @@ export CLIO_SPACK_ROOT="$HOME/.local/opt/clio-spack"
 export SPACK_USER_CONFIG_PATH="$CLIO_SPACK_ROOT/user-config"
 export SPACK_USER_CACHE_PATH="$CLIO_SPACK_ROOT/user-cache"
 export SPACK_DISABLE_LOCAL_CONFIG=1
-# Spack itself, if `spack` is not on PATH:
-git clone --depth 1 -b releases/v1.0 https://github.com/spack/spack "$CLIO_SPACK_ROOT/spack"
-# The clio recipes:
-git clone --depth 1 https://github.com/iowarp/clio-kit "$CLIO_SPACK_ROOT/clio-kit"
+# Spack itself, if `spack` is not on PATH: release v1.0.4, checked by commit.
+git clone --depth 1 -b v1.0.4 https://github.com/spack/spack "$CLIO_SPACK_ROOT/spack"
+test "$(git -C "$CLIO_SPACK_ROOT/spack" rev-parse HEAD)" = f36409b78591f8b02e8332eb4ad78da62c02571e
+# The clio recipes: clio-kit v2.13.0, checked by commit.
+git clone --depth 1 -b v2.13.0 https://github.com/iowarp/clio-kit "$CLIO_SPACK_ROOT/clio-kit"
+test "$(git -C "$CLIO_SPACK_ROOT/clio-kit" rev-parse HEAD)" = 93df42551d53b1651775587769caef717e79e9e1
 export CLIO_KIT_SPACK_REPO="$CLIO_SPACK_ROOT/clio-kit/spack-repo"
 SPACK="$CLIO_SPACK_ROOT/spack/bin/spack -C $CLIO_KIT_SPACK_REPO/config"
 $SPACK compiler find
@@ -48,19 +54,21 @@ $SPACK install fdmnes
 mkdir -p "$HOME/.local/bin" && ln -sf "$($SPACK location -i fdmnes)/bin/fdmnes" "$HOME/.local/bin/fdmnes"
 ```
 
-It needs a C and Fortran compiler (gcc and gfortran). If `compiler find` finds no Fortran
-compiler, say so: installing one needs the system's package manager (for example
+Spack recipes are Python that runs as the person, so both clones are pinned. A failed
+`test` line means the clone is not the pinned commit: that is reported, and the build stops
+rather than cloning another revision. A folder left by an earlier install is reused only
+if its commit passes the same check.
+
+It needs a C and Fortran compiler (gcc and gfortran). When `compiler find` finds no
+Fortran compiler, one comes from the system's package manager (for example
 `apt-get install gfortran`, which needs administrator rights; CLIO asks the person before
 running a command outside the sandbox) or conda (`conda install -c conda-forge
-gfortran`). Run long builds with progress visible; a failed build keeps its log in the
-stage folder: read it and report the error.
+gfortran`). Long builds can run with progress visible; a failed build keeps its log in the
+stage folder, with the error.
 
 FDMNES's source link always holds its newest revision, so the recipe's checksum fails
-after FDMNES releases a new one. Report that error as it is; do not bypass the checksum.
+after FDMNES releases a new one. That error is what it says; do not bypass the checksum.
 
 ## Check
 
-Call `fdmnes_status`: it finds the program with no setting. Set the connector's **FDMNES
-program** only for an FDMNES somewhere else (a cluster module); that value belongs to this
-conversation, so tell the person they can save it as their default in the FDMNES
-connector's settings. Then run the calculation again.
+`fdmnes_status` finds the program with no setting.

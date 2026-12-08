@@ -29,6 +29,7 @@ MANIFEST_FIELDS = {
     "repository",
     "license",
     "keywords",
+    "category",
     "extensions",
 }
 EXTENSION_FIELDS = {
@@ -44,6 +45,12 @@ EXTENSION_FIELDS = {
     "servers",
     "kernel_bindings",
     "follows",
+    "tabs",
+    "accounts",
+    "elicitation",
+    "title",
+    "navigation",
+    "setup",
 }
 SKILL_NAME = re.compile(r"^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9]))*$")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
@@ -104,6 +111,23 @@ class PluginManifestTests(unittest.TestCase):
                 for name, server in data["mcpServers"].items():
                     self.assertRegex(name, r"^[A-Za-z0-9][A-Za-z0-9-]*$")
                     self.assertIn(server["type"], ("stdio", "streamable-http", "sse"))
+
+
+    def test_uv_run_servers_install_only_their_lock(self) -> None:
+        # A server run with ``uv run --project`` installs from its lock and never resolves
+        # again on the person's computer: ``--locked`` also fails when the lock is out of
+        # date; ``--frozen`` (clio-relay, spack) installs the lock as it stands.
+        for path in sorted(PLUGINS.glob("*/mcp.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for name, server in data["mcpServers"].items():
+                args = server.get("args", [])
+                if server.get("command") != "uv" or "--project" not in args:
+                    continue
+                with self.subTest(plugin=path.parent.name, server=name):
+                    self.assertTrue({"--locked", "--frozen"} & set(args), args)
+                    project = args[args.index("--project") + 1]
+                    folder = project.replace("${PLUGIN_ROOT}", str(path.parent))
+                    self.assertTrue((Path(folder) / "uv.lock").is_file(), folder)
 
 
 class SkillAndFragmentTests(unittest.TestCase):

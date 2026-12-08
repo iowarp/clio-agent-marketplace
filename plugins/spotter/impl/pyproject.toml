@@ -12,7 +12,7 @@ dependencies = [
     "pyyaml>=6.0",
     "numpy>=1.26",
     "safetensors>=0.5",
-    "clio-schemas @ git+https://github.com/iowarp/clio-schemas.git@a64ae3beabb6e57e3d0dc0b674405ac471a76761",
+    "clio-schemas @ git+https://github.com/iowarp/clio-schemas.git@36fc6ce7af55ea8620536b199dd8b2abedea6e11",
 ]
 
 [project.optional-dependencies]

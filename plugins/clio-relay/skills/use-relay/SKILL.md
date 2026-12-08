@@ -1,0 +1,635 @@
+---
+name: use-relay
+title: Using relay's compute sites
+description: Use this skill to run jobs, commands, file transfers or services on the person's compute sites through relay. It says how to find the sites and how to get each site's own guide.
+---
+
+# Using relay's compute sites
+
+Relay reaches the compute sites the person has set up, such as a cluster over
+SSH, a Globus Compute endpoint or a Tapis tenant. Its five verbs are
+`describe`, `run`, `exec`, `files` and `serve`. Beside them, `packages` adds
+a JARVIS repository the person wrote to a site's JARVIS root, `install`
+installs a package's software on a site ahead of any run, and `shutdown` stops
+relay's long-lived processes when the host closes.
+
+## Relay is the way to a site
+
+Relay owns the connection to every site the person has set up, whatever its
+transport, and it keeps the person's guard, their asks and the record of what
+ran. An `ssh`, `scp`, `rsync` or scheduler command (`sbatch`, `squeue`,
+`qsub`) from a shell tool reaches the site without any of those. A site's
+transport and config are how relay reaches it: `describe(site=...)` reaches
+the site and, when relay cannot, says why with a typed refusal or the sign-in
+it needs. Software on a site is installed by JARVIS through relay's `install`
+(or a `run`'s install step), from the site's Spack, modules and MPI, which is
+what JARVIS tracks; the site's system packages (`apt`, `dnf`, `yum`, `brew`)
+are its admins'.
+
+A site the person names that is not in `describe`'s list, or the first site
+of all, is one the person adds on the Compute page; `describe` lists it from
+then on.
+
+## Reads never ask
+
+Four tools only read: `describe`, `exec_read`, `files_read` and
+`packages_read`. They change nothing and never ask the person, so they suit
+planning too; `exec`, `files` and `packages` are for changes.
+
+- `describe` lists sites, describes one (`site`: its routes, whether its
+  JARVIS root is set up, and the packages the root holds) and observes a job
+  or a service (`job`; for a service it gives the endpoint and whether it is
+  ready).
+- `packages_read(site=...)` lists the packages the site's JARVIS root holds,
+  as the site lists them now: each one's version, review digest, summary,
+  parameters, repository directory, files and git source. `match` keeps those
+  whose name, title or summary holds every word (`match="lammps"`).
+  `packages` has no list: it only adds a repository.
+- `exec_read` runs one read-only command, given as an argument list with no
+  shell: listings and file reads (`ls`, `cat`, `head`, `tail`, `grep`,
+  `stat`, `du`, `df`), the scheduler (`squeue`, `sinfo`, `sacct`,
+  `scontrol show`), the machine (`hostname`, `nproc`, `uname`), modules and
+  quotas, Spack queries (`spack find`, `spack info`, where the site has
+  `spack` on its path) and the JARVIS reads below. Anything else is refused with `policy_refused` and the next step
+  `exec`.
+- `files_read` lists, stats, reads and checks files (`op` list, stat, read,
+  has).
+
+## describe
+
+Without arguments `describe` lists the sites, by the names the other tools
+take; with `site` it describes one site and its routes.
+
+## Read what the site knows about itself
+
+A site's facts are the site's own, not relay's or this skill's. The ones that
+bear on a queue, a node count, storage or an MPI for a run are in
+`describe(site=...)`:
+
+- `facts.sched` is JARVIS's scheduler report for the site: its provider,
+  account and `site_skills`. The partitions it reports (nodes, idle nodes, CPUs
+  and memory per node, time limits) are the result's `partitions`, and the MPI
+  JARVIS found is its `mpi`. Before relay has placed JARVIS on a site, the
+  same partitions come straight from the scheduler (`facts.sched.source` is
+  `sinfo`, read at `observed_at`); once JARVIS is placed, `describe` gives
+  JARVIS's report. Idle nodes change by the minute: they hint whether a
+  job may start soon and cap no job's size. A run's card also keeps its partition's facts as they were
+  when the card was made, in `result.partition_facts`.
+- `facts.sched.installed` is what software the site already has: every spec
+  of each Spack JARVIS found on it (`spack[]`, with its `root`) and every
+  module, one JSON object per line in its `file`, which `grep` through
+  `exec_read` searches. `packages_read` lists only JARVIS packages, so a name
+  missing there may still be installed.
+- `facts.resource_graph` is the site's JARVIS resource graph: where it is, its
+  `source`, and under `net` the data and control networks JARVIS launches MPI
+  on. A graph the site publishes (`source` `site`, named by the site's
+  `$JARVIS_RESOURCE_GRAPH`, or `setting`) is the site's own and offers no
+  `collect`. Relay's own graph (`source` `relay`) offers `collect`, a job on
+  the site that fills an empty `net`. A `net` in JARVIS's older list form
+  reads `form: legacy_list` with the advisory `resource_graph_net_legacy`: the
+  net is there, and the first multi-node launch collects it again into relay's
+  own home, not into the site's file. Its `node_facts` are what was measured
+  about single nodes, each with who measured it, how, when and the evidence;
+  a node not listed is unknown, not known healthy.
+- A site skill is what the person or the site's admins wrote down about the
+  machine. `facts.sched.site_skills` lists them; the JARVIS command below
+  reads one (`rg skill show NAME +json`).
+- The site can also carry the person's own guide in relay. The result then
+  has a second text block holding it, and `skill.text` reads `(below)`; when
+  relay cannot find the guide, the `skill` field says so. Relay also serves
+  guides as MCP resources (`relay://sites/<site>/skill`,
+  `relay://skills/<name>`); `files` refuses `relay://` URIs, and `describe`
+  reads them.
+
+A site fact changes through JARVIS on the site with `exec`, giving
+`facts.jarvis.exec` followed by JARVIS's own arguments, such as `rg net set
+--data <network> --reason "..." +json` or `rg skill set NAME --text "..."
++json`. A recorded fact is one the person confirmed, and `--set_by` says who.
+On a guarded site, `exec` takes a `plan` that says what the command changes,
+and relay asks the person before it runs. What `ls`, `module` or interface
+listings would show by hand, JARVIS already reports.
+
+To read site facts, give `exec_read` `facts.jarvis.read` followed by exactly
+one of `sched info +json`, `rg facts show +json`, `rg skill list +json` or `rg
+skill show NAME +json`. These run with no shell and no `plan`, even on a
+guarded site. Anything else, answers included, goes through `exec` with
+`facts.jarvis.exec`.
+
+## Run work
+
+- `run` submits a job as a PSI/J JobSpec. When CLIO supports tasks it returns
+  a task; otherwise it waits up to `wait_s` and returns the operation, which
+  `describe(job=...)` observes.
+- `exec` runs one short command on the site's login side and returns bounded
+  output. `exec_read` covers commands that only read.
+- `files` writes, stages and removes small files; `files_read` reads them. A
+  file on this machine, such as a person's STL or a result to open locally,
+  moves with `files(op="upload", local_path=..., path=...)` or
+  `files(op="download", path=..., local_path=...)`, at any size. Relay streams
+  the bytes itself, checks the SHA-256 on the site and returns only metadata:
+  the result's `sha256` and `verified` say it arrived. `content_base64` chunks
+  carry every byte through the conversation instead. `local_path` is absolute
+  on the machine relay runs on; when relay cannot open it, the refusal says
+  so, and the person has to make the path reachable for relay. `stage`
+  returns the SHA-256 a JobSpec input names. A package parameter set to the
+  input's name (such as `body.stl`) gets the staged file: relay puts in its
+  path on the site.
+- `serve` starts a job that serves ports. Its task completes when the service
+  is ready, with the endpoint in the result, while the service keeps running
+  until it is stopped. Each port in the endpoint has an `address` (`host:port`)
+  for the client. The port is the one the service bound, as JARVIS reports it.
+  The task completes within seconds of the service coming up, while its job
+  still runs, and a short job may end soon after. The task ending at ready says
+  the service is up, not that the run is done.
+  `serve(service=<operation>, until="steps")` waits for the run. With tasks it
+  returns the task `<operation>.steps`, which completes when every compute
+  step has ended, or the job has, and carries `until` and the operation's
+  outputs; CLIO wakes the conversation when it completes. Without tasks it
+  waits up to `wait_s` (at most 300 s), and `until.ended` says whether the run
+  is over. Where `serve` has no `until`, a live view's `watch_steps` returns
+  when the run is `complete` or `finished`, and relay sends a notice when the
+  operation changes. See "Long runs and failed runs".
+  A service beside a run, such as pvserver reading gray_scott's output, is
+  sized like any job, by what it does: the cores, memory or device its
+  rendering needs, not a node because the run has nodes. Where the site
+  shares nodes it is a small job of its own, `serve` reading the output in
+  place on a file system both jobs' nodes share; `lifetime.bound_to` set to
+  the run's operation releases it after the run, not with it: relay reports
+  `bound_ended_at` and keeps it up so the person sees the final frame (the
+  view's `set_timestep(final=true)` reads the source once more and stops
+  following, so a view on the latest step shows the last one at once). The
+  hold is charged, so size `lifetime.hold_after_bound` to how long they
+  need to look, or `cancel` it once they have. One such service reaches every
+  run whose output it can read, so runs watched together (pilots of several
+  sizes, say) share one, left unbound and ended with `cancel` once the last
+  view has what it needs. Its time limit then covers all of them and what
+  lies between (each run's ask, its queue wait, the look after), since a
+  view whose service ends while a run still writes loses the rest of it;
+  runs far apart are better served by one each. It takes nodes of the run's own job, in one `serve` pipeline
+  with each step's `host_slice` parameter placing it on its own nodes (a
+  `start:end` range of node indices, without overlap), only when its
+  rendering needs them, the site gives only whole nodes, or it cannot read
+  the output from a job of its own. JARVIS decides which step serves from
+  each package's deployment profile.
+- The order of a pipeline's packages is the order JARVIS starts them in, not
+  the way data moves: a service starts before the solver that feeds it. The
+  direction is in the job card's `couplings` (each `from` feeds its `to`) and
+  the components' order there, which is producer first: gray_scott feeds
+  pvserver, so gray_scott --> pvserver. Relay fills the couplings from the
+  packages' contracts; a job's own `couplings` cover what a contract cannot
+  say, such as two solvers where one reads the other's output.
+- A service package's `linger` keeps it serving after the run ends (pvserver:
+  180 s by default), so a following view can draw the run's last steps and the
+  person can look at the final output. At 0 the view loses the steps it had
+  not drawn. `cancel(operation=<the serve operation>)` once the view has the
+  last step (the live view's `watch_steps` returns `complete` or `finished`)
+  ends the linger at once and frees the nodes; the view keeps its last
+  picture, and relay's own confirm asks the person. Otherwise the linger ends
+  by itself.
+- A run does not wait for its viewer. Its steps land as the program writes
+  them, or as package code converts each finished one (to a temporary name,
+  then renamed), and the run goes straight on: the view reads whatever is on
+  disk when it attaches, so early steps are not lost. A ready marker, a gate or a pause
+  that holds the run until a view attaches stalls it when none does, and a
+  timeout that fails it then fails a good run. Anything a package does wait
+  on is best judged by progress, not by a time limit: it says what it waits
+  on and fails only when that stops changing.
+- Runs write under the site's outputs directory, `describe`'s
+  `info.facts.outputs_dir`, which `site_clean` keeps, and a package's
+  `run_dir` defaults to it. Relay refuses a job that names a path under its
+  own directory (`~/.clio-relay`).
+- When another of relay's services still runs on the site, such as a viewer
+  kept up for review, the new `run` or `serve` asks the person whether to end
+  it when the new job is submitted. The ask is relay's own.
+- When relay cannot bring a running service to this machine, the result is an
+  error with `result.service_error`, whose `reason` says why, while the job
+  runs on. `host_key_unverified` means ssh could not check the compute node's
+  host key, a check the person's ssh setup owns; a retry meets the same check,
+  and the message says what the person would need to look at. `cancel` stops
+  the job.
+
+A refusal carries a typed reason in `structuredContent.refusal`. A site that
+needs sign-in, a missing account or an unreachable host is the person's to
+fix; a retry meets the same refusal.
+
+When JARVIS refuses a pipeline, `refusal.data.issues` lists its typed issues,
+each with `kind`, `field` and `message`, and `refusal.data.kinds` names them.
+`configuration_rule_violated`, `host_slice_invalid`, `host_slice_overlap`,
+`start_mode_invalid` and `service_port_conflict` name a parameter to change.
+`service_after_batch` and `service_blocks_pipeline` mean the steps are in the
+wrong order or role for a serve. `package_unloadable` and
+`deployment_contract_invalid` are faults in the package itself.
+
+## Research the application before writing for it
+
+Before writing an application's input or a package for it, learn how the
+application works: its source (public for most open-source codes), its
+documentation, its examples, and published work that used it. Its rules live
+there, not in what a job happens to accept. The same holds whenever the
+application rejects something: the rule behind a check is in its code or
+documentation, so a rejected input is a question for that research. Find the
+check that raised the message, read what it requires, and change the input to
+meet it. An input changed by a guess and submitted again spends a job and its
+queue wait to learn what reading would have told you, and a guess that passes
+can still be wrong. When the research does not settle the rule, say so and
+bring it to the person. Writing the package itself is the `jarvis-package`
+skill.
+
+## Size a job
+
+Before planning or sending any job for a site's scheduler, whatever it is for, read the
+`size-a-run` skill: the first jobs at a site are its pilots. A real run's time limit is its projection times a margin factor,
+larger the less the projection is trusted: sites charge the time a job used,
+so an underprovisioned run is killed and wasted while an overprovisioned one
+only starts later.
+
+## A view of the run
+
+A live view shows a run's science where its log shows noise, so the person
+and you see whether the science looks right while there is still time to
+change it. For a run that computes over a space, the view is that state
+across its domain (fields, particles, a structure), placed in the case's own
+coordinates and units beside what the case is built around where it has one
+(a geometry, a molecule, from the case's own files or an output the
+program writes), and opened in ParaView as the run writes it. A value reduced from it (a probe's signal, a spectrum, a
+residual) shows less: a chart of it sits beside the view, not in its place. A
+run with no space, such as a circuit, has its series as its view. How the
+program writes its state is found while planning, from its documentation and
+its source where it has one: the output options in its own input and their
+formats, when each file is complete enough to read (one held open until the
+run ends is not), and the requests it takes while running to write its state
+now (a signal it catches, a file it checks between steps). The plan names the
+one the view follows: one ParaView reads, or one package code converts after
+each finished step. A view opened only after the run ends follows nothing.
+Where nothing the program writes can be followed while it runs, the person
+chooses before approving, in the plan's questions: a changed build, a view
+after the run, or none. A plan that falls back to a view after the run if a
+check fails has made that choice for them. Where it can be followed, the live
+view and the pvserver that reads it are part of the run, not a cost to trade:
+the run's budget counts them at the size their rendering needs (see `serve`),
+and no option or plan drops them to save nodes
+or time. In the plan the person approves, say what the view shows and how often
+and how finely it is written, in the program's own terms, and what reads it
+where it is written: ParaView on the machine the run writes to, or, on a
+scheduler's nodes, a pvserver relay serves with the run, started as the run
+is. It is written
+from the start until the run ends, since a view that stops early leaves the
+person and you blind for the rest of the run, at a pace in wall-clock time
+that suits watching it: a frame every few minutes on a long run, more often
+on a short one. The run's rate (a pilot's, or an estimate before one) turns
+that into the program's own output interval. A count of frames spread over
+the run's length leaves a short run, or the start of a long one, with one. Where that end is not known ahead (the run
+converges, decays or meets a criterion) and the program's output setting
+takes an end, the end given is the run's own limit in time or steps, not a
+guess at when it will stop. How often and how finely it is written keep its
+cost a small share of the run's time and disk; ending it early saves cost
+only by losing the view. The package gives it as a snapshots
+output (see `jarvis-package`). Every run writes it, pilots too: a pilot shows
+that the view, open in ParaView on the run's own output, moves on to a frame
+after its first where the person watches it (a capture's `person_view`; its own picture
+renders apart from their panel), and what writing it costs. Each run, each pilot too, lists
+its own view: opened as the run starts, it follows the output where it is
+written, through a ParaView that reaches it there (see `paraview-scenes`;
+on a scheduler's nodes, a pvserver relay serves with the run, see `serve`).
+A copy brought to this machine, once or by a loop fetching each new step, is
+not that view: it carries every whole frame over the network to show what a
+pvserver reads in place, and shows the run only as of its last fetch. Another
+run's view shows another run, and frames counted on disk are not a view. It is the person's to watch whether or not
+you are woken during the run, so how often you are woken does not change it.
+It is also your evidence that the run is right. When you are woken, look at
+it (its `capture`, with the measure tools for exact values) and read it
+against what the run's physics, input and settings give by then: where the
+state should be, how far it has spread or settled, its range and units. A
+view that moved on but shows nothing, one colour, or a state the physics does
+not give is a finding to explain before the run's numbers are trusted: a
+display set wrong is fixed in the view, a wrong state is the run's.
+
+## Packages are applications, cases are inputs
+
+A package is one application, written generically, and takes that
+application's own input: a LAMMPS script, a namelist, a settings file, an
+input bundle. The case the person asks for (an obstacle in a channel, a
+protein in water, a wing at an angle) is that input; it is not a package.
+`packages_read(site=..., match="<application>")` shows whether the site's
+root already holds a package for the application, and its `contract.yaml`
+(its parameters say which input it takes; `files_read` reads it under the
+package's `repo_dir`) says how the case goes in. Packages in the site's root
+and software already on the site (`facts.sched.installed`, when present)
+weigh in choosing an application when several suit the request, and any that
+fit the run are reused; only what is missing or unfit is written or built. A
+package that misreads what its program prints or writes (how a run ended, how
+far it got) is unfit even when the run's data is sound: its record is what the
+person, relay and later runs read, so the plan fixes it as its next version
+before the run it would record, rather than reading around it. The
+`jarvis-package` skill covers writing and changing a package; a package built around one
+case serves that case only. A
+site relay set up has no jarvis-cd `builtin.*` packages: they are written for
+a person to drive and hardcode a case or a site's setup, so relay removes that
+repository. Its packages come from clio-jarvis and the person's own
+repositories. A builtin package in jarvis-cd's repository (`builtin/` in
+grc-iit/jarvis-cd) still shows how an application installs and launches,
+while every site fact (MPI, launcher, nodes, paths) comes from the resource
+graph and JARVIS, as the `jarvis-package` skill says. How a case was written
+can become a skill of the person's own, for when they want it again.
+
+## A site's packages
+
+`run` takes a JARVIS package by name, `package: {name, parameters}`, named
+`<repository>.<package>`, and runs only a package the site's JARVIS root
+holds. Relay sets that root up once per site, with jarvis-cd and clio-jarvis
+at the commits its release pins. Setting up is `install`'s first step: a
+`run`, `serve` or `install` on a site that is not set up refuses and names
+that step, and `describe(site=...)` says beforehand whether the site is set
+up. A root at other pins, including JARVIS placed any other way, is not set up
+either; the refusal and the ask say which pins it holds and which relay brings
+it to (`Update JARVIS on <site>?`).
+
+A package the person wrote reaches the site with `files`: its repository,
+laid out `<name>/<name>/<package>/pkg.py`, copied into the person's space on
+the site, then registered with
+`packages(op="add", site=..., path="<that directory on the site>")`. It runs
+`jarvis repo add` in the site's root (`force: true` replaces a repository of
+that name) and lists the site's packages again. A git push would publish the
+person's package somewhere else; `files` keeps it between this machine and
+the site.
+
+Adding runs nothing. Each package's review identity is its digest, computed
+on the site from the package as it sits in the root; on a guarded site the
+person reviews that digest before its first run there, and an edit is a new
+digest that is reviewed again. A job's packages that are not reviewed yet come
+as one review, so one yes covers a pipeline.
+
+## Install ahead of a run
+
+When the person wants a package's software on a site before running it ("install
+gray_scott on ares, don't run anything yet"),
+`install(site=..., package={name, parameters})` takes the same `package` a
+run takes. It is `run`'s install step on its own, and nothing launches:
+
+- A site that is not set up gets its JARVIS root first, after the person says
+  yes; `install` does this itself.
+- JARVIS checks what the site has where the site chose (below): on the login
+  node under JARVIS's limits, or inside a short job on the compute nodes, and
+  the task waits while that job queues and runs. Later installs and runs of
+  the same packages read the check's record and skip it until the site
+  changes. When everything is there, the operation completes with `installed`
+  and nothing is built.
+- When JARVIS only has a question (which MPI) and the software is already
+  there, the person answers the question and nothing else: relay checks again
+  with the answer and the operation completes with nothing built.
+- When something is missing, the person gets the same asks a run's install
+  gets: approve the install and answer any question JARVIS has (below),
+  including where it builds. JARVIS then builds it where the site chose and
+  checks again, and the operation completes. The approval names the
+  provider Spack picked for each virtual dependency, such as fftw 2.1.5 for
+  fftw-api. In a compute job, the approval names the job's wall time: the
+  build times JARVIS measured at the site, or the partition's limit when part
+  of the build was never timed there. A build longer than one job needs
+  another `install`, which builds only the rest, and the approval says so. On
+  the login node, JARVIS's own install runs there under the limits JARVIS
+  sets, as a background task with progress and no time limit: a long build is
+  expected, and it runs until it is done or `install(cancel=...)` stops it.
+
+Like `run` it is a task, followed with the task or with `describe(job=...)`
+and cancelled with `install(cancel=...)`. One `install` call can list several
+packages in `packages`, such as everything a plan runs, the same steps the
+later `run` or `serve` takes. The person then gets one review of the
+packages, one set of JARVIS questions and one build, instead of one of each
+per package. A later `run` of the same packages finds the software installed
+and goes straight to its job.
+
+## Questions JARVIS asks
+
+JARVIS asks what it cannot decide alone, and relay turns each question into an
+ask for the person: the task turns `input_required` with the question and its
+choices, and the person's answer moves it on. JARVIS keeps the person's
+answers for the site, so a later install does not ask again unless the person
+wants to change one.
+
+- **Which MPI.** An install with several MPI candidates asks once for the
+  site. Installs started together on one site share that question: one answer
+  moves on every install that asked.
+- **Where checks and builds run.** JARVIS asks, once per site, whether its
+  software checks (or builds) run on the login node under JARVIS's limits, in
+  a compute job, or are asked each time. The question carries JARVIS's
+  recommendation and its evidence (the login node's load, the queue wait, the
+  cost of each package), and may offer a choice for one package only, such as
+  a long build in a compute job while the rest check on the login node. The
+  limits are JARVIS's. Builds are offered the same way as checks: relay has
+  no default of its own, so a site that has not answered shows JARVIS's
+  recommendation. An answer marked for this run only is asked again next
+  time.
+- **Which Spack.** When JARVIS has no Spack on the site, the install asks which
+  of the site's own Spack checkouts to use. Each candidate also has a
+  `prepare` command that makes a JARVIS Spack chained to it as an upstream,
+  which suits a person who cannot write to the site's own. It is
+  `facts.jarvis.exec` followed by `spack prepare --root
+  <facts.jarvis.spack_root> --site_spack <root> +json`, run with `exec`; the
+  same `run` then finds it. Exit 3 with `ambiguous_compiler` lists the
+  compilers to choose from, and `--compiler` gives the choice (the `spack`
+  skill has the details).
+- **How a package installs.** JARVIS owns the install method: Spack, pip
+  (into a venv JARVIS keeps for the pipeline), conda (into an env from a conda
+  JARVIS finds, or the Miniforge it offers to install in the site home), or a
+  container (pulled with the site's engine, rootless podman or Apptainer,
+  never a shared Docker daemon). Relay passes whichever JARVIS resolves
+  through the same `install` ask, and the ask says which method each package
+  uses. When a package offers several methods that fit the site, or JARVIS
+  cannot tell which python, conda or engine to use, it asks (`install_method`,
+  `python_missing`, `conda_missing`, `conda_select`, `container_engine`) with
+  its candidates. MPI and compiled HPC codes come from the site's Spack and
+  modules: JARVIS refuses a pip or conda MPI (`mpi_from_package_manager`),
+  since such an MPI does not span nodes on the site's fabric, and one put in
+  place with `exec` is one JARVIS does not track. A failed install says its
+  method and kind (`pip_install_failed`, `conda_install_failed`,
+  `container_pull_failed` and the like) with JARVIS's remedy.
+- **Moving a queued job.** When a job's start is far off and another
+  partition would take it now, relay asks the person whether to keep waiting
+  or move it, and JARVIS moves the same job on their answer; a cancel and a
+  new run would be a new job at the back of the queue. When JARVIS refuses
+  the move, the message says why.
+
+With a job's queue unset (`attributes.queue_name`, or a package's `queue`
+parameter), the site's default applies.
+
+## Site facts JARVIS is unsure of
+
+JARVIS decides deployment details, such as the network MPI launches on, with
+fixed rules over the facts it collected, and says nothing when its pick is
+sure. When a pick rests on something it cannot settle alone, it raises a
+`site_fact_uncertain` issue instead of guessing. The adaptive part is finding
+out what this cluster really does and proposing a value; the person decides,
+and JARVIS checks and records the answer. The network and site logic stays
+JARVIS's.
+
+The issue can reach you in a run's `refusal.data.issues` or `result.issues`,
+in `ppl check` output, in a task's question, or in `rg facts show +json`, which
+is read-only and lists every open question and recorded answer. Its fields:
+
+- `severity`: `block` stops the submit; `advisory` lets the run go ahead
+  with JARVIS's pick.
+- `details.reasons[]`: what is uncertain, and the `consequence` of each.
+- `candidates[]`: the ranked options, and `why` each one ranks there or is
+  excluded.
+- `details.evidence`: the per-node facts the question rests on.
+- `details.pick`: what JARVIS would use, and `consequence_if_wrong`.
+- `details.probes[]`: read-only commands, each with the `why`.
+- `details.answer`: the accepted values and the command form.
+- `details.previous_answer`: when the evidence changed since the person last
+  answered, their old answer.
+
+What helps settle one:
+
+- The issue's own `details.probes` and the site's skills
+  (`rg skill show NAME +json`), set against `details.evidence`. The probes run
+  through `exec_read`, or `exec` for one it refuses; on a guarded site, `exec`
+  takes a `plan` that says the command is a read-only probe, and relay asks
+  the person before it runs. The login node is for light, short probes;
+  anything that must see compute nodes, or takes longer, runs in a JARVIS
+  job, such as the two-node smoke run the probes name (`jarvis ppl submit`).
+- A proposal the person can judge: the value (`accept` for JARVIS's pick, or
+  a value of the form `details.answer` lists), the evidence for it, what
+  `consequence_if_wrong` says would happen if it is wrong, and any
+  `previous_answer` with what changed.
+- The answer, once the person confirms it, is recorded with
+  `facts.jarvis.exec` followed by `rg facts answer <issue_id> --value <value>
+  --reason "<evidence>" --set_by <person> --proposed_by <agent> +json`, with
+  the `issue_id` from the issue and a `plan` on a guarded site.
+  - `site_fact_answer_stale` means the evidence changed: the issue named by
+    `details.current_issue_id` is the current one.
+  - `site_fact_answer_invalid` means JARVIS refused the value, and says why.
+- After that, the check or the same `run` uses the confirmed value, and
+  JARVIS stays silent until the evidence changes.
+
+An advisory issue does not hold the run. Its consequence matters when the
+person asks, or when the run is slow or failing in the way the issue
+describes. `rg facts forget <fact> +json` drops a recorded answer, so JARVIS
+asks again.
+
+## Long runs and failed runs
+
+An install, the queue and the run itself can take hours. When `run` or `serve` returns a task, CLIO wakes the conversation when the
+task ends or needs the person, but not when its numbers change:
+`observe_tasks` on the task with `notify=true` and `progress_every_s` wakes
+you with its status line when it changes, at most once per that many
+seconds. Set it on every run whose numbers can change what you do before it
+ends, as often as they matter, before a turn ends there: a pilot's numbers
+are what end it, and a real run's pace says early whether its time limit
+holds. A task of your own that follows the run, such as one copying its
+frames for a view, wakes no one on them. A `serve` task ends at ready while
+its run goes on; `serve(service=<operation>, until="steps")` carries the
+operation's outputs when the run ends, so the run's result file needs no
+separate read. Relay's operation state is the job's state. A job waiting in
+the queue says so in the operation's `result.queue` and message, with its
+estimated start.
+
+Whenever you are woken or look at a run still going, check its pace against
+what the person needs. A package that reports its steps gives it in
+`result.progress.data.pace` from its second reported step on (a read
+before then has none yet): `seconds_per_step` (startup left out),
+`latest_seconds_per_step`, and with a total `projected_end_at`,
+`time_limit_ends_at` and `limit_margin_s` (negative when the time limit ends
+the job first); the task's status says the same in words. Where the work has steps its
+package does not report, take the rate from the times the run printed or
+wrote for them. For work of
+uncertain length (a relaxation that converges), estimate the steps the
+problem plausibly needs. When the projection lands past the time limit, or
+costs far more than the person meant to spend, bring them the decision early,
+while the remaining time can still change the outcome: a layout across more
+of the site's nodes from the work's parallel units, restarting from its
+latest restart point when it writes one; a partition with a longer limit; or
+stopping. Say the measured rate and the projection. Waiting on is one of
+those options for the person to choose, not one taken for them by silence.
+When the pace falls well short of what the pilots or the run's own earlier
+steps gave, find why before choosing. The work may have reached a heavier
+phase or scale worse at this size; then the slower rate is the work's, and
+it sizes what follows. Or a resource may be degraded (a slow or throttled
+node or device, a contended filesystem or network); that rate describes the
+fault, not the work, so once the run is off it, size what follows from the
+healthy rate (the pilots', or a run on healthy resources). A parallel run
+goes at its slowest unit's pace, so a fault in one shows when the job's
+units are read side by side while it runs, through `exec_read` on the
+job's own nodes (`srun --jobid=<id> --overlap -l <command>`). A unit found
+degraded is one the next job may leave out, and the person may want the
+site's admins told. What a job's nodes write reaches a reader on another
+node through the site's shared filesystem late, by tens of seconds while the
+writer keeps its file open, so a reading that looks stale or missing there
+is first the reader's view, not the run's: the writer's own counters (its
+sample or step numbers advancing) say whether it is still writing, and
+`exec_read` on the job's own nodes says what they hold now. Stopping a run
+over a gap in what watches it ends healthy work for the watcher's fault.
+
+When a run ends, its outputs are on the site, and the person has only what
+reaches this machine. What they asked to see or will work with (a field to
+open, a table, a figure of the final state) comes here with
+`files(op="download")`, or is shown by a view reading it in place, before you
+say what the run found; the rest stays on the site, and your answer says
+where.
+
+When a run fails, `result.issues`, JARVIS's typed issues, usually says more
+than the logs. Each names its `kind` and the field it is about. An
+`mpi_network` issue means the ranks could not reach each other on the network
+JARVIS launched them on: it names the resource graph field and the networks
+the nodes share. The fix is the network the issue points to (or, on relay's
+own graph, the resource graph job that collects them again), recorded with
+`rg net set` once the person confirms it; every later job on the site uses
+it.
+
+When an install job fails, the operation ends `failed` as a failed run job
+does, with the job's `exit_code`. Its message is JARVIS's line for each failure,
+naming the package Spack was building, and `result` holds JARVIS's records in
+`failures` and `issues`, the job id in `install_job`, and in `install_log` the
+whole log on the site, which `files_read(op="read")` reads. A fix belongs in
+the place that owns the cause (a package parameter, the person's answer to a
+JARVIS question, the site's JARVIS Spack through `spack prepare`), and the
+same `run` then picks it up. The real decisions in it, such as a choice
+between two compilers or a larger allocation, are the person's.
+
+A fact JARVIS holds about the site that turns out wrong is corrected in
+JARVIS once the person confirms it: the network with `rg net set`, anything
+else as a site skill with `rg skill set`.
+
+## Stop a service, clean a site
+
+`cancel(operation=...)` stops a service or ends a job. For a job, JARVIS
+first runs the pipeline's own stop when one of its packages declares one,
+waits for the job to end as long as that package says its clean end takes
+(two minutes when it says nothing), within the job's limit, and then
+releases the nodes;
+otherwise the scheduler cancels it. Where a scheduler runs the job, it, not
+the launcher, owns what the job starts on every one of its nodes, so ending
+the job ends all its ranks wherever they run; without one, JARVIS's stop
+ends the ranks it launched. Either way a package needs no stopper of its
+own, and stopping a run early is `cancel`. A job's memory, too, is read where it lives, with
+`exec_read` on its own nodes or the scheduler's accounting for the job.
+Where a scheduler runs the job, what stops it when nothing else does is its
+time limit: the scheduler
+ends it there whether or not this machine, the link or anything watching it
+is still up, so the most it can spend is what the person approved, and no
+watcher of your own is needed to bound it.
+Send a pilot with `pilot: true` in its
+spec: its approval then says it ends when its rate settles, so `cancel` it
+yourself once it has settled, and nothing more is asked. Relay confirms any other
+cancel with the person itself, naming the job or the service and what it
+releases, so a question of your own before `cancel` asks the person twice.
+
+`site_clean(site=...)` removes relay's deployment from a site, so the next use
+deploys it again. It asks the person first and keeps the site's Spack store
+and JARVIS's recorded answers (which MPI, which compiler). It removes nothing
+while relay's jobs still run there, as the site's scheduler reports them, and
+its refusal names each job and its operation, which `cancel(operation=...)`
+ends. `cancel` also ends a job the scheduler still lists under an operation
+that already ended. `forget_decisions=true` also forgets those answers, so the
+next install asks them again; JARVIS's `ppl install --forget <selector>`, run
+with `exec`, forgets one. A person who wants to start from nothing, so the
+next install asks which MPI and where installs run again, is asking to forget
+those answers. What relay's runs wrote, under the outputs directory or
+elsewhere under the person's home, is the person's: the clean names those
+outputs in its question and keeps them, and the result lists them as
+`outputs_kept`; `remove_outputs=true` deletes them too. Relay's tools cover
+all of this without the `clio-relay` command line.
+
+## Sites are the person's
+
+The person manages sites on the Compute page or with `clio-relay site` on the
+command line; relay's tools do not add, edit or remove them.
