@@ -2,8 +2,15 @@
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-08
+
 ### Added
 
+- `teardown` (1.0.0): exploded teardowns of any machine, device or mechanism, built from
+  real dimensions: an interactive offline 3D page in the Browser tab (explode, run the
+  mechanism, steps, x-ray, section) or a Blender scene with renders and a film. It asks
+  which one the person wants and installs Blender only with their approval
+  (`exploded-teardown`, `teardown-in-blender`, `install-blender`).
 - `kicad` (1.1.0): reminders after ERC, DRC, autoroute, board sync and case build
   (`ai.iowarp.clio/injections`) to review the result in the board, schematic and case
   views and record the pass. The enclosure scripts carry a version, so a project's old
