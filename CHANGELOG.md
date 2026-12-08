@@ -46,6 +46,10 @@
 
 ### Changed
 
+- spotter 0.5.3: the impl pins clio-schemas 0.9.0 (36fc6ce), the release CLIO ships with.
+- earthscope 0.6.3: the station picker's notes no longer say `approval.respond` routes
+  away from the agent; since clio-schemas 0.9.0 a surface's answers, approvals included,
+  come back to the agent, and a pack's events take only that lane.
 - clio-relay 1.6.255 to 1.6.283: server: relay 2.0.0a126 to 2.0.0a137 (JARVIS 07f22a4).
   A job's card shows each pipeline step's ranks, its typed checkpoint and health, and
   offers to end only its own caller's services; a yes submits exactly the sha on its card,

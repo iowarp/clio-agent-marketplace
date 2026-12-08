@@ -37,8 +37,7 @@ pieces fit, not the field-by-field reference.
      "message": "Select at least one station before continuing."
    }
    ```
-   Its `action` is a plain agent event; `approval.respond` and `run.*` actions
-   route elsewhere:
+   Its `action` is a plain agent event, the only lane a pack's events take:
    ```json
    {
      "event": {
