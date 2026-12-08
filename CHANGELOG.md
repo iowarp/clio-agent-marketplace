@@ -760,6 +760,11 @@
 
 ### Fixed
 
+- `hdf5-ptc` (0.1.2): objects whose contents HDF5 would read from another file are
+  refused with `outside_the_file`: external links, datasets with external storage,
+  and virtual datasets mapped from other files, including a coordinate read to locate
+  a value or copy a subset. A file someone else wrote could otherwise name any file on
+  the computer, and the server's read-only tools returned its bytes.
 - `abaqus` (0.6.1): the `abaqus-topology` catalog's TopologyViewport carries the mesh
   viewport's `nodeOpacity`, matching clio.mesh-viewport.v1 as clio-schemas df33395
   defines it.
