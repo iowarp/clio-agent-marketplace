@@ -22,9 +22,9 @@ Titles and annotations are kept verbatim from the server's ``tools/list`` respon
 nothing is invented or added.
 
 Usage:
-    python scripts/gen_tools_manifest.py              # generate all runnable MCP plugins
-    python scripts/gen_tools_manifest.py --check      # verify existing tools.json files
-    python scripts/gen_tools_manifest.py clio-relay   # target specific plugin(s)
+    python scripts/gen_tools_manifest.py --clio-kit-version 2.14.0
+    python scripts/gen_tools_manifest.py --clio-kit-version 2.14.0 --check
+    python scripts/gen_tools_manifest.py clio-relay   # non-clio-kit plugin(s)
 """
 
 from __future__ import annotations
@@ -189,11 +189,18 @@ def _probe_stdio_server(
     ]
 
 
+def _uses_clio_kit(plugin_dir: Path) -> bool:
+    mcp_json = json.loads((plugin_dir / "mcp.json").read_text(encoding="utf-8"))
+    servers: dict[str, Any] = mcp_json.get("mcpServers") or {}
+    return any(str(cfg.get("command", "")) == "clio-kit" for cfg in servers.values())
+
+
 def _collect_plugin_tools(
     plugin_dir: Path,
     scratch_dir: Path,
     *,
     timeout: float,
+    clio_kit_version: str | None,
 ) -> dict[str, Any]:
     plugin_json = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
     mcp_json = json.loads((plugin_dir / "mcp.json").read_text(encoding="utf-8"))
@@ -242,7 +249,21 @@ def _collect_plugin_tools(
         env.setdefault("UV_PYTHON", "3.13")
         for key, val in (server_cfg.get("env") or {}).items():
             env[str(key)] = _substitute(str(val), variables)
-        tools = _probe_stdio_server([raw_cmd, *raw_args], env, cwd=plugin_scratch, timeout=timeout)
+        if raw_cmd == "clio-kit":
+            if not clio_kit_version:
+                raise ServerLaunchError(
+                    "--clio-kit-version is required for clio-kit plugins"
+                )
+            command = [
+                "uvx",
+                "--python",
+                env["UV_PYTHON"],
+                f"clio-kit=={clio_kit_version}",
+                *raw_args,
+            ]
+        else:
+            command = [raw_cmd, *raw_args]
+        tools = _probe_stdio_server(command, env, cwd=plugin_scratch, timeout=timeout)
         collected.extend(tools)
 
     return {
@@ -290,9 +311,26 @@ def main(argv: list[str] | None = None) -> int:
         default=90.0,
         help="Per-server startup + tools/list timeout in seconds (default: 90).",
     )
+    parser.add_argument(
+        "--clio-kit-version",
+        help=(
+            "Explicit clio-kit version to launch via `uvx clio-kit==<version>` "
+            "(required whenever any selected plugin runs clio-kit, so PATH never decides it)."
+        ),
+    )
     args = parser.parse_args(argv)
 
     plugins = _mcp_plugins(args.plugins)
+    needs_clio_kit = any(_uses_clio_kit(p) for p in plugins)
+    if needs_clio_kit and not args.clio_kit_version:
+        parser.error(
+            "--clio-kit-version is required when processing clio-kit plugins "
+            "(e.g. --clio-kit-version 2.14.0)"
+        )
+
+    if args.clio_kit_version:
+        print(f"clio-kit version: {args.clio_kit_version} (via uvx)", flush=True)
+
     scratch_dir = ROOT / ".tmp-gen-tools-manifest"
     if scratch_dir.exists():
         shutil.rmtree(scratch_dir, ignore_errors=True)
@@ -307,7 +345,12 @@ def main(argv: list[str] | None = None) -> int:
             name = plugin_dir.name
             target = plugin_dir / "tools.json"
             try:
-                payload = _collect_plugin_tools(plugin_dir, scratch_dir, timeout=args.timeout)
+                payload = _collect_plugin_tools(
+                    plugin_dir,
+                    scratch_dir,
+                    timeout=args.timeout,
+                    clio_kit_version=args.clio_kit_version,
+                )
             except ServerLaunchError as exc:
                 reason = str(exc).splitlines()[0]
                 skipped.append((name, reason))
@@ -332,8 +375,10 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         shutil.rmtree(scratch_dir, ignore_errors=True)
 
+    version_note = f" (clio-kit=={args.clio_kit_version})" if args.clio_kit_version else ""
     print(
-        f"\nSummary: {ok_count} ok, {len(stale_or_missing)} stale/missing, {len(skipped)} skipped.",
+        f"\nSummary{version_note}: {ok_count} ok, {len(stale_or_missing)} stale/missing, "
+        f"{len(skipped)} skipped.",
         flush=True,
     )
     if stale_or_missing:
