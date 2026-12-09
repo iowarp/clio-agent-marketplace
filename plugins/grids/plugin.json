@@ -12,5 +12,10 @@
     "bathymetry",
     "land-mask",
     "model"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Model Grids"
+    }
+  }
 }

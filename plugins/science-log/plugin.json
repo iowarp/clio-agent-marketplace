@@ -15,6 +15,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "Science Log",
       "requires": [
         "delegation",
         "orchestration"

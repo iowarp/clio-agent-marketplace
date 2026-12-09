@@ -16,6 +16,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "Copernicus",
       "follows": "copernicus",
       "connections": {
         "copernicus": "copernicus"

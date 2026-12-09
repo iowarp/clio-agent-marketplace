@@ -11,5 +11,10 @@
     "delegation",
     "subagents",
     "tasks"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Delegation"
+    }
+  }
 }

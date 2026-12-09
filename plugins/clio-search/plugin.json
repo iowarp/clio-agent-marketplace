@@ -11,5 +11,10 @@
     "search",
     "conversations",
     "workspace"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "CLIO Search"
+    }
+  }
 }

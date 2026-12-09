@@ -12,5 +12,10 @@
     "pubchem",
     "compounds",
     "smiles"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "PubChem"
+    }
+  }
 }

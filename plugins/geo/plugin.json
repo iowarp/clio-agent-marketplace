@@ -10,5 +10,10 @@
   "keywords": [
     "geo",
     "geospatial"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Geospatial Tools"
+    }
+  }
 }

@@ -11,5 +11,10 @@
     "pandas",
     "tables",
     "csv"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Pandas"
+    }
+  }
 }

@@ -12,5 +12,10 @@
     "apparatus",
     "study",
     "demo"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Hidden Law Bench"
+    }
+  }
 }

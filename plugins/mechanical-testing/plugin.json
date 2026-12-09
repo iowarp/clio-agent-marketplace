@@ -11,5 +11,10 @@
     "testing",
     "tensile",
     "fatigue"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Mechanical Testing"
+    }
+  }
 }

@@ -15,6 +15,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "Avogadro",
       "follows": "avogadro",
       "connections": {
         "avogadro": "avogadro"

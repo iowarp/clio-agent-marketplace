@@ -7,10 +7,19 @@
     "name": "IoWarp Team"
   },
   "license": "BSD-3-Clause",
-  "keywords": ["lidar", "terrain", "hydrology", "planning", "habitat"],
+  "keywords": [
+    "lidar",
+    "terrain",
+    "hydrology",
+    "planning",
+    "habitat"
+  ],
   "extensions": {
     "ai.iowarp.clio": {
-      "requires": ["geospatial"]
+      "title": "Landscape and Hydrology",
+      "requires": [
+        "geospatial"
+      ]
     }
   }
 }

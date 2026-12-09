@@ -10,5 +10,10 @@
   "keywords": [
     "hdf5",
     "scientific-data"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "HDF5"
+    }
+  }
 }

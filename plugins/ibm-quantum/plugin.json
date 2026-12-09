@@ -15,6 +15,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "IBM Quantum",
       "follows": "ibm-quantum",
       "connections": {
         "ibm-quantum": "ibm-quantum"

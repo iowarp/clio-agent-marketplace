@@ -10,5 +10,10 @@
   "keywords": [
     "parquet",
     "tables"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Parquet"
+    }
+  }
 }

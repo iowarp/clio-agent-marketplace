@@ -12,5 +12,10 @@
     "forensics",
     "lineage",
     "attention"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "SPOTTER"
+    }
+  }
 }

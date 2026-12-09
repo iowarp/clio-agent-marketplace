@@ -13,5 +13,10 @@
     "decimer",
     "smiles",
     "images"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "DECIMER"
+    }
+  }
 }

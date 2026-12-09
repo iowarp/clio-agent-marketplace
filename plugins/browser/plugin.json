@@ -8,6 +8,7 @@
   "keywords": ["browser", "web", "pages", "playwright", "run_python"],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "Browser",
       "kernel_bindings": {
         "browser": {
           "source": "ai.iowarp.clio/kernel/browser.py",

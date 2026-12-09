@@ -11,5 +11,10 @@
     "data",
     "sources",
     "knowledge"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Connected Data"
+    }
+  }
 }
