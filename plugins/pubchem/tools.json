@@ -1,0 +1,98 @@
+{
+  "plugin_version": "1.0.2",
+  "tools": [
+    {
+      "name": "resolve_name",
+      "title": "Resolve Compound Name",
+      "description": "Find the PubChem compound a name means. A name PubChem maps to exactly one compound returns status 'resolved' with its CID, title, IUPAC name, formula, molecular weight (g/mol), isomeric and canonical SMILES, InChIKey and stereo centre counts. A name that maps to several compounds or to none ('xylene') returns status 'ambiguous' with up to max_candidates candidates (found by PubChem's name dictionary and word search) for the person to choose from.",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "description": "A compound name, e.g. 'p-xylene' or 'aspirin'.",
+            "type": "string"
+          },
+          "max_candidates": {
+            "default": 8,
+            "description": "Most candidates to return when ambiguous.",
+            "maximum": 25,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_compound",
+      "title": "Get Compound",
+      "description": "The PubChem record of one compound by CID: title, IUPAC name, formula, molecular weight (g/mol), isomeric and canonical SMILES, InChIKey, charge, stereo centre counts, components, and its first 20 synonyms (common names, CAS numbers).",
+      "inputSchema": {
+        "properties": {
+          "cid": {
+            "description": "PubChem compound id (CID).",
+            "exclusiveMinimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cid"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "fetch_structure",
+      "title": "Fetch Structure",
+      "description": "Download a compound's 3D conformer (with hydrogens) from PubChem as an SDF file under output_dir/chemistry/pubchem/cid<CID>-<name>/, plus a JSON compound record. Returns the structure record {path, format, formula, n_atoms, sha256}. When PubChem has no 3D conformer the result says so (has_3d false, fallback '2d_record') and writes the flat 2D record; embed 3D coordinates from the SMILES with ase.smiles_to_structure instead.",
+      "inputSchema": {
+        "properties": {
+          "cid": {
+            "description": "PubChem compound id (CID).",
+            "exclusiveMinimum": 0,
+            "type": "integer"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Folder for the files; default $CLIO_KIT_ARTIFACTS or the cwd."
+          }
+        },
+        "required": [
+          "cid"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    }
+  ]
+}

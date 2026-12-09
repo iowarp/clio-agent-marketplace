@@ -1,0 +1,1933 @@
+{
+  "plugin_version": "2.1.2",
+  "tools": [
+    {
+      "name": "era5_fetch",
+      "title": "Fetch ERA5",
+      "description": "Subset ERA5 hourly fields (single and pressure levels) from the analysis-ready ARCO-ERA5 copy on Google Cloud, no key needed: variables by their long names (2m_temperature, mean_sea_level_pressure, geopotential, temperature, specific_humidity, u_component_of_wind, vertical_integral_of_eastward_water_vapour_flux, total_precipitation, ...), a box, a period, optional pressure levels and hours. Refuses subsets larger than max_values.",
+      "inputSchema": {
+        "properties": {
+          "variables": {
+            "description": "ERA5 long variable names.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "box": {
+            "description": "[lon_min, lon_max, lat_min, lat_max].",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "start": {
+            "description": "Start time (ISO).",
+            "type": "string"
+          },
+          "end": {
+            "description": "End time (ISO).",
+            "type": "string"
+          },
+          "levels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Pressure levels, hPa."
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "UTC hours to keep, e.g. [0, 6, 12, 18]."
+          },
+          "max_values": {
+            "default": 200000000.0,
+            "description": "Largest subset allowed, values.",
+            "type": "number"
+          },
+          "name": {
+            "default": "era5",
+            "description": "Name for the output.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "variables",
+          "box",
+          "start",
+          "end"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "ensemble_fetch",
+      "title": "Fetch Ensemble",
+      "description": "ECMWF ensemble (control + 50 perturbed members) from ECMWF open data, no key: one parameter (tp, 2t, 10u, 10v, msl, ...) at the given forecast steps (hours), cut to a point or a box, from the latest run or a given date and run hour. Open data keeps only recent runs.",
+      "inputSchema": {
+        "properties": {
+          "param": {
+            "description": "Parameter short name (tp, 2t, msl, ...).",
+            "type": "string"
+          },
+          "steps": {
+            "description": "Forecast steps, hours (e.g. 0 to 72 every 6).",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "point": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "[lon, lat] (nearest grid point)."
+          },
+          "box": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "[lon_min, lon_max, lat_min, lat_max]."
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Run date YYYYMMDD (default latest)."
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Run hour (0, 6, 12, 18)."
+          },
+          "model": {
+            "default": "ifs",
+            "description": "IFS ENS or AIFS ENS.",
+            "enum": [
+              "ifs",
+              "aifs-ens"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "default": "ensemble",
+            "description": "Name for the output.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "param",
+          "steps"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "exceedance",
+      "title": "Exceedance Odds",
+      "description": "Probabilities that an ensemble exceeds thresholds at a point, per window (e.g. daily 24 h precipitation from an accumulated field): member amounts, percentiles and the fraction of members above each threshold, plus the probability for the whole period. Writes the table and the per-member plume.",
+      "inputSchema": {
+        "properties": {
+          "ensemble": {
+            "description": "Ensemble NetCDF at a point (member and step dims).",
+            "type": "string"
+          },
+          "variable": {
+            "description": "Variable (e.g. tp).",
+            "type": "string"
+          },
+          "thresholds": {
+            "description": "Thresholds in output units (e.g. [10, 30] mm).",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "accumulated": {
+            "default": true,
+            "description": "Variable is accumulated since the run start.",
+            "type": "boolean"
+          },
+          "scale": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Unit factor to the thresholds' units; omit to use the field's own units (m to mm, mm and kg m-2 as they are)."
+          },
+          "window_hours": {
+            "default": 24,
+            "description": "Window length, hours.",
+            "type": "integer"
+          },
+          "name": {
+            "default": "exceedance",
+            "description": "Name for the outputs.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "ensemble",
+          "variable",
+          "thresholds"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "threshold_events",
+      "title": "Threshold Events",
+      "description": "Events above a calendar-day percentile threshold in a series (for example heat waves: daily maximum 2 m temperature above the 90th percentile of a 1991-2020 baseline for at least 3 days): climatology, threshold and events with duration, peak and anomalies. The series can be a file or a gridded field at a point or averaged over a box; hourly data are reduced to daily.",
+      "inputSchema": {
+        "properties": {
+          "baseline": {
+            "description": "[first_year, last_year] of the baseline.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Series file (time + column)."
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Value column."
+          },
+          "grid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Gridded file instead of a series."
+          },
+          "variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Gridded variable."
+          },
+          "point": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "[lon, lat] in the grid."
+          },
+          "box": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Box to average instead of a point."
+          },
+          "daily_statistic": {
+            "default": "max",
+            "description": "How hours become days.",
+            "enum": [
+              "mean",
+              "max",
+              "min",
+              "sum"
+            ],
+            "type": "string"
+          },
+          "percentile": {
+            "default": 90.0,
+            "description": "Threshold percentile.",
+            "type": "number"
+          },
+          "window_days": {
+            "default": 15,
+            "description": "Calendar window for the percentile, days.",
+            "type": "integer"
+          },
+          "min_duration": {
+            "default": 3,
+            "description": "Shortest event, days.",
+            "type": "integer"
+          },
+          "max_gap": {
+            "default": 0,
+            "description": "Longest gap joined, days.",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0.0,
+            "description": "Added to values (e.g. -273.15 for K to °C).",
+            "type": "number"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "[start, end] to report events in."
+          },
+          "name": {
+            "default": "threshold-events",
+            "description": "Name for the outputs.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "baseline"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "cross_section",
+      "title": "Cross Section",
+      "description": "Vertical cross-section of pressure-level fields along a path of [lon, lat] vertices (geodesic legs, MetPy) at one time, with potential and equivalent potential temperature and the wind along and across the path; NetCDF with the path stored for the map.",
+      "inputSchema": {
+        "properties": {
+          "grid": {
+            "description": "Pressure-level NetCDF/GRIB with temperature (and humidity, winds).",
+            "type": "string"
+          },
+          "path": {
+            "description": "[[lon, lat], ...] vertices.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "temperature": {
+            "default": "temperature",
+            "description": "Temperature variable, K.",
+            "type": "string"
+          },
+          "humidity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "specific_humidity",
+            "description": "Specific humidity variable."
+          },
+          "u": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "u_component_of_wind",
+            "description": "Eastward wind variable."
+          },
+          "v": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "v_component_of_wind",
+            "description": "Northward wind variable."
+          },
+          "others": {
+            "default": [],
+            "description": "Further variables to carry.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Time to use (nearest)."
+          },
+          "steps_per_leg": {
+            "default": 100,
+            "description": "Sample points per leg.",
+            "type": "integer"
+          },
+          "name": {
+            "default": "cross-section",
+            "description": "Name for the output.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "grid",
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "soundings",
+      "title": "Soundings",
+      "description": "Vertical profiles at points from pressure-level fields at one time, with surface-based, mixed-layer (100 hPa) and most-unstable CAPE and CIN, lifted index and LCL (MetPy); writes the profiles with the parcel path (for a skew-T) and the index table.",
+      "inputSchema": {
+        "properties": {
+          "grid": {
+            "description": "Pressure-level NetCDF/GRIB with temperature and humidity.",
+            "type": "string"
+          },
+          "points": {
+            "description": "[{name, longitude, latitude}, ...].",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "temperature": {
+            "default": "temperature",
+            "description": "Temperature variable, K.",
+            "type": "string"
+          },
+          "humidity": {
+            "default": "specific_humidity",
+            "description": "Specific humidity variable.",
+            "type": "string"
+          },
+          "u": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "u_component_of_wind",
+            "description": "Eastward wind variable."
+          },
+          "v": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "v_component_of_wind",
+            "description": "Northward wind variable."
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Time to use (nearest)."
+          },
+          "name": {
+            "default": "soundings",
+            "description": "Name for the outputs.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "grid",
+          "points"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "ai_forecast",
+      "title": "AI Forecast",
+      "description": "Run an AI weather model with Earth2Studio from initial conditions (ARCO ERA5 for past events, IFS open data or GFS for recent ones): FourCastNet ('fcn') or DLWP ('dlwp'), steps of the model's time step (6 h). Records the checkpoint and its licence, the initial-condition source and time and the device. Needs a CUDA GPU unless allow_cpu (slow); the first call builds a large worker environment.",
+      "inputSchema": {
+        "properties": {
+          "model": {
+            "description": "Prognostic model.",
+            "enum": [
+              "fcn",
+              "dlwp"
+            ],
+            "type": "string"
+          },
+          "time": {
+            "description": "Initial time (ISO), e.g. 2023-08-27T00:00.",
+            "type": "string"
+          },
+          "steps": {
+            "description": "Model steps (6 h each).",
+            "type": "integer"
+          },
+          "source": {
+            "default": "arco",
+            "description": "Initial-condition source.",
+            "enum": [
+              "arco",
+              "ifs",
+              "gfs"
+            ],
+            "type": "string"
+          },
+          "variables": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Variables to keep (e.g. ['msl', 'u10m', 'v10m', 'z500'])."
+          },
+          "allow_cpu": {
+            "default": false,
+            "description": "Run on the CPU when no GPU is present.",
+            "type": "boolean"
+          },
+          "name": {
+            "default": "ai-forecast",
+            "description": "Name for the output.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "model",
+          "time",
+          "steps"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "tc_track",
+      "title": "Track Cyclones",
+      "description": "Track tropical cyclones in a forecast (or reanalysis) field. backend 'tempestextremes' (CPU): DetectNodes on sea-level pressure minima with a closed-contour criterion and StitchNodes into tracks (Zarzycki & Ullrich 2017 style); 'earth2studio' (TCTrackerWuDuan, needs CUDA). Optionally keep the track nearest a start position. Writes a track table with lead time, position, MSLP and wind.",
+      "inputSchema": {
+        "properties": {
+          "forecast": {
+            "description": "Forecast NetCDF with sea-level pressure (and 10 m winds).",
+            "type": "string"
+          },
+          "model": {
+            "description": "Label for the forecast (model name).",
+            "type": "string"
+          },
+          "backend": {
+            "default": "tempestextremes",
+            "description": "Tracker.",
+            "enum": [
+              "tempestextremes",
+              "earth2studio"
+            ],
+            "type": "string"
+          },
+          "mslp": {
+            "default": "msl",
+            "description": "Sea-level pressure variable (Pa).",
+            "type": "string"
+          },
+          "u10": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "u10m",
+            "description": "10 m eastward wind."
+          },
+          "v10": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "v10m",
+            "description": "10 m northward wind."
+          },
+          "closed_contour_pa": {
+            "default": 200.0,
+            "description": "MSLP rise required within the contour distance, Pa.",
+            "type": "number"
+          },
+          "contour_distance_degrees": {
+            "default": 5.5,
+            "description": "Closed-contour distance, degrees.",
+            "type": "number"
+          },
+          "min_time": {
+            "default": "24h",
+            "description": "Shortest track (e.g. '24h').",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "[lon, lat] to keep the nearest track at the first time."
+          },
+          "name": {
+            "default": "tc-track",
+            "description": "Name for the output.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "forecast",
+          "model"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "downscale",
+      "title": "Downscale",
+      "description": "Downscale coarse fields to about 2 km with NVIDIA CorrDiff where a trained model exists: Earth2Studio's CorrDiffTaiwan (its fixed grid around Taiwan, from ERA5 or GFS inputs). Other regions need a trained model and are refused. Needs a CUDA GPU unless allow_cpu (very slow).",
+      "inputSchema": {
+        "properties": {
+          "time": {
+            "description": "Valid time (ISO).",
+            "type": "string"
+          },
+          "region": {
+            "const": "taiwan",
+            "default": "taiwan",
+            "description": "Region with a trained model.",
+            "type": "string"
+          },
+          "source": {
+            "default": "arco",
+            "description": "Coarse input source.",
+            "enum": [
+              "arco",
+              "gfs"
+            ],
+            "type": "string"
+          },
+          "samples": {
+            "default": 1,
+            "description": "Diffusion samples.",
+            "type": "integer"
+          },
+          "allow_cpu": {
+            "default": false,
+            "description": "Run on the CPU when no GPU is present.",
+            "type": "boolean"
+          },
+          "name": {
+            "default": "corrdiff",
+            "description": "Name for the output.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "time"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "detect_blobs",
+      "title": "Detect Blobs",
+      "description": "TempestExtremes DetectBlobs then StitchBlobs on a gridded field: tag cells passing a threshold ('var,op,value,distance', e.g. 'ivt,>=,250,0' for atmospheric rivers or a Z500 anomaly for blocks), keep objects of at least min_area_km2, and link them in time with a minimum lifetime and overlap. derive_magnitude computes the field as |(a, b)| first (IVT from the two flux components). Writes the stitched object field (NetCDF). The server finds its TempestExtremes build itself (TEMPESTEXTREMES_BIN or PATH), which a shell may not see; when none is installed the call returns backend_unavailable.",
+      "inputSchema": {
+        "properties": {
+          "grid": {
+            "description": "Gridded NetCDF with the field (or its components).",
+            "type": "string"
+          },
+          "variable": {
+            "description": "Field to threshold (name to give a derived magnitude).",
+            "type": "string"
+          },
+          "threshold": {
+            "description": "TempestExtremes thresholdcmd, e.g. 'ivt,>=,250,0'.",
+            "type": "string"
+          },
+          "min_area_km2": {
+            "default": 0.0,
+            "description": "Smallest object kept, km².",
+            "type": "number"
+          },
+          "min_time": {
+            "default": "1",
+            "description": "Shortest lifetime, steps or with units (e.g. '5d', '24h').",
+            "type": "string"
+          },
+          "min_overlap_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Overlap with the previous step to continue an object, %."
+          },
+          "derive_magnitude": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "[a, b] to compute the field as |(a, b)|."
+          },
+          "regional": {
+            "default": true,
+            "description": "The grid is regional, not global.",
+            "type": "boolean"
+          },
+          "name": {
+            "default": "blobs",
+            "description": "Name for the output.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "grid",
+          "variable",
+          "threshold"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "stitch_blobs",
+      "title": "Stitch Blobs",
+      "description": "Re-run TempestExtremes StitchBlobs on an already tagged blob file with a different minimum lifetime or overlap, without detecting again.",
+      "inputSchema": {
+        "properties": {
+          "tagged": {
+            "description": "NetCDF with a binary_tag variable (DetectBlobs output).",
+            "type": "string"
+          },
+          "min_time": {
+            "default": "1",
+            "description": "Shortest lifetime.",
+            "type": "string"
+          },
+          "min_overlap_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Overlap with the previous step, %."
+          },
+          "regional": {
+            "default": true,
+            "description": "The grid is regional.",
+            "type": "boolean"
+          },
+          "name": {
+            "default": "stitched",
+            "description": "Name for the output.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "tagged"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "blob_stats",
+      "title": "Blob Statistics",
+      "description": "Per object and time: area, centroid, extent and the mean and maximum of chosen fields under the object (e.g. precipitation); per object: life, peak area and, given a region mask (e.g. coastal land), the first time it reaches the region (landfall) and the field summed over the region while it is there.",
+      "inputSchema": {
+        "properties": {
+          "objects": {
+            "description": "Stitched object NetCDF (object_id).",
+            "type": "string"
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "NetCDF holding fields to summarise under objects."
+          },
+          "variables": {
+            "default": [],
+            "description": "Field variables to summarise.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "NetCDF with a 0/1 region mask on the same grid."
+          },
+          "region_variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Mask variable (1 inside)."
+          },
+          "region_box": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Restrict the mask to this box."
+          },
+          "accumulate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Variable summed over the region while the object is there."
+          },
+          "scale": {
+            "default": 1.0,
+            "description": "Unit factor for the accumulated variable (1000 for m to mm).",
+            "type": "number"
+          },
+          "name": {
+            "default": "blob-stats",
+            "description": "Name for the outputs.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "objects"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "climate_index",
+      "title": "Climate Index",
+      "description": "ENSO (Niño 3.4 SST anomaly from a stated base period, ONI, and El Niño / La Niña phases by the ±0.5 °C five-season rule) or NAO (leading EOF of seasonal SLP anomalies over 20-80N, 90W-40E, positive with low pressure over Iceland), with the pattern for NAO.",
+      "inputSchema": {
+        "properties": {
+          "index": {
+            "description": "Which index.",
+            "enum": [
+              "enso",
+              "nao"
+            ],
+            "type": "string"
+          },
+          "grid": {
+            "description": "SST (ENSO) or SLP (NAO) NetCDF, monthly or finer.",
+            "type": "string"
+          },
+          "variable": {
+            "description": "Variable name.",
+            "type": "string"
+          },
+          "base_period": {
+            "default": [
+              1991,
+              2020
+            ],
+            "description": "[first_year, last_year] for the anomalies (ENSO).",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "season": {
+            "default": "DJF",
+            "description": "Season for the NAO (DJF, JFM, NDJFM, ...).",
+            "type": "string"
+          },
+          "name": {
+            "default": "index",
+            "description": "Name for the outputs.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "index",
+          "grid",
+          "variable"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "composite",
+      "title": "Composite By Phase",
+      "description": "Seasonal-mean anomaly composites of a field for the years in each phase of an index table (from climate_index), with Welch t-test p-values against the other years.",
+      "inputSchema": {
+        "properties": {
+          "grid": {
+            "description": "Field NetCDF (e.g. precipitation).",
+            "type": "string"
+          },
+          "variable": {
+            "description": "Field variable.",
+            "type": "string"
+          },
+          "index_table": {
+            "description": "Index table from climate_index.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Index kind.",
+            "enum": [
+              "enso",
+              "nao"
+            ],
+            "type": "string"
+          },
+          "season": {
+            "default": "DJF",
+            "description": "Season (DJF, JJA, ...).",
+            "type": "string"
+          },
+          "nao_threshold": {
+            "default": 1.0,
+            "description": "NAO phase threshold, standard deviations.",
+            "type": "number"
+          },
+          "name": {
+            "default": "composite",
+            "description": "Name for the output.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "grid",
+          "variable",
+          "index_table",
+          "kind"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "evaluate_run",
+      "title": "Evaluate Run",
+      "description": "Evaluate a climate or weather model run against a reference (ERA5) on a common grid: time-mean bias map, zonal-mean bias, monthly seasonal cycles per named region and their RMSE.",
+      "inputSchema": {
+        "properties": {
+          "run": {
+            "description": "Model output NetCDF/Zarr (or glob).",
+            "type": "string"
+          },
+          "reference": {
+            "description": "Reference NetCDF/Zarr.",
+            "type": "string"
+          },
+          "variable": {
+            "description": "Run variable.",
+            "type": "string"
+          },
+          "reference_variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Reference variable if named differently."
+          },
+          "regions": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "default": {
+              "global": [
+                -180,
+                180,
+                -90,
+                90
+              ]
+            },
+            "description": "{name: [lon_min, lon_max, lat_min, lat_max]}.",
+            "type": "object"
+          },
+          "grid_step": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Common grid step, degrees (default: the coarser grid)."
+          },
+          "name": {
+            "default": "evaluation",
+            "description": "Name for the outputs.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "run",
+          "reference",
+          "variable"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "cmip_change",
+      "title": "CMIP6 Change",
+      "description": "Regional change of a CMIP6 variable per model from the Pangeo cloud catalog (no key): future period minus historical period for one scenario, optionally for one season; per-model change, regional series and maps of change, multi-model mean and spread.",
+      "inputSchema": {
+        "properties": {
+          "models": {
+            "description": "CMIP6 source_ids.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "experiment": {
+            "description": "Scenario (ssp245, ssp585, ...).",
+            "type": "string"
+          },
+          "box": {
+            "description": "[lon_min, lon_max, lat_min, lat_max].",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "variable": {
+            "default": "tas",
+            "description": "CMIP6 variable_id (tas, tasmax, pr, ...).",
+            "type": "string"
+          },
+          "table": {
+            "default": "Amon",
+            "description": "table_id.",
+            "type": "string"
+          },
+          "member": {
+            "default": "r1i1p1f1",
+            "description": "member_id.",
+            "type": "string"
+          },
+          "historical": {
+            "default": [
+              1995,
+              2014
+            ],
+            "description": "[first, last] historical years.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "future": {
+            "default": [
+              2081,
+              2100
+            ],
+            "description": "[first, last] future years.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Season (JJA for summer), or the annual mean."
+          },
+          "name": {
+            "default": "cmip-change",
+            "description": "Name for the outputs.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "models",
+          "experiment",
+          "box"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "score",
+      "title": "Forecast Scores",
+      "description": "Score forecasts against a reference (for example ERA5, or an IFS forecast) by lead time over a region: cos-latitude weighted RMSE and bias, ACC against a climatology if given, and for ensembles fair CRPS and spread; optionally the error map at one lead time.",
+      "inputSchema": {
+        "properties": {
+          "forecast": {
+            "description": "Forecast NetCDF/Zarr with a lead dimension (and init time).",
+            "type": "string"
+          },
+          "reference": {
+            "description": "Reference NetCDF/Zarr with valid times.",
+            "type": "string"
+          },
+          "variable": {
+            "description": "Forecast variable.",
+            "type": "string"
+          },
+          "reference_variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Reference variable if named differently."
+          },
+          "box": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "[lon_min, lon_max, lat_min, lat_max] region."
+          },
+          "climatology": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Climatology NetCDF for ACC (dayofyear or fixed)."
+          },
+          "climatology_variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Variable in the climatology file."
+          },
+          "map_lead_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Lead time for the error map."
+          },
+          "model": {
+            "default": "forecast",
+            "description": "Label for this forecast (model name).",
+            "type": "string"
+          },
+          "name": {
+            "default": "scores",
+            "description": "Name for the outputs.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "forecast",
+          "reference",
+          "variable"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "station_fetch",
+      "title": "Fetch Stations",
+      "description": "Hourly station observations (2 m temperature, dew point, sea-level pressure) from NOAA GHCN-hourly, for stations named by ICAO code (e.g. LPPT), WMO id or GHCNh id, over a period; values with a failed quality code are removed and counted; no key.",
+      "inputSchema": {
+        "properties": {
+          "stations": {
+            "description": "GHCNh station ids, four-letter ICAO codes or WMO ids.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "start": {
+            "description": "Start date.",
+            "type": "string"
+          },
+          "end": {
+            "description": "End date.",
+            "type": "string"
+          },
+          "name": {
+            "default": "stations",
+            "description": "Name for the output.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "stations",
+          "start",
+          "end"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "station_verify",
+      "title": "Verify At Stations",
+      "description": "Forecast at each station (bilinear) against the nearest observation in time: pairs, and bias, RMSE and MAE by station and lead time. 'offset' converts units (e.g. -273.15 for K to °C).",
+      "inputSchema": {
+        "properties": {
+          "forecast": {
+            "description": "Forecast NetCDF/GRIB with a lead dimension.",
+            "type": "string"
+          },
+          "observations": {
+            "description": "Station table (station, time, latitude, longitude, value).",
+            "type": "string"
+          },
+          "variable": {
+            "description": "Forecast variable.",
+            "type": "string"
+          },
+          "observed": {
+            "description": "Observation column.",
+            "type": "string"
+          },
+          "offset": {
+            "default": 0.0,
+            "description": "Added to the forecast before comparing.",
+            "type": "number"
+          },
+          "tolerance_minutes": {
+            "default": 30,
+            "description": "Largest obs-forecast time gap, minutes.",
+            "type": "integer"
+          },
+          "name": {
+            "default": "station-verify",
+            "description": "Name for the outputs.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "forecast",
+          "observations",
+          "variable",
+          "observed"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "ibtracs_fetch",
+      "title": "Fetch Best Track",
+      "description": "Best track of a tropical cyclone from IBTrACS v04r01 (NOAA NCEI), by storm id (SID) or by name and season; subset 'last3years', 'ACTIVE' or a basin ('NA', 'WP', 'EP', 'NI', 'SI', 'SP', 'SA') to keep the download small. Times, positions, pressure and wind: the WMO agency's values, or JTWC's where the WMO agency has none (provisional tracks), with the agency of each row and both agencies' columns (WMO winds are 10-minute means, JTWC's 1-minute).",
+      "inputSchema": {
+        "properties": {
+          "subset": {
+            "default": "last3years",
+            "description": "IBTrACS file: last3years, ACTIVE, ALL or a basin code.",
+            "type": "string"
+          },
+          "storm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "IBTrACS SID."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Storm name."
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Season year."
+          },
+          "output_name": {
+            "default": "best-track",
+            "description": "Name for the output.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "track_score",
+      "title": "Track Errors",
+      "description": "Errors of forecast cyclone tracks (one or many models) against a best track: great-circle position error, central pressure and wind errors by model and lead time.",
+      "inputSchema": {
+        "properties": {
+          "forecasts": {
+            "description": "Forecast track tables (model, time, lead_hours, latitude, longitude[, mslp_hpa, wind_kt]).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "best_track": {
+            "description": "Best track table from ibtracs_fetch.",
+            "type": "string"
+          },
+          "keep_models": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only these models (the scientist's kept runs)."
+          },
+          "name": {
+            "default": "track-errors",
+            "description": "Name for the output.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Directory for outputs."
+          }
+        },
+        "required": [
+          "forecasts",
+          "best_track"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    }
+  ]
+}

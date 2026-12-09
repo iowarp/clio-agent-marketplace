@@ -1,0 +1,188 @@
+{
+  "plugin_version": "1.0.2",
+  "tools": [
+    {
+      "name": "grid_open",
+      "title": "Open Grid",
+      "description": "Open a 2-D gridded field (model bathymetry, land mask, topography) in an editor the person can draw on. Returns its shape, extent, value range and content hash, and the default output path for edits.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "A NetCDF file holding the 2-D grid.",
+            "type": "string"
+          },
+          "variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The 2-D variable; optional when the file has only one."
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "grid_edit",
+      "title": "Edit Grid",
+      "description": "Apply an ordered list of edits to a base grid and write the result beside it with an edit log (<output>.edits.json) recording the base hash, each edit with the cells it changed, and the result hash. The base file is never changed. The grid editor calls this for every change; undo is the same list without its last edit.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "A NetCDF file holding the 2-D grid.",
+            "type": "string"
+          },
+          "edits": {
+            "description": "Ordered edits, each {op, region?, note?, ...}. op 'set' takes value; 'clip' takes min and/or max and optionally wet ('positive', 'negative' or 'nonzero') to clip only wet cells; 'fill_enclosed' takes wet and land_value and turns wet cells not connected to the largest wet area into land. region is {box: [west, south, east, north]} or {points: [[lon, lat], ...]} (nearest cell each); without it the edit covers the grid.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Result path; default <name>.edited.nc beside the base."
+          },
+          "variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The 2-D variable; optional when the file has only one."
+          },
+          "expect_base_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Refuse if the base grid's hash differs (it was regenerated)."
+          }
+        },
+        "required": [
+          "path",
+          "edits"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "grid_replay",
+      "title": "Replay Grid Edits",
+      "description": "Apply a saved edit log to a grid, usually one regenerated after the edits were made. Edits are located by longitude and latitude, so they land on the same places; the result says whether the base grid is the logged one and, edit by edit, whether it changed the same number of cells.",
+      "inputSchema": {
+        "properties": {
+          "log": {
+            "description": "An <output>.edits.json edit log.",
+            "type": "string"
+          },
+          "path": {
+            "description": "A NetCDF file holding the 2-D grid.",
+            "type": "string"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Result path."
+          }
+        },
+        "required": [
+          "log",
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "grid_window",
+      "title": "Grid Window",
+      "description": "Values of a grid strided for display. Called by the grid editor.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "A NetCDF file holding the 2-D grid.",
+            "type": "string"
+          },
+          "variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The 2-D variable; optional when the file has only one."
+          },
+          "max_cells": {
+            "default": 384,
+            "description": "Cells per axis, at most 512.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    }
+  ]
+}
