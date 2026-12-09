@@ -42,7 +42,7 @@ elaborate layout recipe.
 A comment on a figure arrives as a "Review of ..." block: an overview with each
 mark labelled, a crop of each mark at twice its size, and a "Produced by" line
 naming the call and script that made the image. The crops show what the person
-means. The producing script or `run_code` cell is the source of the figure;
+means. The producing script or `run_python` cell is the source of the figure;
 running it again writes the figure to the same path, where `view_image` shows
 the new output. Each comment carries a label (S1, S2, ...). When the producer is
 unknown, the script that makes the figure is the thing to ask about; edited

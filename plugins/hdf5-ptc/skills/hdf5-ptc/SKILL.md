@@ -2,7 +2,7 @@
 name: hdf5-ptc
 title: HDF5 in scripts
 description: Use to explore or analyse HDF5 and NetCDF-4 files (.h5, .hdf5, .nc, .nc4), local or in a linked source - walking the structure, pricing a read before it moves data, computing statistics over slices, and writing subsets for charts, maps or 3D views.
-keywords: [hdf5, netcdf, h5, chunking, hyperslab, run_code, level:L1]
+keywords: [hdf5, netcdf, h5, chunking, hyperslab, run_python, level:L1]
 ---
 
 # HDF5 in scripts
@@ -23,7 +23,7 @@ until it is closed.
   read whole: a small box inside a large chunk still moves the chunk. A large or
   remote read's cost is worth knowing before it moves data, and selections that
   align with the chunks (fewer time steps, a step along an axis) cost less.
-- **Computing in a script.** Inside `run_code`, the `hdf5` binding returns real
+- **Computing in a script.** Inside `run_python`, the `hdf5` binding returns real
   NumPy arrays: `f = await hdf5.open(path)`, `a = await f.read(path, start=...,
   count=...)`. Loops over time steps or files there cost one model step for many
   reads. Called directly, `read` gives a summary only; `reduce` gives exact

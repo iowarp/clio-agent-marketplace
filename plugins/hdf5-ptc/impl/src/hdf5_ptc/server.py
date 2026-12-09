@@ -1,7 +1,7 @@
 """hdf5-ptc: HDF5 and NetCDF-4 files by handle, with cost before reading.
 
 Every tool answers twice: a short text for the model, and structured content for a
-``run_code`` script. ``read`` gives a script the whole array (``values="array"``) and the
+``run_python`` script. ``read`` gives a script the whole array (``values="array"``) and the
 model a summary, so a script computes on real data and the model's context holds only
 what it needs. ``selection_cost`` prices a read from the chunk index before any data
 moves, which matters when the file is in a linked source read by byte range.
@@ -398,7 +398,7 @@ def read(
         Literal["summary", "array"],
         Field(
             description="summary: statistics and the first values. array: the whole selection "
-            "as an array, for a run_code script only (hdf5.read in the kernel decodes it)."
+            "as an array, for a run_python script only (hdf5.read in the kernel decodes it)."
         ),
     ] = "summary",
     decode: Annotated[bool, Field(description="Apply CF packing; fill values become NaN.")] = True,
@@ -407,7 +407,7 @@ def read(
     if values == "array" and _caller(ctx).get("via") == "direct":
         refuse(
             "array_values_need_code_caller",
-            "a whole array is for a run_code script; called directly, use values='summary' "
+            "a whole array is for a run_python script; called directly, use values='summary' "
             "or reduce",
         )
     f = HANDLES.get(_owner(ctx), file)

@@ -46,7 +46,7 @@ skill in this plugin documents it and carries its scripts.
 
   `CLIO_UV` and `CLIO_PYTHON` are the uv and the Python CLIO brings with it, so this
   works on a computer with neither installed, and the notebook runs on the interpreter
-  `run_code` uses, with the same packages your scripts have. uv adds marimo in a layer
+  `run_python` uses, with the same packages your scripts have. uv adds marimo in a layer
   of CLIO's own cache; nothing is installed into the person's environments or into
   CLIO's. For a notebook with its own `# /// script` header, `--sandbox` in the
   `marimo edit` arguments makes marimo build the environment the header declares, with
@@ -58,7 +58,7 @@ skill in this plugin documents it and carries its scripts.
   `background=true` returns a task handle and leaves the server running. The server is
   up once `curl -sf http://127.0.0.1:PORT/health` answers (`/api/sessions` needs the
   token).
-- **The page** opens in the shared browser from `run_code`, with the token read from the
+- **The page** opens in the shared browser from `run_python`, with the token read from the
   file: `page = await browser.open(f"http://127.0.0.1:PORT/?access_token={token}")`.
   Opening the page is what starts the notebook's kernel session, and the person sees it
   in the Browser tab. Without the browser, the person can open that address themselves.

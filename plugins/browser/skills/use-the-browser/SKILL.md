@@ -1,7 +1,7 @@
 ---
 name: use-the-browser
 title: Use the browser
-description: Use to read, search or operate a website from a run_code script with the shared browser - paging through listings, filling forms, downloading files, or continuing on a page the person signed in to.
+description: Use to read, search or operate a website from a run_python script with the shared browser - paging through listings, filling forms, downloading files, or continuing on a page the person signed in to.
 keywords:
 - browser
 - web
@@ -13,7 +13,7 @@ keywords:
 
 # Use the browser
 
-The browser is reached from a `run_code` script through `browser`, with Playwright's
+The browser is reached from a `run_python` script through `browser`, with Playwright's
 names. Every page is shared with the person, who sees it live in the Browser tab and can
 click and type in it too. Pages belong to this conversation and stay open between
 scripts: `await browser.pages()` lists them and `await browser.page("p2")` returns one,

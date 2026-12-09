@@ -99,7 +99,7 @@ same report plus `page_kb` and `file_url`.
 
 ## Looking at it
 
-CLIO's browser opens the page from a `run_code` script once the scene is ready:
+CLIO's browser opens the page from a `run_python` script once the scene is ready:
 
 ```python
 url = "FILE_URL"
