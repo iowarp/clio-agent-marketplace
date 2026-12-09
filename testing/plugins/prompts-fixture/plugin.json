@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prompts-fixture",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Test plugin with an MCP server that offers prompts and deferred tools, for MCP prompts as commands and server summoning.",
   "author": {"name": "IoWarp Team"},
   "license": "BSD-3-Clause",
