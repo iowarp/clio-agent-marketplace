@@ -29,11 +29,13 @@ it. Without the `ndp` plugin there is no NDP catalog search or Endpoint
 connection; Attach > NDP and the NDP agent still are. Private selection
 configuration comes only from the setup UI.
 
-When an account needs sign-in, its returned `login_action` is the action of an
-ordinary A2UI Button; the active catalog gives the exact component shape. The
-person sees and clicks this control in the answer, and the existing private
-account flow opens. It never passes a credential to the agent. An action shown
-only in Activity is easy for the person to miss.
+When an account needs sign-in, show a `clio.connect-card.v1` in the answer with
+one item per provider `id`; the active catalog gives its shape. The card names
+the app, opens the existing private account flow when clicked, and shows when
+the account becomes connected, so the person sees the outcome without another
+turn. A bare Button with `login_action` opens the same flow but shows neither.
+It never passes a credential to the agent. An action shown only in Activity is
+easy for the person to miss.
 
 `connected_data_connect` attaches a remote source the person asked to attach. A
 URL alone is not a request to connect a source. A new connection passes through
