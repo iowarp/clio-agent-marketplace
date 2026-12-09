@@ -1,0 +1,298 @@
+{
+  "plugin_version": "1.0.1",
+  "tools": [
+    {
+      "name": "line_plot",
+      "title": "Line Plot",
+      "description": "Create a line plot from CSV or Excel data with customizable styling.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Absolute path to CSV or Excel file containing the data"
+          },
+          "x_column": {
+            "type": "string",
+            "description": "Column name for x-axis data (must exist in the dataset)"
+          },
+          "y_column": {
+            "type": "string",
+            "description": "Column name for y-axis data (must exist in the dataset)"
+          },
+          "title": {
+            "default": "Line Plot",
+            "type": "string",
+            "description": "Custom title for the plot (supports LaTeX formatting)"
+          },
+          "output_path": {
+            "default": "line_plot.png",
+            "type": "string",
+            "description": "Absolute path where the plot image will be saved (supports PNG, PDF, SVG)"
+          }
+        },
+        "required": [
+          "file_path",
+          "x_column",
+          "y_column"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "bar_plot",
+      "title": "Bar Plot",
+      "description": "Create a bar chart from CSV or Excel data with categorical grouping.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Absolute path to CSV or Excel file containing the data"
+          },
+          "x_column": {
+            "type": "string",
+            "description": "Column name for x-axis categories (categorical data)"
+          },
+          "y_column": {
+            "type": "string",
+            "description": "Column name for y-axis values (numerical data)"
+          },
+          "title": {
+            "default": "Bar Plot",
+            "type": "string",
+            "description": "Custom title for the plot (supports LaTeX formatting)"
+          },
+          "output_path": {
+            "default": "bar_plot.png",
+            "type": "string",
+            "description": "Absolute path where the plot image will be saved (supports PNG, PDF, SVG)"
+          }
+        },
+        "required": [
+          "file_path",
+          "x_column",
+          "y_column"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "scatter_plot",
+      "title": "Scatter Plot",
+      "description": "Create a scatter plot from CSV or Excel data for correlation analysis.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Absolute path to CSV or Excel file containing the data"
+          },
+          "x_column": {
+            "type": "string",
+            "description": "Column name for x-axis data (numerical data for correlation analysis)"
+          },
+          "y_column": {
+            "type": "string",
+            "description": "Column name for y-axis data (numerical data for correlation analysis)"
+          },
+          "title": {
+            "default": "Scatter Plot",
+            "type": "string",
+            "description": "Custom title for the plot (supports LaTeX formatting)"
+          },
+          "output_path": {
+            "default": "scatter_plot.png",
+            "type": "string",
+            "description": "Absolute path where the plot image will be saved (supports PNG, PDF, SVG)"
+          }
+        },
+        "required": [
+          "file_path",
+          "x_column",
+          "y_column"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "histogram_plot",
+      "title": "Histogram",
+      "description": "Create a histogram from CSV or Excel data showing value distribution.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Absolute path to CSV or Excel file containing the data"
+          },
+          "column": {
+            "type": "string",
+            "description": "Column name for histogram generation (numerical data)"
+          },
+          "bins": {
+            "default": 30,
+            "type": "integer",
+            "description": "Number of bins for histogram (affects granularity of distribution)"
+          },
+          "title": {
+            "default": "Histogram",
+            "type": "string",
+            "description": "Custom title for the plot (supports LaTeX formatting)"
+          },
+          "output_path": {
+            "default": "histogram.png",
+            "type": "string",
+            "description": "Absolute path where the plot image will be saved (supports PNG, PDF, SVG)"
+          }
+        },
+        "required": [
+          "file_path",
+          "column"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "heatmap_plot",
+      "title": "Heatmap",
+      "description": "Create a correlation heatmap from numeric columns in CSV or Excel data.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Absolute path to CSV or Excel file containing numerical data"
+          },
+          "title": {
+            "default": "Heatmap",
+            "type": "string",
+            "description": "Custom title for the plot (supports LaTeX formatting)"
+          },
+          "output_path": {
+            "default": "heatmap.png",
+            "type": "string",
+            "description": "Absolute path where the plot image will be saved (supports PNG, PDF, SVG)"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "plot_timeseries",
+      "title": "Timeseries Plot",
+      "description": "Create a multi-series line chart PNG from one or more y columns of a CSV or Excel file, auto-detecting a time, numeric, or categorical x axis.",
+      "inputSchema": {
+        "properties": {
+          "data_path": {
+            "type": "string",
+            "description": "Absolute path to a CSV or Excel file containing the data"
+          },
+          "x_column": {
+            "type": "string",
+            "description": "Column name for the x-axis (must exist in the dataset)"
+          },
+          "y_columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "One or more numeric y columns: a list, or a comma-separated string such as 'temp,pressure'."
+          },
+          "output_path": {
+            "default": "timeseries.png",
+            "type": "string",
+            "description": "Absolute path where the plot image will be saved (supports PNG, PDF, SVG)"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Custom title for the plot (defaults to the file name)"
+          },
+          "max_rows": {
+            "default": 2000,
+            "type": "integer",
+            "description": "Maximum number of leading rows to read and plot"
+          }
+        },
+        "required": [
+          "data_path",
+          "x_column",
+          "y_columns"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "data_info",
+      "title": "Describe Data",
+      "description": "Get schema, column types, and summary statistics for a CSV or Excel file.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Absolute path to CSV or Excel file"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    }
+  ]
+}
