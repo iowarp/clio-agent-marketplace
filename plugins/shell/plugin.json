@@ -10,5 +10,10 @@
   "keywords": [
     "shell",
     "execution"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Shell"
+    }
+  }
 }

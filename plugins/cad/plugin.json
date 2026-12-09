@@ -13,5 +13,10 @@
     "step",
     "stl",
     "geometry"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Parametric CAD"
+    }
+  }
 }

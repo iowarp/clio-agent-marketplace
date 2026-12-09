@@ -15,6 +15,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "HDF5 (Scripts)",
       "kernel_bindings": {
         "hdf5": {
           "source": "ai.iowarp.clio/kernel/hdf5.py",

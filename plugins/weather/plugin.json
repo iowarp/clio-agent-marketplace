@@ -14,5 +14,10 @@
     "ensemble",
     "era5",
     "ecmwf"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Weather and Climate"
+    }
+  }
 }

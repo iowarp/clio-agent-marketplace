@@ -12,5 +12,10 @@
     "onboarding",
     "data-quality",
     "provenance"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Data Onboarding"
+    }
+  }
 }

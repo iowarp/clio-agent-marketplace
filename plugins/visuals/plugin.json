@@ -13,5 +13,10 @@
     "dashboards",
     "diagrams",
     "3d"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Interactive Visuals"
+    }
+  }
 }

@@ -11,5 +11,10 @@
     "adios2",
     "bp5",
     "scientific-data"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "ADIOS2"
+    }
+  }
 }

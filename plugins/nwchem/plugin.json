@@ -12,5 +12,10 @@
     "nwchem",
     "dft",
     "spack"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "NWChem"
+    }
+  }
 }

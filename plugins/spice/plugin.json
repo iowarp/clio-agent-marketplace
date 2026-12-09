@@ -16,6 +16,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "SPICE",
       "follows": "spice",
       "connections": {
         "spice": "spice"

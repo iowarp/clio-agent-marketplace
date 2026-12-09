@@ -11,5 +11,10 @@
     "chemistry",
     "orca",
     "dft"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "ORCA"
+    }
+  }
 }

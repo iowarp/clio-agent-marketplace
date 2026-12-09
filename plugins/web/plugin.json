@@ -11,5 +11,10 @@
     "web",
     "search",
     "fetch"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Web Search"
+    }
+  }
 }

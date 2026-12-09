@@ -14,6 +14,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "Factorio",
       "requires": [
         "delegation",
         "science-log"

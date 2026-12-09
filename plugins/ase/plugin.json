@@ -16,6 +16,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "ASE",
       "follows": "ase",
       "connections": {
         "ase": "ase"

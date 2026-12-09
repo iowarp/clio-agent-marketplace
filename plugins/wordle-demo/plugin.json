@@ -12,5 +12,10 @@
     "game",
     "study",
     "demo"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Wordle Demo"
+    }
+  }
 }

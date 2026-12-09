@@ -11,5 +11,10 @@
     "fatigue",
     "fracture",
     "failure-analysis"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Fatigue and Failure"
+    }
+  }
 }

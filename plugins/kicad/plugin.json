@@ -15,6 +15,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "KiCad",
       "follows": "kicad",
       "connections": {
         "kicad": "kicad"

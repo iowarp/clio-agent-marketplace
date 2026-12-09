@@ -11,5 +11,10 @@
     "materials",
     "metallurgy",
     "microstructure"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Materials Science"
+    }
+  }
 }

@@ -10,5 +10,10 @@
   "keywords": [
     "plot",
     "figures"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Plotting"
+    }
+  }
 }
