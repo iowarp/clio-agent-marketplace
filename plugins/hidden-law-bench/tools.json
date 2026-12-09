@@ -1,0 +1,55 @@
+{
+  "plugin_version": "0.3.3",
+  "tools": [
+    {
+      "name": "apparatus",
+      "title": "Inspect the apparatus",
+      "description": "The bench: its controllable inputs with units and ranges, what is measured,\nand the stated measurement noise.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "measure",
+      "title": "Take apparatus readings",
+      "description": "Take readings at settings (every input, by name). One noisy reading of the\ntime for ten cycles per repeat. Out-of-range settings are an error.",
+      "inputSchema": {
+        "properties": {
+          "settings": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "repeats": {
+            "default": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "settings"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "history",
+      "title": "List recorded readings",
+      "description": "Every reading this study has taken, by branch.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    }
+  ]
+}

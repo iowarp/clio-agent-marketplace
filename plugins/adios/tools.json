@@ -1,0 +1,151 @@
+{
+  "plugin_version": "1.0.2",
+  "tools": [
+    {
+      "name": "list_bp5",
+      "title": "List BP5",
+      "description": "Lists all BP5 files in a given directory. The 'directory' parameter must be an absolute path.",
+      "inputSchema": {
+        "properties": {
+          "directory": {
+            "default": "data/",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "inspect_variables",
+      "title": "Inspect Variables",
+      "description": "Inspects variables in a BP5 file, returning type, shape, and steps. Optionally filters by variable name.",
+      "inputSchema": {
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "variable_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "filename"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "inspect_variables_at_step",
+      "title": "Inspect Step Variables",
+      "description": "Inspects a specific variable at a given step in a BP5 file. All parameters are required.",
+      "inputSchema": {
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "variable_name": {
+            "type": "string"
+          },
+          "step": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename",
+          "variable_name",
+          "step"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "inspect_attributes",
+      "title": "Inspect Attributes",
+      "description": "Reads global or variable-specific attributes from a BP5 file. The 'variable_name' is optional.",
+      "inputSchema": {
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "variable_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "filename"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "read_variable_at_step",
+      "title": "Read Step Variable",
+      "description": "Reads a named variable at a specific step from a BP5 file. All parameters are required.",
+      "inputSchema": {
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "variable_name": {
+            "type": "string"
+          },
+          "target_step": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename",
+          "variable_name",
+          "target_step"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    }
+  ]
+}

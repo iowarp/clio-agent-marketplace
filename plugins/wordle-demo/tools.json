@@ -1,0 +1,78 @@
+{
+  "plugin_version": "0.2.3",
+  "tools": [
+    {
+      "name": "word_list",
+      "title": "List valid words",
+      "description": "Every valid guess (five-letter words). Answers come from this list; which\nwords are answers is hidden.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "new_game",
+      "title": "Start a Wordle game",
+      "description": "Start a game. The same seed always gives the same answer. Returns its id.",
+      "inputSchema": {
+        "properties": {
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "guess",
+      "title": "Submit a word guess",
+      "description": "Guess a word in a game: per-letter feedback (correct, present, absent) and\nturns left. A wrong-length or unknown word is an error that costs no turn.",
+      "inputSchema": {
+        "properties": {
+          "game_id": {
+            "type": "string"
+          },
+          "word": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "game_id",
+          "word"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "game_state",
+      "title": "Check game state",
+      "description": "A game's guesses, feedback and status (solved, failed or playing).",
+      "inputSchema": {
+        "properties": {
+          "game_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "game_id"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    }
+  ]
+}
