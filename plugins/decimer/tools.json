@@ -1,0 +1,85 @@
+{
+  "plugin_version": "1.0.2",
+  "tools": [
+    {
+      "name": "image_to_smiles",
+      "title": "Image to SMILES",
+      "description": "Read the chemical structure drawn in an image (PNG, JPEG, GIF, TIFF, BMP, WEBP; one molecule) into a SMILES string with DECIMER, then check it with RDKit: valid or not, canonical SMILES, formula, molecular weight (g/mol), stereo centres, InChIKey, and the model's per-token confidence. An invalid SMILES is still returned as the model wrote it. hand_drawn=true uses DECIMER's model for sketches. The result is a model's reading and must be checked against the image.",
+      "inputSchema": {
+        "properties": {
+          "image_path": {
+            "description": "Path of the image of one structure.",
+            "type": "string"
+          },
+          "hand_drawn": {
+            "default": false,
+            "description": "True for a hand-drawn sketch, false for a printed drawing.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "image_path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "crop_image",
+      "title": "Crop Image",
+      "description": "Cut a rectangle out of an image (for example one structure from a paper's figure) and save it as PNG under output_dir/chemistry/decimer/. box is [left, top, right, bottom] in pixels from the top-left corner, or as fractions of the width and height with unit='fraction'. Returns the new image's path.",
+      "inputSchema": {
+        "properties": {
+          "image_path": {
+            "description": "Path of the image to crop.",
+            "type": "string"
+          },
+          "box": {
+            "description": "[left, top, right, bottom].",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          },
+          "unit": {
+            "default": "pixel",
+            "description": "'pixel' (default) or 'fraction'.",
+            "type": "string"
+          },
+          "output_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Folder for the crop; default $CLIO_KIT_ARTIFACTS or the cwd."
+          }
+        },
+        "required": [
+          "image_path",
+          "box"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    }
+  ]
+}
