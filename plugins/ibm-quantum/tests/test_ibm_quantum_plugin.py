@@ -28,7 +28,7 @@ RETIRED = {
     "setup_ibm_quantum_account_tool", "ai_routing", "hybrid_ai_transpile",
 }
 #: CLIO tools and the view's app tools the skills may name.
-OTHERS = {"offer_plugin", "create_a2ui_surface", "capture_a2ui_surface", "run_code", "load_skill",
+OTHERS = {"offer_plugin", "create_a2ui_surface", "capture_a2ui_surface", "run_python", "load_skill",
           "focus", "show_jobs"}
 
 

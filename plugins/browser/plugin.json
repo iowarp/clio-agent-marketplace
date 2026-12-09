@@ -2,10 +2,10 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "browser",
   "version": "1.0.2",
-  "description": "A web browser the agent drives from Python in run_code and the person sees live: pages shared with the person, sites granted per host, sign-ins kept in the profile.",
+  "description": "A web browser the agent drives from Python in run_python and the person sees live: pages shared with the person, sites granted per host, sign-ins kept in the profile.",
   "author": {"name": "IoWarp Team"},
   "license": "BSD-3-Clause",
-  "keywords": ["browser", "web", "pages", "playwright", "run_code"],
+  "keywords": ["browser", "web", "pages", "playwright", "run_python"],
   "extensions": {
     "ai.iowarp.clio": {
       "kernel_bindings": {
