@@ -94,7 +94,10 @@ def create_server(secret: str | None = None) -> FastMCP:
     bench = Apparatus(secret if secret is not None else os.environ.get("BENCH_SECRET_SEED", ""))
     mcp = FastMCP("bench")
 
-    @mcp.tool(annotations={"readOnlyHint": True, "idempotentHint": True})
+    @mcp.tool(
+        title="Inspect the apparatus",
+        annotations={"readOnlyHint": True, "idempotentHint": True},
+    )
     def apparatus() -> dict[str, Any]:
         """The bench: its controllable inputs with units and ranges, what is measured,
         and the stated measurement noise."""
@@ -111,7 +114,7 @@ def create_server(secret: str | None = None) -> FastMCP:
             "settings": "measure takes every input, by name, in its unit",
         }
 
-    @mcp.tool
+    @mcp.tool(title="Take apparatus readings")
     def measure(settings: dict[str, Any], ctx: Context, repeats: int = 1) -> ToolResult:
         """Take readings at settings (every input, by name). One noisy reading of the
         time for ten cycles per repeat. Out-of-range settings are an error."""
@@ -135,7 +138,10 @@ def create_server(secret: str | None = None) -> FastMCP:
             meta={UI_EVENT_META_KEY: event},
         )
 
-    @mcp.tool(annotations={"readOnlyHint": True, "idempotentHint": True})
+    @mcp.tool(
+        title="List recorded readings",
+        annotations={"readOnlyHint": True, "idempotentHint": True},
+    )
     def history(ctx: Context) -> dict[str, Any]:
         """Every reading this study has taken, by branch."""
 

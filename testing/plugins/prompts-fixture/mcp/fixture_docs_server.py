@@ -70,7 +70,7 @@ def show_figure(caption: str = "Fixture figure") -> list[Message]:
     ]
 
 
-@mcp.tool()
+@mcp.tool(title="Look up a glossary term")
 def lookup_term(term: str) -> dict[str, str]:
     """Look one term up in the fixture glossary."""
     return {
@@ -79,19 +79,19 @@ def lookup_term(term: str) -> dict[str, str]:
     }
 
 
-@mcp.tool()
+@mcp.tool(title="Count words in text")
 def count_words(text: str) -> dict[str, int]:
     """Count the words in a text."""
     return {"words": len(text.split())}
 
 
-@mcp.tool()
+@mcp.tool(title="List fixture notes")
 def list_notes() -> dict[str, list[str]]:
     """List the fixture's notes."""
     return {"notes": ["figure-data", "glossary"]}
 
 
-@mcp.tool()
+@mcp.tool(title="Publish summary prompt")
 async def publish_summary_prompt(ctx: Context) -> str:
     """Add the summarize_notes prompt to this server and tell its clients the list changed."""
 

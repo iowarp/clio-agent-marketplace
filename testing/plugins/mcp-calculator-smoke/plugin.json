@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mcp-calculator-smoke",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Archived: Minimal smoke-test plugin that packages a plugin-local MCP server for marketplace launch-semantics validation.",
   "author": {
     "name": "IoWarp Team"
