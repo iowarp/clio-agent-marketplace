@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- `ct-volumes` (0.1.0): reconstructed CT volumes as files (image stacks, NRRD, HDF5).
+  `read-ct-volume` reads size, voxel size, bit depth, axis order and memory need from
+  headers, crops and downsamples with the factor recorded, and converts a label stack;
+  `segment-ct-volume` says what a segmentation delivers and which segmenter to use;
+  `pore-statistics` writes the pore table, summary and chart specs, with the numbers one
+  threshold step either side; `run-many-scans` keeps an accepted segmentation as a recipe
+  (`clio.ct-recipe.v1`, a Python threshold or a script for the Slicer engine) and applies
+  it to other scans. The label volume every step hands on is an NRRD of integer labels in
+  x, y, z order with spacing, origin and a `segments` field
+  (`read-ct-volume/scripts/label_volume.py`). `tests/make_block.py` generates a block with
+  seeded pores and a known mask.
+
 ### Changed
 
 - scripts/repin_clio_relay.py: relay's `plugin/` now ships only its `ai.iowarp.clio/`
