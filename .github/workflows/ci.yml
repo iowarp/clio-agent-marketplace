@@ -68,7 +68,9 @@ jobs:
     # subagent contracts, bundled skill scripts and eval tooling. They need
     # clio-agent (which brings clio-schemas) plus the scientific packages the
     # skill scripts use (h5py, adios2 and netCDF4 for the format conversion
-    # and Morphorm checks, which otherwise skip).
+    # and Morphorm checks; pynrrd, scipy, scikit-image, tifffile, pillow, zarr,
+    # xarray, psutil, matplotlib and pytetwild for the CT, meshing, mesh-view and
+    # small-solve scripts; all of which otherwise skip).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -89,6 +91,9 @@ jobs:
             --with "clio-agent @ git+https://github.com/iowarp/clio-agent@${{ env.CLIO_AGENT_REF }}" \
             --with "numpy>=1.24" --with "jsonschema>=4.18" --with pyarrow --with trimesh \
             --with h5py --with adios2 --with netCDF4 \
+            --with pynrrd --with scipy --with scikit-image --with tifffile --with pillow \
+            --with "zarr>=3" --with xarray --with psutil --with matplotlib \
+            --with "pytetwild==0.4.2" \
             --with pytest \
             pytest plugins/*/tests -v
 
