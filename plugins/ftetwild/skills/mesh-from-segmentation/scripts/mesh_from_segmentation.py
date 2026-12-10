@@ -39,6 +39,7 @@ import base64
 import json
 import os
 import sys
+import tempfile
 import time
 import types
 
@@ -140,6 +141,9 @@ def _tetrahedralize(vertices, faces, **options):
     optional accessor, although the NumPy call used here needs none of it.
     When PyVista is absent an empty stand-in module satisfies that import
     (the accessor then registers nothing) and is removed again.
+
+    fTetWild writes a scratch surface file into the working directory, so the
+    call runs in a temporary one.
     """
 
     stand_in = False
@@ -153,7 +157,13 @@ def _tetrahedralize(vertices, faces, **options):
     finally:
         if stand_in:
             sys.modules.pop("pyvista", None)
-    return pytetwild.tetrahedralize(vertices, faces, **options)
+    here = os.getcwd()
+    with tempfile.TemporaryDirectory() as scratch:
+        os.chdir(scratch)
+        try:
+            return pytetwild.tetrahedralize(vertices, faces, **options)
+        finally:
+            os.chdir(here)
 
 
 def signed_volumes(points, tets):

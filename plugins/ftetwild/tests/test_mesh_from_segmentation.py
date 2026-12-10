@@ -92,7 +92,9 @@ def meshed(tmp_path_factory):
         pytest.skip("pytetwild is not installed")
     folder = tmp_path_factory.mktemp("mesh")
     truth = make_block.write_block(folder, 64, 1, 0.02)
+    before = set(os.listdir())
     report, code = mesher.mesh_labels(folder / "truth.nrrd", folder / "out")
+    assert set(os.listdir()) == before, "the mesher leaves nothing in the working directory"
     return folder, truth, report, code
 
 
