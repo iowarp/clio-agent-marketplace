@@ -23,6 +23,9 @@
   in the printed metadata; a cells export carries `X`, `Y` and `Z` cell fields (each
   element's centre), so a cut is a threshold. `--stage` defaults to `baseline`. The skill
   covers showing the load case before any solve and proposing a simple one.
+- `fea-methods` 0.7.0: `image-based-fe`, for a mesh built from a segmented image: element
+  size against voxel size, checking the mesh against the segmentation by volume and cavity
+  count, and what a mesher's surface tolerance can change. It names no program.
 
 ### Changed
 
