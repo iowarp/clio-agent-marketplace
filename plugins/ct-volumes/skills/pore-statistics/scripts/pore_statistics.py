@@ -120,6 +120,39 @@ def _surface_area(mask: np.ndarray, spacing) -> float:
     return float(measure.mesh_surface_area(verts, faces))
 
 
+#: Largest neighbourhood, in voxels, searched for the part's surface around one pore.
+DEPTH_SEARCH_VOXELS = 2**27
+
+
+def _depth_to_surface(part, labels, label, box, spacing) -> tuple[float, bool]:
+    """Smallest distance from a pore to the part's surface, and whether it is exact.
+
+    The distance is taken in a neighbourhood of the pore that doubles until the
+    surface found is nearer than the neighbourhood's margin (then no nearer
+    surface can lie outside it) or the neighbourhood is the whole scan. Past
+    ``DEPTH_SEARCH_VOXELS`` the margin reached is returned as a lower bound.
+    """
+
+    from scipy import ndimage  # noqa: PLC0415
+
+    margin = 8
+    smallest = float(np.min(spacing))
+    while True:
+        low = [max(0, box[a].start - margin) for a in range(3)]
+        high = [min(part.shape[a], box[a].stop + margin) for a in range(3)]
+        around = tuple(slice(low[a], high[a]) for a in range(3))
+        whole = all(low[a] == 0 and high[a] == part.shape[a] for a in range(3))
+        crop = part[around]
+        if not crop.all():
+            depth = ndimage.distance_transform_edt(crop, sampling=spacing)
+            value = float(depth[labels[around] == label].min())
+            if whole or value <= margin * smallest:
+                return value, True
+        if whole or crop.size * 8 > DEPTH_SEARCH_VOXELS:
+            return margin * smallest, False
+        margin *= 2
+
+
 def measure_pores(
     void,
     spacing,
@@ -144,20 +177,26 @@ def measure_pores(
     origin = np.asarray(origin, dtype=float)
     voxel = float(spacing.prod())
     part, pores, outside = split_classes(void, material, close_surface)
+    outside_voxels = int(outside.sum())
+    del outside
     part_voxels = int(part.sum())
     pore_voxels = int(pores.sum())
-    labels, count = ndimage.label(pores, _structure(connectivity))
-    sizes = np.bincount(labels.ravel(), minlength=count + 1)[1:]
+    labels, count = ndimage.label(pores, _structure(connectivity), output=np.int32)
+    # Every per-pore number is taken inside the pore's own box, so the memory
+    # needed stays near the volume's own size however large the scan is.
+    boxes = ndimage.find_objects(labels)
+    sizes = np.zeros(count, dtype=np.int64)
+    centres_all = np.zeros((count, 3), dtype=float)
+    for index, box in enumerate(boxes):
+        where = np.nonzero(labels[box] == index + 1)
+        sizes[index] = len(where[0])
+        centres_all[index] = [where[axis].mean() + box[axis].start for axis in range(3)]
     keep = np.flatnonzero(sizes >= max(1, int(min_voxels))) + 1
     rows: list[dict] = []
+    lower_bounds = 0
     if len(keep):
-        centres = np.asarray(ndimage.center_of_mass(pores, labels, keep)).reshape(-1, 3)
-        centres_mm = origin + centres * spacing
-        boxes = ndimage.find_objects(labels)
-        if shape:
-            depth = ndimage.distance_transform_edt(part, sampling=spacing).astype(np.float32)
-            to_surface = np.atleast_1d(ndimage.minimum(depth, labels, keep))
-            del depth
+        centres_mm = origin + centres_all[keep - 1] * spacing
+        surface_in_scan = shape and not bool(part.all())
         if len(keep) > 1:
             distance, _ = cKDTree(centres_mm).query(centres_mm, k=2)
             nearest = distance[:, 1]
@@ -189,7 +228,10 @@ def measure_pores(
                 entry["sphericity"] = (
                     math.pi ** (1.0 / 3.0) * (6.0 * volume) ** (2.0 / 3.0) / area if area else None
                 )
-                entry["distance_to_surface_mm"] = float(to_surface[row])
+                if surface_in_scan:
+                    depth, certain = _depth_to_surface(part, labels, label, box, spacing)
+                    entry["distance_to_surface_mm"] = depth
+                    lower_bounds += 0 if certain else 1
             rows.append(entry)
     diameters = np.asarray([r["equivalent_diameter_mm"] for r in rows], dtype=float)
     part_volume = part_voxels * voxel
@@ -200,7 +242,7 @@ def measure_pores(
         "material_volume_mm3": (part_voxels - pore_voxels) * voxel,
         "part_voxels": part_voxels,
         "closed_pore_voxels": pore_voxels,
-        "outside_void_voxels": int(outside.sum()),
+        "outside_void_voxels": outside_voxels,
         "pore_count": len(rows),
         "pores_below_min_voxels": int(count - len(keep)),
         "equivalent_diameter_mm": _spread(diameters),
@@ -212,7 +254,22 @@ def measure_pores(
             np.asarray([r["sphericity"] for r in rows if r["sphericity"] is not None])
         )
         summary["distance_to_surface_mm"] = _spread(
-            np.asarray([r["distance_to_surface_mm"] for r in rows], dtype=float)
+            np.asarray(
+                [
+                    r["distance_to_surface_mm"]
+                    for r in rows
+                    if r["distance_to_surface_mm"] is not None
+                ],
+                dtype=float,
+            )
+        )
+        summary["distance_to_surface_note"] = (
+            None
+            if not rows or (surface_in_scan and not lower_bounds)
+            else "the part fills the scan, so its surface is not in it"
+            if not surface_in_scan
+            else "%d pores lie deeper than the largest neighbourhood searched; their distance "
+            "is a lower bound" % lower_bounds
         )
     return rows, summary
 
@@ -267,9 +324,14 @@ def threshold_sensitivity(grey, spacing, threshold, step=None, void_is="dark", *
     void = at_threshold(grey, threshold, void_is)
     step_from = "given"
     if step is None:
-        contrast = abs(float(grey[~void].mean()) - float(grey[void].mean())) if void.any() else 0.0
+        contrast = (
+            abs(float(grey.mean(where=~void)) - float(grey.mean(where=void)))
+            if void.any() and not void.all()
+            else 0.0
+        )
         step = 0.05 * contrast
         step_from = "5% of the grey-value contrast between the two classes at the threshold"
+    del void
     rows = []
     for value in (threshold - step, threshold, threshold + step):
         _, summary = measure_pores(
@@ -446,14 +508,13 @@ def run(
         **summary,
     }
     if grey_path and threshold is not None:
+        shape, spacing = volume.data.shape, volume.spacing
+        del volume, void, material  # the grey volume takes their place in memory
         grey = label_volume.read_volume(grey_path)
-        if grey.data.shape != volume.data.shape:
-            raise ValueError(
-                "the grey volume is %s and the labels are %s"
-                % (grey.data.shape, volume.data.shape)
-            )
+        if grey.data.shape != shape:
+            raise ValueError("the grey volume is %s and the labels are %s" % (grey.data.shape, shape))
         summary["threshold_sensitivity"] = threshold_sensitivity(
-            grey.data, volume.spacing, threshold, step, void_is, **options
+            grey.data, spacing, threshold, step, void_is, **options
         )
     return write_outputs(out_dir, rows, summary)
 

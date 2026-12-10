@@ -34,6 +34,28 @@ With the label volume go the facts that make it repeatable: the threshold or
 other values used, in the scan's grey units, and any crop or downsample
 factor. `run-many-scans` keeps them as a recipe.
 
+## Where a threshold goes
+
+A scan blurs every surface over a few voxels, so the grey value climbs from
+the void level to the material level across the edge and passes half-way
+between them at the surface itself. That is why the usual threshold for
+measuring volume is the half-way value between the two levels (the "ISO-50"
+surface of CT metrology): read the void level and the material level from the
+histogram's two peaks, or from the mean grey value inside a clear pore and in
+clear material, and take the middle.
+
+- A value nearer the void level shrinks every pore, and one nearer the
+  material level grows them. The effect is largest on small pores, whose
+  volume is mostly edge. `pore-statistics` reports how much the void fraction
+  moves for a step either side; say that with the number.
+- Otsu's method needs no peaks and is a fair first look, but it weighs the
+  classes by their size. When pores are a small share of the voxels it sits
+  nearer the void level than half-way, and the void comes out too small.
+- A pore only a few voxels across never reaches the void level in the scan,
+  so no threshold finds it reliably. Report the smallest pore size the count
+  can be trusted for, from the voxel size, and do not read the count of
+  pores below it as a result.
+
 ## Which segmenter
 
 Use the one the person names. Otherwise choose from what this conversation

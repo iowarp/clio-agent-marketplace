@@ -263,6 +263,27 @@ def test_a_pore_open_to_the_air_is_reported_outside_until_the_surface_is_closed(
     assert closed["pore_count"] == 2 and closed["closed_pore_voxels"] == 64 + 16
 
 
+def test_the_depth_of_a_pore_is_found_near_it_and_is_exact() -> None:
+    void = np.zeros((80, 80, 80), dtype=bool)
+    void[:4], void[-4:], void[:, :4], void[:, -4:], void[:, :, :4], void[:, :, -4:] = (True,) * 6
+    void[8:11, 40:43, 40:43] = True  # four voxels of metal between it and the air
+    void[38:42, 38:42, 38:42] = True  # deeper than the first neighbourhood searched
+    rows, summary = pore_statistics.measure_pores(void, (0.5, 0.5, 0.5))
+    depths = sorted(row["distance_to_surface_mm"] for row in rows)
+    assert depths == [2.5, 17.5] and summary["distance_to_surface_note"] is None
+    assert [row["voxels"] for row in rows] == [27, 64]
+    assert rows[1]["x_mm"] == pytest.approx(39.5 * 0.5)
+
+
+def test_a_part_that_fills_the_scan_has_no_surface_to_measure_to() -> None:
+    void = np.zeros((20, 20, 20), dtype=bool)
+    void[8:10, 8:10, 8:10] = True
+    rows, summary = pore_statistics.measure_pores(void, (1, 1, 1))
+    assert rows[0]["distance_to_surface_mm"] is None and rows[0]["voxels"] == 8
+    assert "not in it" in summary["distance_to_surface_note"]
+    assert summary["distance_to_surface_mm"] is None
+
+
 def test_a_missing_void_segment_names_the_segments_that_exist(tmp_path: Path) -> None:
     labels = np.ones((4, 4, 4), dtype=np.uint8)
     label_volume.write_label_volume(tmp_path / "l.nrrd", labels, (1, 1, 1), segments={1: "pores"})

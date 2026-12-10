@@ -151,6 +151,9 @@ def apply_to_scan(recipe: dict, scan: str, folder: str, runner: str | None) -> d
         else:
             grey_path = os.path.join(folder, "grey.nrrd")
             label_volume.write_volume(grey_path, grey, spacing, origin)
+        # The statistics read the label volume back; holding the scan too would
+        # double the memory a large scan needs.
+        del grey, void
     else:
         script = os.path.join(folder, "segment.py")
         with open(script, "w") as handle:

@@ -28,8 +28,12 @@ the person paints is there for the next script to read.
    on with the alternatives and let the person decide.
 3. **Propose a threshold from the histogram.** A script reads the grey values
    and returns a histogram (`slicer-segmentation` shows how). Two separated
-   peaks, material and void, put the proposal in the valley between them;
-   Otsu's method on the histogram counts is a sound default for where. Say
+   peaks, material and void, put the proposal between them. For a volume
+   measurement the usual choice is the value half-way between the two peaks'
+   grey levels: a blurred edge passes through half-way where the real surface
+   is. Otsu's method on the histogram counts finds the valley without knowing
+   the peaks, but when pores are a small share of the voxels it lands nearer
+   the void peak and under-counts them (`segment-ct-volume` says more). Say
    the value, in the scan's grey units, and why: where the peaks are and how
    deep the valley is. A single broad peak means the threshold is a weak
    criterion for this scan; say that too.
