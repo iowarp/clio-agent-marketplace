@@ -8,95 +8,67 @@ keywords:
 ---
 
 Scientists read FEA output by looking at it: turning the part, coloring it by a
-result, hovering to read a value, cutting it open. This skill turns Abaqus and
-Tosca files into meshes the CLIO 3D viewport shows, and into PNG figures for
-reports. It does not run Abaqus; it starts from files a run already wrote.
+result, hovering to read a value, cutting it open. This skill reads Abaqus
+results out of an ODB. The file it writes, the view that shows it and the
+report figures are the `fe-mesh-view` skill's (in `visuals`), which also
+exports an `.inp` mesh with its load case and a Tosca STL without Abaqus. This
+skill does not run Abaqus; it starts from files a run already wrote.
 
 ## The files and how to run them
 
-Resolve this skill's directory as `SKILL_ROOT`. `scripts/` holds three tools
-that stay side by side:
+Two skills hold the scripts. `SKILL_ROOT` is this skill's directory, and
+`MESH_VIEW_ROOT` is the `fe-mesh-view` skill's directory (`load_skill` reports
+each skill's own path):
 
-| Script | Runs in | Reads |
-| --- | --- | --- |
-| `odb_to_glb.py` | `abaqus python` (Abaqus 2024 or newer, Python 3) | an ODB: mesh, S (von Mises), U, PEEQ, Tosca density, one or all frames |
-| `fea_glb.py` | `uv run` with numpy | a flattened `.inp` mesh, a Tosca STL, or another `.glb` to project from |
-| `render_view.py` | `uv run` with numpy and matplotlib | a `.glb`, to draw a report figure |
+| Script | Where | Runs in | Reads |
+| --- | --- | --- | --- |
+| `odb_to_glb.py` | `SKILL_ROOT/scripts` | `abaqus python` (Abaqus 2024 or newer, Python 3) | an ODB: mesh, S (von Mises), U, PEEQ, Tosca density, one or all frames |
+| `fea_glb.py` | `MESH_VIEW_ROOT/scripts` | `uv run` with numpy | a flat `.inp` mesh and its load case, a Tosca STL, or another `.glb` to project from |
+| `render_view.py` | `MESH_VIEW_ROOT/scripts` | `uv run` with numpy and matplotlib | a `.glb`, to draw a report figure |
 
-The two plain-Python tools run through uv's shared cached environment rather
-than a `.venv` inside the installed skill or plugin directory:
+`odb_to_glb.py` needs Abaqus's own interpreter, which brings its own numpy. It
+writes the file through `fea_glb.py`, whose path it takes as `--exporter`:
 
 ```text
-uv run --no-project --with "numpy>=1.24" python "SKILL_ROOT/scripts/fea_glb.py" ARGS
-uv run --no-project --with "numpy>=1.24" --with "matplotlib>=3.8" python "SKILL_ROOT/scripts/render_view.py" ARGS
+abaqus python "SKILL_ROOT/scripts/odb_to_glb.py" Job.odb -o job.glb --stage baseline --exporter "MESH_VIEW_ROOT/scripts/fea_glb.py"
 ```
 
-`odb_to_glb.py` needs Abaqus's own interpreter, which brings its own numpy:
-`abaqus python "SKILL_ROOT/scripts/odb_to_glb.py" ARGS`. It imports
-`fea_glb.py` from its own directory, so when the ODB lives on another machine
-(a cluster login node), copy both files there together and run it next to the
-ODB; bring back only the `.glb`.
+When the ODB lives on another machine (a cluster login node), copy
+`odb_to_glb.py` and `fea_glb.py` there, run it next to the ODB with
+`--exporter` pointing at the copy, and bring back only the `.glb`.
 
-All three share one format, `clio.fea-mesh.v1`: a glTF binary with the mesh,
-node and cell fields, and optional frames (increments, design cycles). Every
-command prints the file's metadata, including each field's `min`/`max`; that
-output is the only source for the numbers next to a view.
-`fea_glb.py info FILE.glb` prints it again later.
+The file format is `clio.fea-mesh.v1`: a glTF binary with the mesh, node and
+cell fields, and optional frames (increments, design cycles). The command
+prints the file's metadata, including each field's `min`/`max`; that output is
+the only source for the numbers next to a view.
 
 ## Choose the export
 
-- **A part or a result to look at**: a surface export, the outer faces only,
-  small and smooth. `odb_to_glb.py Job.odb -o job.glb --stage baseline`, or
-  `fea_glb.py inp model.inp -o model.glb --stage baseline` for geometry
-  without results. Hierarchical `.inp` files (with
-  `*Part`/`*Instance`) go through the ODB instead; `fea_glb.py` refuses them.
+- **A result to look at**: a surface export, the outer faces only, small and
+  smooth: `odb_to_glb.py Job.odb -o job.glb --stage baseline --exporter ...`.
+  Geometry without results comes straight from the `.inp` through
+  `fe-mesh-view`. Hierarchical `.inp` files (with `*Part`/`*Instance`) go
+  through the ODB instead; `fea_glb.py` refuses them.
 - **Something to threshold or look inside**: a cells export (`--cells`), which
   keeps every element face so the viewer can hide elements by a cell field and
-  rebuild the surface. Larger; use it when the scientist will filter.
+  rebuild the surface. It also carries each element's centre as `X`, `Y` and
+  `Z`, so a cut is a threshold on one of them. Larger; use it when the
+  scientist will filter.
 - **A quantity over increments or cycles**: add `--frames all` (and
   `--frame-label Increment` or `Cycle`). The viewer's `frame` then steps
   through them.
-- **A smoothed surface with results on it**: `fea_glb.py stl surface.stl -o
-  out.glb --stage optimized --project-from fe.glb` carries node fields from
-  the FE export onto the STL by nearest surface node.
+- **A Tosca design**: `--iso ISO_VALUE` keeps the elements at or above that
+  density in a surface export, the stress source `fe-mesh-view` projects onto
+  Tosca's smoothed STL.
 
-## Show it
+## Show it, and report figures
 
-Register each `.glb` as an artifact and use the returned `artifact://` id.
-For a general view, build a `clio.mesh-viewport.v1` surface from the
-clio-workspace catalog (its catalog skill has the property reference):
-
-- `field` picks the coloring (`S_MISES` in MPa, `U_MAG` in mm, `PEEQ`,
-  `DENSITY` from 0 to 1), and
-  `showField` bound to a `CheckBox` toggles it.
-- `thresholdField` with `thresholdMin`/`thresholdMax`, bound to
-  `clio.slider.v1` sliders (they take a `step` and a typed value; the Basic
-  `Slider` only moves in whole numbers), keeps only the cells in range.
-- `frame`, bound to a `clio.slider.v1` with `step: 1`, steps through frames.
-- Views that share a `syncGroup` orbit together and share one color scale,
-  which is what makes two compared views read on one scale.
-
-`visualize-topology-optimization` builds on this skill with ready-made views
+`fe-mesh-view` covers the `clio.mesh-viewport.v1` view (coloring by `S_MISES`
+in MPa, `U_MAG` in mm, `PEEQ`, or `DENSITY` from 0 to 1; thresholds; frames;
+synced views), showing a deck's supports and loads before a solve, and
+rendering a report figure with `render_view.py` from the same file.
+`visualize-topology-optimization` builds on both skills with ready-made views
 for topology optimization results.
-
-A completed mesh or result is transcript content, not a pending question.
-`ask_user(..., surface_id=...)` is for a real user decision or answer; plots,
-images, and mesh views may enrich that question. Inspection controls alone
-ask nothing of the person.
-
-## Report figures
-
-The viewport's own "Save image" button gives the scientist a PNG of what they
-see. A figure to cite renders from the same file:
-
-```text
-uv run --no-project --with "numpy>=1.24" --with "matplotlib>=3.8" python "SKILL_ROOT/scripts/render_view.py" job.glb -o figure.png --field S_MISES --range MIN:MAX --camera '<camera JSON from the event>' --title "TITLE"
-```
-
-When the surface binds `camera` to a path and a button sends it, that camera,
-with the same field, frame, threshold, and color range the view showed,
-reproduces the view (`--range` with the shared range keeps figures of
-compared states on one scale). Without a camera, `--preset iso|front|side|top`.
 
 ## What the view is
 

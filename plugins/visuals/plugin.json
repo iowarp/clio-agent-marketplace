@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "visuals",
-  "version": "1.2.4",
-  "description": "Interactive analysis, dashboards, diagrams, 3D geometry for the mesh viewport (geometry-to-glb) and rendered visual review in CLIO's side panel.",
+  "version": "1.3.0",
+  "description": "Interactive analysis, dashboards, diagrams, 3D geometry for the mesh viewport (geometry-to-glb), finite-element meshes with their load case and results (fe-mesh-view) and rendered visual review in CLIO's side panel.",
   "author": {
     "name": "IoWarp Team"
   },

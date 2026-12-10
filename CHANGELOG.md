@@ -15,9 +15,21 @@
   x, y, z order with spacing, origin and a `segments` field
   (`read-ct-volume/scripts/label_volume.py`). `tests/make_block.py` generates a block with
   seeded pores and a known mask.
+- `visuals` 1.3.0: `fe-mesh-view`, the finite-element mesh view. The exporter
+  (`fea_glb.py`) and the figure renderer (`render_view.py`) moved here from
+  `abaqus-visualization`. The exporter now reads a deck's load case (node and element
+  sets with `GENERATE`, `*SURFACE`, `*BOUNDARY`, `*CLOAD`, `*DLOAD`, `*DSLOAD`) and writes
+  a `SETUP` node field (0 free, 1 held, 2 loaded) with the materials, supports and loads
+  in the printed metadata; a cells export carries `X`, `Y` and `Z` cell fields (each
+  element's centre), so a cut is a threshold. `--stage` defaults to `baseline`. The skill
+  covers showing the load case before any solve and proposing a simple one.
 
 ### Changed
 
+- `abaqus` 0.7.0: requires `visuals`. `abaqus-visualization` keeps `odb_to_glb.py`, which
+  takes the exporter's path as `--exporter` instead of importing a copy beside it; the
+  copies of `fea_glb.py` and `render_view.py` in it are deleted. Its skills, prompt
+  fragment and the abaqus-topology catalog text point at `fe-mesh-view`.
 - scripts/repin_clio_relay.py: relay's `plugin/` now ships only its `ai.iowarp.clio/`
   files (relay 229c1b5d), so the marketplace-kept files it no longer ships are expected
   and `[tool.marketplace.relay-sync]` keeps no reviewed blobs. The script stops only if

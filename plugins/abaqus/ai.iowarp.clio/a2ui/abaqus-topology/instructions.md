@@ -9,7 +9,7 @@ same generic parts. `TopologyViewport` aliases the renderer's
 `heatmap`, `spectra`, `boxplot`, and `scatter` presets over inline `data`
 or a `dataUri` artifact; `Text`, `Column`, `Row`, `Button`, and `CheckBox`
 are the unmodified Basic components. Property shapes live in
-`catalog.json`; this page is the recipe. The `abaqus-visualization` and
+`catalog.json`; this page is the recipe. The `abaqus-visualization`, `fe-mesh-view` and
 `visualize-topology-optimization` skills cover how the meshes are made.
 
 A `meshUri` is the `artifact://` id of the exporter's output registered in
@@ -159,7 +159,7 @@ flatten each other. Bind the
 viewport's `camera` to `/camera`; the viewport keeps the current view there,
 so the "Use this view in the report" `Button` can send the camera, cycle,
 and threshold in `abaqus.topology.figure-requested`, and you render the
-same figure with `render_view.py`.
+same figure with `fe-mesh-view`'s `render_view.py`.
 
 `createSurface`:
 
@@ -254,7 +254,7 @@ button, the delivered context is:
 {"runId": "RUN_ID", "camera": {"position": [1.0, 1.0, 1.0], "target": [0.0, 0.0, 0.0], "up": [0, 1, 0], "fov": 35, "zoom": 1}, "frame": 10, "iso": 0.5}
 ```
 
-Render it with the same numbers through `abaqus-visualization`'s
+Render it with the same numbers through `fe-mesh-view`'s
 `render_view.py` (`design.glb -o figure.png --field DENSITY --frame FRAME
 --threshold DENSITY:ISO:1 --camera 'CAMERA_JSON'`), register the PNG, and
 cite it.

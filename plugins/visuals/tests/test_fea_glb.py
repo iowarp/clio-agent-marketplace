@@ -1,22 +1,17 @@
-"""Exporter tests for abaqus-visualization/scripts (numpy only, no Abaqus).
-
-``odb_to_glb.py`` is exercised end to end against a small fake of the
-``odbAccess`` / ``abaqusConstants`` API surface it uses, so the frame loop,
-density lookup, and nodal averaging run without an Abaqus license.
-"""
+"""Tests for the FE mesh-view exporter and renderer in fe-mesh-view/scripts (numpy only)."""
 
 from __future__ import annotations
 
 import importlib.util
 import struct
+import json
 import sys
-import types
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "abaqus-visualization" / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "fe-mesh-view" / "scripts"
 
 
 def _load(name: str):
@@ -220,148 +215,146 @@ def test_stl_projection_uses_only_exported_surface_nodes(tmp_path: Path) -> None
     np.testing.assert_allclose(sorted(fields[0].values[0]), [0.0, 8.0, 11.0])
 
 
-# ------------------------------------------------------------- odb_to_glb
+# ----------------------------------------------- the load case (SETUP) and cuts
+
+# The two bricks as a deck with a load case: the face x=0 held, the face x=2 loaded.
+LOAD_CASE = (
+    TWO_BRICKS_INP
+    + """*Nset, nset=Fixed
+1, 4, 5, 8
+*Nset, nset=Pulled
+9, 10,
+11, 12
+*Nset, nset=Ends
+Fixed, Pulled
+*Elset, elset=Right
+2
+*Surface, name=Top, type=ELEMENT
+Right, S2
+*Material, name=Alloy
+*Elastic
+110000., 0.34
+*Density
+4.43e-9
+*Solid Section, elset=All, material=Alloy
+*Step, nlgeom=NO
+*Static
+*Boundary
+Fixed, 1, 3
+"""
+)
 
 
-class _Value:
-    def __init__(self, data, node=None, element=None):
-        self.data, self.nodeLabel, self.elementLabel = data, node, element
+def _deck(tmp_path: Path, loads: str):
+    path = tmp_path / "case.inp"
+    path.write_text(LOAD_CASE + loads + "*End Step\n")
+    return fea_glb.parse_deck(str(path))
 
 
-class _Block:
-    def __init__(self, node_labels, data):
-        self.nodeLabels, self.data = node_labels, data
+def test_node_sets_are_read_with_generate_and_nested_names(tmp_path: Path) -> None:
+    deck = _deck(tmp_path, "")
+    assert fea_glb._members(deck.nsets, "ALL") == list(range(1, 13))
+    assert fea_glb._members(deck.nsets, "PULLED") == [9, 10, 11, 12]
+    assert sorted(fea_glb._members(deck.nsets, "ENDS")) == [1, 4, 5, 8, 9, 10, 11, 12]
+    assert deck.elsets["RIGHT"] == [2] and deck.surfaces["TOP"] == ("ELEMENT", [("RIGHT", "S2")])
 
 
-class _FieldOutput:
-    def __init__(self, values=(), blocks=()):
-        self.values, self.bulkDataBlocks = list(values), list(blocks)
-
-    def getSubset(self, **_):
-        return self
-
-    def getScalarField(self, **_):
-        return self
-
-
-class _Frame:
-    def __init__(self, frame_id, outputs):
-        self.frameId, self.fieldOutputs = frame_id, outputs
-
-
-def _fake_abaqus(monkeypatch, frames, instance):
-    odb = types.SimpleNamespace(
-        rootAssembly=types.SimpleNamespace(instances={"PART-1": instance}),
-        steps={"Step-1": types.SimpleNamespace(frames=frames)},
-        close=lambda: None,
-    )
-    odb.steps = _Steps(odb.steps)
-    monkeypatch.setitem(
-        sys.modules, "odbAccess", types.SimpleNamespace(openOdb=lambda *a, **k: odb)
-    )
-    monkeypatch.setitem(
-        sys.modules, "abaqusConstants", types.SimpleNamespace(ELEMENT_NODAL="EN", MISES="MISES")
-    )
+def test_setup_marks_held_and_loaded_nodes_for_each_load_keyword(tmp_path: Path) -> None:
+    held = [1, 4, 5, 8]
+    cases = {
+        "*Cload\nPulled, 1, 250.\n": [9, 10, 11, 12],
+        "*Cload\n9, 1, 250.\n": [9],
+        # S2 of the second brick is its z=1 face, S4 its x=2 face, in the element's numbering
+        "*Dsload\nTop, P, -80.\n": [6, 7, 11, 12],
+        "*Dload\nRight, P2, -80.\n": [6, 7, 11, 12],
+        "*Dload\n2, P4, -80.\n": [9, 10, 11, 12],
+        # a pull by displacement: a non-zero prescribed value is the load
+        "*Boundary\nPulled, 1, 1, 0.02\n": [9, 10, 11, 12],
+    }
+    for text, loaded in cases.items():
+        deck = _deck(tmp_path, text)
+        setup, summary = fea_glb.load_case(deck)
+        by_node = dict(zip(deck.node_ids, setup, strict=True))
+        assert sorted(n for n, v in by_node.items() if v == fea_glb.SETUP_LOADED) == loaded, text
+        assert sorted(n for n, v in by_node.items() if v == fea_glb.SETUP_HELD) == held, text
+        assert summary["held_nodes"] == 4 and summary["loaded_nodes"] == len(loaded)
+        assert summary["names_not_found"] == []
+    assert summary["loads"][0]["kind"] == "prescribed displacement"
+    assert summary["loads"][0]["value"] == pytest.approx(0.02)
+    assert summary["materials"] == [
+        {"name": "Alloy", "properties": {"Elastic": [[110000.0, 0.34]], "Density": [[4.43e-9]]}}
+    ]
+    assert summary["steps"] == [{"parameters": ["NLGEOM"], "procedure": "Static"}]
+    assert summary["supports"][0]["first_dof"] == 1 and summary["supports"][0]["last_dof"] == 3
 
 
-class _Steps(dict):
-    def keys(self):  # Abaqus returns an indexable key list
-        return list(super().keys())
+def test_body_loads_and_unknown_names_are_reported_not_guessed(tmp_path: Path) -> None:
+    deck = _deck(tmp_path, "*Dload\nAll, GRAV, 9810., 0., 0., -1.\n*Cload\nNowhere, 2, 1.\n")
+    setup, summary = fea_glb.load_case(deck)
+    assert (setup == fea_glb.SETUP_LOADED).sum() == 0
+    assert [load["kind"] for load in summary["loads"]] == ["body load", "concentrated force"]
+    assert summary["names_not_found"] == ["NOWHERE"]
 
 
-class _Outputs(dict):
-    def keys(self):
-        return list(super().keys())
+def test_a_deck_without_a_load_case_gets_no_setup_field(tmp_path: Path) -> None:
+    path = tmp_path / "bricks.inp"
+    path.write_text(TWO_BRICKS_INP)
+    setup, summary = fea_glb.load_case(fea_glb.parse_deck(str(path)))
+    assert setup is None and summary["supports"] == [] and summary["loads"] == []
+    out = tmp_path / "m.glb"
+    assert fea_glb._main(["inp", str(path), "-o", str(out)]) == 0
+    _, fields, meta = fea_glb.read_glb(str(out))
+    assert fields == [] and meta["stage"] == "baseline"
 
 
-def test_odb_export_reads_density_for_every_cycle(tmp_path: Path, monkeypatch) -> None:
-    odb_to_glb = _load("odb_to_glb")
-    node_ids, coords, elements = _bricks(tmp_path)
-    instance = types.SimpleNamespace(
-        name="PART-1",
-        nodes=[
-            types.SimpleNamespace(label=int(n), coordinates=tuple(c))
-            for n, c in zip(node_ids, coords, strict=False)
-        ],
-        elements=[
-            types.SimpleNamespace(label=i + 1, type="C3D8R", connectivity=conn)
-            for i, (_, conn) in enumerate(elements)
-        ],
-    )
-    labels = list(range(1, 13))
-    frames = []
-    for cycle, second in enumerate((1.0, 0.5, 0.2)):
-        frames.append(
-            _Frame(
-                cycle,
-                _Outputs(
-                    {
-                        "S": _FieldOutput(blocks=[_Block(labels, np.full(12, 10.0 * (cycle + 1)))]),
-                        "MAT_PROP_NORMALIZED": _FieldOutput(
-                            values=[_Value(1.0, element=1), _Value(second, element=2)]
-                        ),
-                    }
-                ),
-            )
-        )
-    _fake_abaqus(monkeypatch, frames, instance)
-    out = tmp_path / "design.glb"
-    assert (
-        odb_to_glb.main(
-            [
-                "x.odb",
-                "-o",
-                str(out),
-                "--stage",
-                "optimized",
-                "--cells",
-                "--frames",
-                "all",
-                "--frame-label",
-                "Cycle",
-            ]
-        )
-        == 0
-    )
-    mesh, fields, meta = fea_glb.read_glb(str(out))
-    assert mesh.topology == "cells"
-    assert [f["label"] for f in meta["frames"]] == ["Cycle 0", "Cycle 1", "Cycle 2"]
+def test_the_inp_command_writes_setup_and_cell_centres(tmp_path: Path, capsys) -> None:
+    path = tmp_path / "case.inp"
+    path.write_text(LOAD_CASE + "*Cload\nPulled, 1, 250.\n*End Step\n")
+    out = tmp_path / "cells.glb"
+    assert fea_glb._main(["inp", str(path), "-o", str(out), "--cells"]) == 0
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["setup"]["loads"][0]["magnitude"] == 250.0
+    _, fields, meta = fea_glb.read_glb(str(out))
     by_name = {f.name: f for f in fields}
-    np.testing.assert_allclose(by_name["DENSITY"].values, [[1, 1], [1, 0.5], [1, 0.2]])
-    np.testing.assert_allclose(by_name["S_MISES"].values[:, 0], [10, 20, 30])
+    assert sorted(by_name) == ["SETUP", "X", "Y", "Z"]
+    assert by_name["SETUP"].location == "node" and "1 held" in by_name["SETUP"].label
+    np.testing.assert_allclose(by_name["SETUP"].values[0], [1, 0, 0, 1, 1, 0, 0, 1, 2, 2, 2, 2])
+    assert by_name["X"].location == "cell" and by_name["X"].unit == "mm"
+    np.testing.assert_allclose(by_name["X"].values[0], [0.5, 1.5])
+    np.testing.assert_allclose(by_name["Y"].values[0], [0.5, 0.5])
+    np.testing.assert_allclose(by_name["Z"].values[0], [0.5, 0.5])
+    assert meta["setup"]["held_nodes"] == 4
+
+    surface = tmp_path / "surface.glb"
+    assert fea_glb._main(["inp", str(path), "-o", str(surface)]) == 0
+    capsys.readouterr()
+    assert [f.name for f in fea_glb.read_glb(str(surface))[1]] == ["SETUP"]
 
 
-def test_odb_iso_export_keeps_dense_elements(tmp_path: Path, monkeypatch) -> None:
-    odb_to_glb = _load("odb_to_glb")
-    node_ids, coords, elements = _bricks(tmp_path)
-    instance = types.SimpleNamespace(
-        name="PART-1",
-        nodes=[
-            types.SimpleNamespace(label=int(n), coordinates=tuple(c))
-            for n, c in zip(node_ids, coords, strict=False)
-        ],
-        elements=[
-            types.SimpleNamespace(label=i + 1, type="C3D8R", connectivity=conn)
-            for i, (_, conn) in enumerate(elements)
-        ],
+def test_a_flat_tetrahedral_deck_from_a_mesher_and_a_calculix_deck_read_alike(tmp_path) -> None:
+    mesher = tmp_path / "mesh.inp"
+    mesher.write_text(
+        "*HEADING\nmesh\n*NODE\n1, 0, 0, 0\n2, 1, 0, 0\n3, 0, 1, 0\n4, 0, 0, 1\n5, 1, 1, 1\n"
+        "*ELEMENT, TYPE=C3D4, ELSET=MATERIAL\n1, 1, 2, 3, 4\n2, 2, 3, 4, 5\n"
     )
-    frame = _Frame(
-        4,
-        _Outputs(
-            {
-                "MAT_PROP_NORMALIZED": _FieldOutput(
-                    values=[_Value(0.9, element=1), _Value(0.1, element=2)]
-                ),
-            }
-        ),
+    node_ids, coords, elements = fea_glb.read_inp(str(mesher))
+    assert len(node_ids) == 5 and [family for family, _ in elements] == ["tet", "tet"]
+    calculix = tmp_path / "ccx.inp"
+    calculix.write_text(
+        mesher.read_text()
+        + "*NSET,NSET=NFIX\n1,\n*NSET,NSET=NLOAD\n5\n*MATERIAL,NAME=EL\n*ELASTIC\n210000,.3\n"
+        "*SOLID SECTION,ELSET=MATERIAL,MATERIAL=EL\n*STEP\n*STATIC\n*BOUNDARY\nNFIX,1,3\n"
+        "*CLOAD\nNLOAD,3,10.\n*EL PRINT,ELSET=MATERIAL\nS\n*NODE FILE\nU\n*END STEP\n"
     )
-    _fake_abaqus(monkeypatch, [frame], instance)
-    out = tmp_path / "fe.glb"
-    assert odb_to_glb.main(["x.odb", "-o", str(out), "--stage", "optimized", "--iso", "0.3"]) == 0
-    mesh, fields, meta = fea_glb.read_glb(str(out))
-    assert mesh.topology == "surface" and len(mesh.triangles) == 12
-    assert meta["source"]["kept_elements"] == 1
-    assert fields == [], "density stays out of surface exports"
+    again = fea_glb.read_inp(str(calculix))
+    np.testing.assert_array_equal(again[0], node_ids)
+    assert again[2] == elements, "output requests after the mesh are not read as nodes"
+    setup, _ = fea_glb.load_case(fea_glb.parse_deck(str(calculix)))
+    np.testing.assert_allclose(setup, [1, 0, 0, 0, 2])
+    mesh = fea_glb.cell_mesh(node_ids, coords, elements)
+    centres = fea_glb.centre_fields(node_ids, coords, elements)
+    np.testing.assert_allclose(centres[0].values[0], [0.25, 0.5])
+    assert mesh.cells == 2
 
 
 def test_render_view_draws_the_thresholded_frame(tmp_path: Path) -> None:
