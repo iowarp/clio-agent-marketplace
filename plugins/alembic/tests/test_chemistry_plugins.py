@@ -27,7 +27,8 @@ def _skills() -> dict[str, str]:
 
 def test_connector_plugins_follow_their_connector() -> None:
     for name in FOLLOWERS:
-        clio = _manifest(name)["extensions"]["ai.iowarp.clio"]
+        clio = dict(_manifest(name)["extensions"]["ai.iowarp.clio"])
+        assert clio.pop("title", "").strip(), name
         assert clio == {"follows": name, "connections": {name: name}}, name
 
 

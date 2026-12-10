@@ -2,8 +2,30 @@
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-10
+
+Needs CLIO 0.9.7 or newer (`min_clio_version`). The `run_python` rename matches CLIO
+0.9.7.4's built-in tool name.
+
+### Added
+
+- `ai.iowarp.clio/marketplace.json` declares `min_clio_version` (0.9.7). A CLIO older than
+  a revision's minimum keeps its last compatible marketplace revision instead of
+  breaking. CONTRIBUTING.md documents the field.
+- Every plugin manifest carries a human display `title`, and the in-repo MCP servers
+  (hidden-law-bench, wordle-demo and the testing fixtures) declare human tool titles.
+- `tools.json` manifests list the MCP tools of the owned MCP plugins and of the clio-kit
+  2.14.0 plugins (adios, clio-relay, decimer, geo, geospatial, grids, hdf5, hdf5-ptc,
+  landscape, pandas, pubchem, weather and the rest), with a generator pinned to
+  clio-kit 2.14.0.
+
 ### Changed
 
+- `run_code` is renamed `run_python` in every plugin's prompts, skills and tool lists
+  (browser, earthscope, hdf5-ptc and others).
+- wtfp is re-pinned to fd9c657 (0.9.1, with declared tool titles).
+- connected-data: the `connect-data` skill signs in through the connect card
+  (`clio.connect-card.v1`).
 - scripts/repin_clio_relay.py: relay's `plugin/` now ships only its `ai.iowarp.clio/`
   files (relay 229c1b5d), so the marketplace-kept files it no longer ships are expected
   and `[tool.marketplace.relay-sync]` keeps no reviewed blobs. The script stops only if
@@ -13,6 +35,11 @@
   relay: the Compute page, the Globus account, loopback sign-in on tacc.tapis.io, the
   sites file, the locked `uv run` launch, the wheel pin with no-build, the launch env and
   use-relay's pointers.
+
+### Fixed
+
+- plugins/alembic: the connector-plugin test allows the display `title` the manifests
+  now carry (develop CI was red on it).
 
 ## [0.10.2] - 2026-12-08
 
