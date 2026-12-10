@@ -56,6 +56,12 @@ class Slicer3dPluginTests(unittest.TestCase):
             "confirm_memory",
             "as_numpy_array",
             "get_segment_labelmap",
+            "add_empty_segment",
+            "set_active_effect_type",
+            "apply_closing",
+            "apply_opening",
+            "apply_median_smoothing",
+            "apply_gaussian_smoothing",
         }
         self.assertLessEqual(tool_like, python_names)
         for name, text in SKILLS.items():

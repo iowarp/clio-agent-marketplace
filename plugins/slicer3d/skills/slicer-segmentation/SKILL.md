@@ -84,7 +84,9 @@ ids = editor.get_segment_ids()
 names = editor.get_segment_names()
 ```
 
-<!-- verify: add_empty_segment's keyword and return value; set_active_segment_id; get_segment_ids / get_segment_names -->
+`add_empty_segment` takes the name as a keyword and returns the new segment's
+id, and the new segment becomes the active one. `editor.remove_segment(id)`
+removes one, and `editor.get_segment_properties(id).name` reads a name.
 
 Threshold, the usual first step for a CT scan. The effect fills the active
 segment with every voxel whose grey value lies in a range:
@@ -97,9 +99,11 @@ editor.set_active_segment_id(segment_id)
 effect = editor.set_active_effect_type(SegmentationEffectThreshold)
 effect.set_threshold_min_max_values((low, high))
 effect.apply()
+editor.deactivate_effect()
 ```
 
-<!-- verify: the threshold effect's import path, how it is made active, and the names of its range setter and apply call -->
+Deactivate an effect when the script is done with it, so the person's tab is
+left on their own tool.
 
 Reading a segment as an array, for counting voxels or any NumPy work:
 
@@ -126,35 +130,63 @@ counts, edges = np.histogram(grey[::4, ::4, ::4], bins=256)
 result = {"counts": counts.tolist(), "edges": edges.tolist()}
 ```
 
-<!-- verify: slicer.util.arrayFromVolume works in the engine; whether a script should get the volume node from the scene or from app -->
+`editor.active_volume_node` is the same node once a segment exists. NumPy is
+the only array library in the engine: SciPy and scikit-image are not installed
+there, so heavier array work belongs in a `ct-volumes` script on the exported
+label volume.
 
 Sampling every fourth voxel along each axis keeps a histogram of a large
 volume cheap and changes its shape very little.
 
-Other effects that exist: **paint, erase, scissors, draw, islands** (keep the
-largest, remove small ones, split), **smoothing**, **logical operators**
-(copy, add, subtract, intersect between segments) and **intensity mask**. Each
-is an effect class made active on `editor` and then applied, like the
-threshold.
+Other effects that exist: **paint, erase, scissors, draw, islands,
+smoothing, logical operators** and **intensity mask**. Each is an effect class
+in `trame_slicer.segmentation`, made active on `editor` with
+`set_active_effect_type` and then called; it works on the active segment.
 
-<!-- verify: class names and parameters of the islands, smoothing and logical effects -->
+```python
+from trame_slicer.segmentation import (
+    SegmentationEffectIslands,
+    SegmentationEffectLogicalOperators,
+)
+
+editor.set_active_segment_id(segment_id)
+islands = editor.set_active_effect_type(SegmentationEffectIslands)
+islands.remove_small_islands(200)      # drop islands under 200 voxels
+# also: keep_largest_island(), keep_n_largest_islands(n), split_islands_to_segments()
+
+logic = editor.set_active_effect_type(SegmentationEffectLogicalOperators)
+logic.copy(other_segment_id)           # also: add, subtract, intersect, invert(), clear(), fill()
+editor.deactivate_effect()
+```
+
+The smoothing effect (`SegmentationEffectSmoothing`, with `apply_closing`,
+`apply_opening`, `apply_median_smoothing` and `apply_gaussian_smoothing`, each
+taking a kernel size in millimetres and a segment id) can empty a segment of
+small pores when the kernel is near the pore size. Count the voxels before and
+after, and say what changed.
+
+Writing an array back into a segment, for anything the effects do not cover:
+
+```python
+mask = editor.get_segment_labelmap(segment_id, as_numpy_array=True).copy()
+mask[:10] = 0                           # k, j, i, like the array read
+editor.active_segment_modifier.set_segment_labelmap(segment_id, mask)
+```
+
+The array has the volume's shape in k, j, i order, nonzero where the segment
+is. It replaces the segment and is part of the script's undo step.
+`slicer.util.updateSegmentBinaryLabelmapFromArray` does not work here.
 
 **Absent, against desktop Slicer:** grow from seeds, fill between slices,
 margin (grow or shrink), hollow, level tracing, and mask volume. A method that
-depends on one of them needs another route: a margin or a hollow is a
-morphological operation on the array from `get_segment_labelmap` with NumPy
-or SciPy, written back to the segment; growing from seeds has no short
+depends on one of them needs another route: a margin or a hollow is an
+operation on the array, written back as above; growing from seeds has no short
 equivalent, and saying so is better than approximating it silently.
 
-<!-- verify: the call that writes a NumPy array back into a segment -->
-
-Undo and redo: `editor.undo()` and `editor.redo()` step through the same
-stack the person's buttons use. Inside a script,
-`editor.active_segmentation.group_undo_commands(...)` groups changes into one
-step; `run_slicer_script` already does that for the whole script, so it is
-only needed for finer steps.
-
-<!-- verify: editor.undo / editor.redo names; how group_undo_commands is used (context manager or call) -->
+Undo belongs to the person: the undo and redo buttons in the tab step through
+whole scripts and single strokes. A script cannot undo an earlier step (the
+stack is held as one group while the script runs); to take back the script's
+own work, raise, and the tool undoes it.
 
 ## Loading and saving
 
