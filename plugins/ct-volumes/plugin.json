@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ct-volumes",
+  "version": "0.1.0",
+  "description": "Reconstructed CT volumes as files: image stacks, NRRD and HDF5, for grey-value scans and label stacks. Read a volume before loading it, crop or downsample it, keep a segmentation as one label volume every later step reads, measure pores from it, and apply an accepted segmentation to many scans.",
+  "author": {
+    "name": "IoWarp Team"
+  },
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "ct",
+    "x-ray-ct",
+    "tomography",
+    "volume",
+    "segmentation",
+    "porosity",
+    "nrrd"
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "CT Volumes",
+      "requires": [
+        "shell"
+      ]
+    }
+  }
+}

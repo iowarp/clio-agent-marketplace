@@ -1,13 +1,19 @@
 """Export an Abaqus ODB's mesh and results as a viewport .glb.
 
-Run with the Abaqus Python interpreter, next to ``fea_glb.py``::
+Run with the Abaqus Python interpreter. ``--exporter`` is the path of
+``fea_glb.py``, the mesh-view exporter in the ``fe-mesh-view`` skill of the
+``visuals`` plugin; it writes the file::
 
     # outer surface with the last frame's S_MISES / U_MAG / PEEQ
-    abaqus python odb_to_glb.py Job.odb -o baseline.glb --stage baseline
+    abaqus python odb_to_glb.py Job.odb -o baseline.glb --stage baseline \\
+        --exporter PATH/TO/fea_glb.py
 
     # every element face, for thresholding in the viewer, with every frame
     abaqus python odb_to_glb.py Combined.odb -o design.glb --stage optimized \\
-        --cells --frames all
+        --cells --frames all --exporter PATH/TO/fea_glb.py
+
+A ``--cells`` export also carries ``X``, ``Y`` and ``Z`` cell fields (each
+element's centre), so a cut through the part is a threshold on one of them.
 
 For a Tosca topology run, merge the design cycles into one ODB first (one
 frame per cycle) with ``mdb.CombineOptResults`` inside ``abaqus cae
@@ -33,10 +39,23 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import fea_glb  # noqa: E402
-
 DENSITY_FIELDS = ("MAT_PROP_NORMALIZED", "DENSITY")
+
+
+def load_exporter(path):
+    """Load the mesh-view exporter (``fea_glb.py``) from the path given on the command line."""
+
+    import importlib.util  # noqa: PLC0415
+
+    if not os.path.isfile(path):
+        raise SystemExit(
+            "--exporter %s is not a file; it is scripts/fea_glb.py of the fe-mesh-view skill" % path
+        )
+    spec = importlib.util.spec_from_file_location("fea_glb", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["fea_glb"] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 def _instance(odb, name):
@@ -99,6 +118,11 @@ def main(argv=None):
     parser.add_argument("odb")
     parser.add_argument("-o", "--output", required=True)
     parser.add_argument("--stage", required=True, choices=("baseline", "optimized"))
+    parser.add_argument(
+        "--exporter",
+        required=True,
+        help="path of fea_glb.py, the exporter in the visuals plugin's fe-mesh-view skill",
+    )
     parser.add_argument("--step", help="step name (default: last step)")
     parser.add_argument("--instance", help="instance name (default: the only meshed one)")
     parser.add_argument("--cells", action="store_true", help="export every element face")
@@ -113,6 +137,7 @@ def main(argv=None):
             "--iso applies to surface exports; a --cells export is thresholded in the viewer"
         )
 
+    fea_glb = load_exporter(args.exporter)
     from odbAccess import openOdb  # Abaqus-only import
 
     odb = openOdb(args.odb, readOnly=True)
@@ -163,6 +188,8 @@ def main(argv=None):
             if name == "DENSITY" and not args.cells:
                 continue
             fields.append(fea_glb.Field(name, np.vstack(frames)))
+        if args.cells:
+            fields.extend(fea_glb.centre_fields(node_ids, coords, elements))
         frame_labels = ["%s %d" % (args.frame_label, f.frameId) for f in chosen]
         meta = fea_glb.write_glb(
             args.output,

@@ -430,7 +430,7 @@
           "type": "object"
         }
       ],
-      "description": "An orbitable 3D view of one registered Abaqus/Tosca mesh (.glb from the abaqus-visualization exporter), colored, thresholded, and stepped through design cycles by its fields.",
+      "description": "An orbitable 3D view of one registered Abaqus/Tosca mesh (.glb from the fe-mesh-view exporter), colored, thresholded, and stepped through design cycles by its fields.",
       "type": "object",
       "unevaluatedProperties": false
     },

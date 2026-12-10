@@ -76,4 +76,5 @@ verification checks run on it. Its status is one of:
 
 Each status rests on the files that support it.
 
-`abaqus-visualization` shows geometry and results.
+`abaqus-visualization` shows results from an ODB, and `fe-mesh-view` a mesh
+with its supports and loads before a solve.

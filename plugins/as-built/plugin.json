@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "as-built",
+  "version": "0.1.0",
+  "description": "Examine a part as it was built from its CT scan: read the volume, segment it, measure the pores, mesh it and hand it to a solver.",
+  "author": {
+    "name": "IoWarp Team"
+  },
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "ct",
+    "porosity",
+    "segmentation",
+    "meshing",
+    "pack"
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "As-Built",
+      "kind": "pack",
+      "members": [
+        "ct-volumes",
+        "slicer3d",
+        "ftetwild"
+      ]
+    }
+  }
+}

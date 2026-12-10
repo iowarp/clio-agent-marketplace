@@ -1,0 +1,12 @@
+# Literals that must never ship in this plugin's skills or prompts: the names
+# of data sources and of the scans, samples and programs this plugin was
+# developed against. The chain starts from a file in the workspace, whatever
+# put it there. Read by scripts/check_skill_literals.py.
+NIST
+National Data Platform
+NDP
+Utah
+CoCr
+10.18434
+Dragonfly
+RawImages

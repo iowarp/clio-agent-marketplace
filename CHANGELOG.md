@@ -2,8 +2,64 @@
 
 ## [Unreleased]
 
+### Added
+
+- `ct-volumes` (0.1.0): reconstructed CT volumes as files (image stacks, NRRD, HDF5).
+  `read-ct-volume` reads size, voxel size, bit depth, axis order and memory need from
+  headers, crops and downsamples with the factor recorded, and converts a label stack;
+  `segment-ct-volume` says what a segmentation delivers and which segmenter to use;
+  `pore-statistics` writes the pore table, summary and chart specs, with the numbers one
+  threshold step either side; `run-many-scans` keeps an accepted segmentation as a recipe
+  (`clio.ct-recipe.v1`, a Python threshold or a script for the Slicer engine) and applies
+  it to other scans. The label volume every step hands on is an NRRD of integer labels in
+  x, y, z order with spacing, origin and a `segments` field
+  (`read-ct-volume/scripts/label_volume.py`). `tests/make_block.py` generates a block with
+  seeded pores and a known mask.
+- `visuals` 1.3.0: `fe-mesh-view`, the finite-element mesh view. The exporter
+  (`fea_glb.py`) and the figure renderer (`render_view.py`) moved here from
+  `abaqus-visualization`. The exporter now reads a deck's load case (node and element
+  sets with `GENERATE`, `*SURFACE`, `*BOUNDARY`, `*CLOAD`, `*DLOAD`, `*DSLOAD`) and writes
+  a `SETUP` node field (0 free, 1 held, 2 loaded) with the materials, supports and loads
+  in the printed metadata; a cells export carries `X`, `Y` and `Z` cell fields (each
+  element's centre), so a cut is a threshold. `--stage` defaults to `baseline`. The skill
+  covers showing the load case before any solve and proposing a simple one.
+- `fea-methods` 0.7.0: `image-based-fe`, for a mesh built from a segmented image: element
+  size against voxel size, checking the mesh against the segmentation by volume and cavity
+  count, and what a mesher's surface tolerance can change. It names no program.
+- `slicer3d` (0.1.0): follows the 3D Slicer connector and requires `ct-volumes`.
+  `slicer-segmentation` covers the calls that exist in the engine behind the tab, which
+  desktop snippets do not apply, the absent effects and the memory a volume needs;
+  `segment-with-a-person` covers the loop from opening a scan to an accepted label volume
+  and its recipe.
+- `ftetwild` (0.1.0): `mesh-from-segmentation` meshes a label volume with fTetWild
+  (`pytetwild` 0.4.2) into a `.vtu` and a flat C3D4 `.inp`, and reports mesh volume against
+  the labels, cavities with each difference located, the lowest scaled Jacobian, element
+  count, time and peak memory. It fails only when an element has no positive volume.
+- `as-built` (0.1.0): a pack of `ct-volumes`, `slicer3d` and `ftetwild`.
+- `calculix` (0.1.0): CalculiX for small local checks on one machine, outside the
+  `as-built` pack. `calculix-small-check` estimates a deck from its node count and step
+  before solving and recommends `abaqus` through `slurm` when the estimate is large
+  (it never refuses), installs the solver from conda-forge with micromamba into the
+  user cache folder, runs it, and writes the stress field through the `fe-mesh-view`
+  exporter. `pull_deck.py` writes a one-material pull check around a flat mesh.
+- `ct-prepass` (0.1.0): a quick first look at a small CT volume in Python, outside the
+  `as-built` pack; requires `ct-volumes`. `ct-first-look` writes the histogram, a
+  one-segment label volume from Otsu's or a stated threshold, the connected components,
+  and the scan with its labels as one zipped Zarr store (`intensity` and `labels` on
+  z, y, x) for the slice view with a slider and a label overlay, downsampled to the
+  view's limits with the factor reported.
+
 ### Changed
 
+- `abaqus` 0.7.0: requires `visuals`. `abaqus-visualization` keeps `odb_to_glb.py`, which
+  takes the exporter's path as `--exporter` instead of importing a copy beside it; the
+  copies of `fea_glb.py` and `render_view.py` in it are deleted. Its skills, prompt
+  fragment and the abaqus-topology catalog text point at `fe-mesh-view`.
+- Factorio 0.7.0: the agent also selects the `as-built` pack and `ndp`. They are in the
+  agent's plugin list and not in the `factorio` plugin's `requires`, because switching
+  off a required plugin removes the plugins that require it.
+- CI `plugin-tests` installs the packages the CT, meshing, mesh-view and small-solve
+  scripts use.
 - scripts/repin_clio_relay.py: relay's `plugin/` now ships only its `ai.iowarp.clio/`
   files (relay 229c1b5d), so the marketplace-kept files it no longer ships are expected
   and `[tool.marketplace.relay-sync]` keeps no reviewed blobs. The script stops only if
