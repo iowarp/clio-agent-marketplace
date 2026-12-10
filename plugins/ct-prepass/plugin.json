@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ct-prepass",
+  "version": "0.1.0",
+  "description": "A quick first look at a CT volume in Python, for small volumes or a rough answer. Work a person must see and correct goes to 3D Slicer.",
+  "author": {
+    "name": "IoWarp Team"
+  },
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "ct",
+    "small-scale",
+    "first-look",
+    "threshold",
+    "histogram"
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "CT First Look (small volumes)",
+      "requires": [
+        "ct-volumes",
+        "shell"
+      ]
+    }
+  }
+}

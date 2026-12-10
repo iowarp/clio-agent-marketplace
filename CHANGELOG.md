@@ -42,6 +42,12 @@
   (it never refuses), installs the solver from conda-forge with micromamba into the
   user cache folder, runs it, and writes the stress field through the `fe-mesh-view`
   exporter. `pull_deck.py` writes a one-material pull check around a flat mesh.
+- `ct-prepass` (0.1.0): a quick first look at a small CT volume in Python, outside the
+  `as-built` pack; requires `ct-volumes`. `ct-first-look` writes the histogram, a
+  one-segment label volume from Otsu's or a stated threshold, the connected components,
+  and the scan with its labels as one zipped Zarr store (`intensity` and `labels` on
+  z, y, x) for the slice view with a slider and a label overlay, downsampled to the
+  view's limits with the factor reported.
 
 ### Changed
 
