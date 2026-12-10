@@ -36,6 +36,12 @@
   the labels, cavities with each difference located, the lowest scaled Jacobian, element
   count, time and peak memory. It fails only when an element has no positive volume.
 - `as-built` (0.1.0): a pack of `ct-volumes`, `slicer3d` and `ftetwild`.
+- `calculix` (0.1.0): CalculiX for small local checks on one machine, outside the
+  `as-built` pack. `calculix-small-check` estimates a deck from its node count and step
+  before solving and recommends `abaqus` through `slurm` when the estimate is large
+  (it never refuses), installs the solver from conda-forge with micromamba into the
+  user cache folder, runs it, and writes the stress field through the `fe-mesh-view`
+  exporter. `pull_deck.py` writes a one-material pull check around a flat mesh.
 
 ### Changed
 

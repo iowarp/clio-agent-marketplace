@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "calculix",
+  "version": "0.1.0",
+  "description": "CalculiX for small local checks only: a license-free solve of a small finite-element model on one machine. Not for production analyses. Real parts and real material behaviour go to Abaqus on a cluster.",
+  "author": {
+    "name": "IoWarp Team"
+  },
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "calculix",
+    "small-scale",
+    "local-check",
+    "fea",
+    "solver"
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "CalculiX (small local checks)",
+      "requires": [
+        "shell",
+        "visuals"
+      ]
+    }
+  }
+}
