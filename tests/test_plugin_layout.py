@@ -12,6 +12,7 @@ from __future__ import annotations
 import ast
 import json
 import re
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -158,6 +159,83 @@ class SkillAndFragmentTests(unittest.TestCase):
             for match in re.findall(r'PromptFile\("([^"]+)"\)', module.read_text("utf-8")):
                 with self.subTest(subagent=module.relative_to(PLUGINS).as_posix()):
                     self.assertTrue((clio / match).is_file())
+
+
+class ClioRelayPluginTests(unittest.TestCase):
+    """The clio-relay plugin's manifest and launch, which the marketplace alone keeps.
+
+    Relay's ``plugin/`` ships only its A2UI catalog; these checks moved here from
+    relay's ``tests/relay_next/test_plugin.py`` with the files they cover.
+    """
+
+    PLUGIN = PLUGINS / "clio-relay"
+    WHEEL = (
+        r"clio-relay\[tapis\] @ https://github\.com/iowarp/clio-relay/releases/download/"
+        r"v(?P<v>[0-9][^/]*)/clio_relay-(?P=v)-py3-none-any\.whl"
+    )
+
+    def _clio(self) -> dict:
+        manifest = json.loads((self.PLUGIN / "plugin.json").read_text(encoding="utf-8"))
+        self.assertNotIn("title", manifest)
+        return manifest["extensions"]["ai.iowarp.clio"]
+
+    def _server(self) -> dict:
+        mcp = json.loads((self.PLUGIN / "mcp.json").read_text(encoding="utf-8"))
+        servers = mcp["mcpServers"]
+        self.assertEqual(list(servers), ["relay"])
+        return servers["relay"]
+
+    def test_the_manifest_names_the_compute_page_and_its_sign_ins(self) -> None:
+        clio = self._clio()
+        self.assertEqual(clio["title"], "Relay")
+        # Compute is a page in CLIO's left bar, not a tab; its id must not be a tab's.
+        self.assertNotIn("tabs", clio)
+        page = clio["navigation"]
+        self.assertEqual(
+            (page["id"], page["title"], page["resource"]),
+            ("compute", "Compute", "a2ui://clio-relay/compute"),
+        )
+        self.assertNotIn("server", page)  # mcp.json has a single server
+        self.assertEqual([row["provider"] for row in clio["accounts"]], ["globus"])
+        self.assertEqual(
+            clio["elicitation"], {"loopback": True, "origins": ["https://tacc.tapis.io"]}
+        )
+
+    def test_the_setup_file_is_the_sites_file_relay_writes(self) -> None:
+        clio = self._clio()
+        self.assertEqual(clio["setup"]["files"], ["config/sites.yaml"])
+        config = self._server()["env"]["CLIO_RELAY_CONFIG_DIR"]
+        self.assertEqual(f"${{PLUGIN_DATA}}/{clio['setup']['files'][0]}", f"{config}/sites.yaml")
+
+    def test_the_launch_runs_the_locked_relay_with_its_folders_and_globus_grant(self) -> None:
+        server = self._server()
+        args = server["args"]
+        self.assertEqual(server["command"], "uv")
+        self.assertEqual(args[:4], ["run", "--project", "${PLUGIN_ROOT}/server", "--frozen"])
+        self.assertEqual(args[-2:], ["clio-relay", "serve"])
+        env = server["env"]
+        launched = {
+            "CLIO_RELAY_CONFIG_DIR": "${PLUGIN_DATA}/config",
+            "CLIO_RELAY_STATE_DIR": "${PLUGIN_DATA}/state",
+            "CLIO_RELAY_GRANT_FILE_GLOBUS": "${CLIO_ACCOUNT_GLOBUS_FILE}",
+        }
+        self.assertEqual({key: env.get(key) for key in launched}, launched)
+
+    def test_the_server_pins_a_released_wheel_and_builds_nothing(self) -> None:
+        server = tomllib.loads(
+            (self.PLUGIN / "server" / "pyproject.toml").read_text(encoding="utf-8")
+        )
+        (source,) = server["project"]["dependencies"]
+        # The tapis extra brings tapipy; without it every Tapis call under CLIO refuses.
+        self.assertRegex(source, f"^{self.WHEEL}$")
+        self.assertIs(server["tool"]["uv"]["no-build"], True)
+
+    def test_use_relay_points_at_describe_for_the_site_guide(self) -> None:
+        text = (self.PLUGIN / "skills" / "use-relay" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("---\nname: use-relay\n"))
+        self.assertIn("describe(site=...)", text)
+        self.assertIn("second text block", text)
+        self.assertIn("`files` refuses `relay://` URIs", text)
 
 
 class AgentClassTests(unittest.TestCase):

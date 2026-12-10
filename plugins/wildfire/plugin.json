@@ -7,10 +7,18 @@
     "name": "IoWarp Team"
   },
   "license": "BSD-3-Clause",
-  "keywords": ["wildfire", "fire-perimeters", "fuels", "fire-risk"],
+  "keywords": [
+    "wildfire",
+    "fire-perimeters",
+    "fuels",
+    "fire-risk"
+  ],
   "extensions": {
     "ai.iowarp.clio": {
-      "requires": ["geospatial"]
+      "title": "Wildfire Science",
+      "requires": [
+        "geospatial"
+      ]
     }
   }
 }

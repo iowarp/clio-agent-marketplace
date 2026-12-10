@@ -1,0 +1,126 @@
+{
+  "plugin_version": "1.0.3",
+  "tools": [
+    {
+      "name": "dem_terrain",
+      "title": "Analyze DEM",
+      "description": "Analyze a Digital Elevation Model grid for elevation, slope, aspect, and site suitability. Accepts CSV numeric grids, NPY, and NPZ (with a 'dem' array), and GeoTIFF. Returns grid shape, summary statistics, suitability counts, and representative suitable cells.",
+      "inputSchema": {
+        "properties": {
+          "filepath": {
+            "description": "Path to the DEM (CSV/NPY/NPZ or GeoTIFF).",
+            "type": "string"
+          },
+          "cell_size": {
+            "default": 1.0,
+            "description": "Ground distance between grid cells. Must be > 0.",
+            "type": "number"
+          },
+          "elevation_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Minimum elevation for a cell to count as suitable."
+          },
+          "elevation_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Maximum elevation for a cell to count as suitable."
+          },
+          "slope_max_degrees": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Maximum slope (degrees) for a cell to count as suitable."
+          },
+          "nodata": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Sentinel value to treat as no-data (set to NaN)."
+          }
+        },
+        "required": [
+          "filepath"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "pointcloud_read",
+      "title": "Grid Points",
+      "description": "Read an x/y/z point cloud and grid it into a DEM-like surface by averaging z per cell. Accepts CSV with x,y,z columns, NPY, NPZ and LAS/LAZ. Optionally writes the gridded surface to a CSV DEM for downstream dem_terrain analysis. Returns point/grid stats and bounds.",
+      "inputSchema": {
+        "properties": {
+          "filepath": {
+            "description": "Path to the point cloud (CSV/NPY/NPZ or LAS/LAZ).",
+            "type": "string"
+          },
+          "grid_cell_size": {
+            "default": 1.0,
+            "description": "Size of each output grid cell. Must be > 0.",
+            "type": "number"
+          },
+          "max_points": {
+            "default": 100000,
+            "description": "Maximum points to read (capped at 500000).",
+            "type": "integer"
+          },
+          "output_dem_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional path to write the gridded surface as a CSV DEM."
+          }
+        },
+        "required": [
+          "filepath"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    }
+  ]
+}

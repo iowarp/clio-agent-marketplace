@@ -6,7 +6,10 @@ This marketplace uses the native Agent Plugins 1.0.0 format with CLIO's
 `ai.iowarp.clio` namespace (see clio-agent's
 `docs/design/sdk/plugins-and-composition.md` and `agent-sdk.md`):
 
-- `ai.iowarp.clio/marketplace.json` names the marketplace (`clio`).
+- `ai.iowarp.clio/marketplace.json` names the marketplace (`clio`) and declares
+  `min_clio_version`, the oldest CLIO version compatible with this marketplace
+  revision. When a newer commit raises `min_clio_version` above a user's
+  installed CLIO, CLIO keeps the last compatible version instead of breaking.
 - `plugins/<id>/` is one plugin: `plugin.json`, portable `skills/<name>/SKILL.md`
   (the `name` equals the folder: lowercase letters, digits and hyphens) and
   `mcp.json`, plus `ai.iowarp.clio/` for CLIO parts: `tools/` (built-in tool

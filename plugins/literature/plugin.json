@@ -12,5 +12,10 @@
     "papers",
     "citations",
     "research"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Literature"
+    }
+  }
 }

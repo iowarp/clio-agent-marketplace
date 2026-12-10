@@ -1,0 +1,217 @@
+{
+  "plugin_version": "1.1.3",
+  "tools": [
+    {
+      "name": "summarize_tool",
+      "title": "Summarize",
+      "description": "Return Parquet schema (with per-column null counts), row count, and file size.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Path to the Parquet file"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "read_slice_tool",
+      "title": "Read Slice",
+      "description": "Read a row slice from a Parquet file with optional column projection and filtering.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Path to the Parquet file"
+          },
+          "start_row": {
+            "type": "integer",
+            "description": "Starting row index (inclusive, 0-based)"
+          },
+          "end_row": {
+            "type": "integer",
+            "description": "Ending row index (exclusive)"
+          },
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional list of column names to include (all columns if None)"
+          },
+          "filter_json": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional JSON string with filter specification\n         Example: '{\"column\": \"zenith\", \"op\": \"less\", \"value\": 0.5}'"
+          }
+        },
+        "required": [
+          "file_path",
+          "start_row",
+          "end_row"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_column_preview_tool",
+      "title": "Preview Column",
+      "description": "Preview values from a specific column with pagination.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Path to the Parquet file"
+          },
+          "column_name": {
+            "type": "string",
+            "description": "Name of the column to preview"
+          },
+          "start_index": {
+            "default": 0,
+            "type": "integer",
+            "description": "Starting index for pagination (default: 0)"
+          },
+          "max_items": {
+            "default": 100,
+            "type": "integer",
+            "description": "Maximum number of items to return (default: 100, max: 100)"
+          }
+        },
+        "required": [
+          "file_path",
+          "column_name"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "aggregate_column_tool",
+      "title": "Aggregate Column",
+      "description": "Compute one or more aggregates (min, max, mean, ...) on a Parquet column, optionally per group of another column.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Path to the Parquet file"
+          },
+          "column_name": {
+            "type": "string",
+            "description": "Name of the column to aggregate"
+          },
+          "operation": {
+            "type": "string",
+            "description": "Aggregation operation, or a comma-separated list such as\n       \"mean,max,count\" (min, max, mean, sum, count, std, count_distinct)"
+          },
+          "filter_json": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional JSON string with filter specification\n         Example: '{\"column\": \"batch_id\", \"op\": \"equal\", \"value\": 1}'"
+          },
+          "start_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional starting row index for range constraint"
+          },
+          "end_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional ending row index for range constraint"
+          },
+          "group_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional column; returns one result per distinct value\n      (sorted, at most 1000 groups) instead of a single result"
+          }
+        },
+        "required": [
+          "file_path",
+          "column_name",
+          "operation"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    }
+  ]
+}

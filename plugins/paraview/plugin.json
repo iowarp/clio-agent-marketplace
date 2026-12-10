@@ -19,6 +19,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "ParaView",
       "follows": "paraview",
       "connections": {
         "paraview": "paraview"

@@ -1,0 +1,448 @@
+{
+  "plugin_version": "0.1.3",
+  "tools": [
+    {
+      "name": "open_file",
+      "title": "Open an HDF5 file",
+      "description": "Open a file and return its handle. Many files can be open at once.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "A local .h5/.hdf5/.nc path, or the byte-range URL CLIO returns for a file in a linked source (connected_data_open with range=true).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "title": "Open an HDF5 file"
+      }
+    },
+    {
+      "name": "close_file",
+      "title": "Close an HDF5 file",
+      "description": "Close a file this session opened.",
+      "inputSchema": {
+        "properties": {
+          "file": {
+            "description": "The handle open_file returned.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "title": "Close an HDF5 file"
+      }
+    },
+    {
+      "name": "list_objects",
+      "title": "List objects in an HDF5 file",
+      "description": "List groups and datasets under a group: shapes, types, dimensions, chunks, filters.",
+      "inputSchema": {
+        "properties": {
+          "file": {
+            "description": "The handle open_file returned.",
+            "type": "string"
+          },
+          "path": {
+            "default": "/",
+            "description": "A group inside the file.",
+            "type": "string"
+          },
+          "depth": {
+            "default": 1,
+            "description": "1 lists the group's members; more walks deeper.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "title": "List objects in an HDF5 file"
+      }
+    },
+    {
+      "name": "describe",
+      "title": "Describe an HDF5 object",
+      "description": "One object in full: dimensions and coordinates, layout, filters, attributes and units.",
+      "inputSchema": {
+        "properties": {
+          "file": {
+            "description": "The handle open_file returned.",
+            "type": "string"
+          },
+          "path": {
+            "description": "A dataset or group inside the file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "title": "Describe an HDF5 object"
+      }
+    },
+    {
+      "name": "selection_cost",
+      "title": "Price a read",
+      "description": "What a read would move, from the chunk index alone: chunks touched and stored bytes.",
+      "inputSchema": {
+        "properties": {
+          "file": {
+            "description": "The handle open_file returned.",
+            "type": "string"
+          },
+          "path": {
+            "description": "A dataset inside the file.",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "One integer per dimension (a bare number for a one-dimension dataset); omit for the default."
+          },
+          "count": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "One integer per dimension (a bare number for a one-dimension dataset); omit for the default."
+          },
+          "step": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "One integer per dimension (a bare number for a one-dimension dataset); omit for the default."
+          }
+        },
+        "required": [
+          "file",
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "title": "Price a read"
+      }
+    },
+    {
+      "name": "read",
+      "title": "Read part of a dataset",
+      "description": "Read a hyperslab. The model gets a summary; a script can get the whole array.",
+      "inputSchema": {
+        "properties": {
+          "file": {
+            "description": "The handle open_file returned.",
+            "type": "string"
+          },
+          "path": {
+            "description": "A dataset inside the file.",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "One integer per dimension (a bare number for a one-dimension dataset); omit for the default."
+          },
+          "count": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "One integer per dimension (a bare number for a one-dimension dataset); omit for the default."
+          },
+          "step": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "One integer per dimension (a bare number for a one-dimension dataset); omit for the default."
+          },
+          "values": {
+            "default": "summary",
+            "description": "summary: statistics and the first values. array: the whole selection as an array, for a run_python script only (hdf5.read in the kernel decodes it).",
+            "enum": [
+              "summary",
+              "array"
+            ],
+            "type": "string"
+          },
+          "decode": {
+            "default": true,
+            "description": "Apply CF packing; fill values become NaN.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "file",
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "title": "Read part of a dataset"
+      }
+    },
+    {
+      "name": "reduce",
+      "title": "Reduce a dataset",
+      "description": "Exact statistics over a selection, with argmin/argmax located in coordinates.",
+      "inputSchema": {
+        "properties": {
+          "file": {
+            "description": "The handle open_file returned.",
+            "type": "string"
+          },
+          "path": {
+            "description": "A dataset inside the file.",
+            "type": "string"
+          },
+          "ops": {
+            "description": "Any of min, max, mean, sum, std, count, argmin, argmax.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "One integer per dimension (a bare number for a one-dimension dataset); omit for the default."
+          },
+          "count": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "One integer per dimension (a bare number for a one-dimension dataset); omit for the default."
+          },
+          "step": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "One integer per dimension (a bare number for a one-dimension dataset); omit for the default."
+          },
+          "over": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Axes to reduce over; omit for all. The other axes give one row per index, e.g. over the spatial axes to get one row per time step."
+          }
+        },
+        "required": [
+          "file",
+          "path",
+          "ops"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "title": "Reduce a dataset"
+      }
+    },
+    {
+      "name": "write_subset",
+      "title": "Write a subset file",
+      "description": "Write selections to a new file with their coordinates, attributes and provenance.",
+      "inputSchema": {
+        "properties": {
+          "file": {
+            "description": "The handle open_file returned.",
+            "type": "string"
+          },
+          "items": {
+            "description": "Datasets to write: [{path, file?, start?, count?, step?, name?}]; an item's file (another open handle) defaults to this call's file. For format vtk, 3D or (time, z, y, x) items on one grid, each a field of the same series.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "out_path": {
+            "description": "netcdf: a .nc file path. vtk: a folder for the .vtr series and .pvd.",
+            "type": "string"
+          },
+          "format": {
+            "default": "netcdf",
+            "description": "Output format.",
+            "enum": [
+              "netcdf",
+              "vtk"
+            ],
+            "type": "string"
+          },
+          "vertical": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "vtk only: map the vertical coordinate to z = scale * ln(reference / value) (for pressure, a log-pressure height). x and y keep the horizontal coordinates' own units (degrees on a latitude/longitude grid) and a 3D view draws z on the same scale, so scale sets how tall the box is next to its width."
+          }
+        },
+        "required": [
+          "file",
+          "items",
+          "out_path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "title": "Write a subset file"
+      }
+    }
+  ]
+}

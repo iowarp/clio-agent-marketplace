@@ -17,6 +17,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "LaTeX",
       "requires": [
         "document-runtime"
       ]

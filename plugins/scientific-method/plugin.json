@@ -12,5 +12,10 @@
     "methodology",
     "literature",
     "statistics"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Scientific Method"
+    }
+  }
 }

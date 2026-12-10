@@ -10,7 +10,7 @@ catalog. What an NDP organization, dataset or resource is lives in the `ndp`
 plugin's `work-with-ndp` skill. The GNSS methods (time series, station
 catalogs, regions, coverage comparison) live in the `geodesy` plugin, which
 works for any network. No MCP server is required: the `ndp` and `geo` MCP
-servers add optional `run_code` and geocoding helpers when they are running.
+servers add optional `run_python` and geocoding helpers when they are running.
 
 ```
 earthscope/

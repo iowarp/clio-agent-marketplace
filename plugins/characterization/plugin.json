@@ -11,5 +11,10 @@
     "characterization",
     "xct",
     "microscopy"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Materials Characterization"
+    }
+  }
 }

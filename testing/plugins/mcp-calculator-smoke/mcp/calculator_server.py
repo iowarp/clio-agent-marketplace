@@ -15,7 +15,7 @@ from fastmcp import FastMCP
 mcp = FastMCP("calculator-smoke")
 
 
-@mcp.tool()
+@mcp.tool(title="Add two numbers")
 def add(a: float, b: float) -> dict[str, float]:
     """Add two numbers and return the operands plus the sum."""
 

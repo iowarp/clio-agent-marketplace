@@ -1,0 +1,781 @@
+{
+  "plugin_version": "1.2.3",
+  "tools": [
+    {
+      "name": "open_file",
+      "title": "Open File",
+      "description": "Open an HDF5 file for operations.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to HDF5 file"
+          },
+          "mode": {
+            "default": "r",
+            "type": "string",
+            "description": "File access mode; only 'r' (read-only) is supported"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Open HDF5 File"
+      }
+    },
+    {
+      "name": "close_file",
+      "title": "Close File",
+      "description": "Close the current HDF5 file.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Close HDF5 File"
+      }
+    },
+    {
+      "name": "get_filename",
+      "title": "Get Filename",
+      "description": "Get the current file's path.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Get Current Filename"
+      }
+    },
+    {
+      "name": "get_mode",
+      "title": "Get Mode",
+      "description": "Get the current file's access mode.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Get File Access Mode"
+      }
+    },
+    {
+      "name": "get_by_path",
+      "title": "Get Object",
+      "description": "Get a dataset or group by path.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to object within file"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Get Object by Path"
+      }
+    },
+    {
+      "name": "list_keys",
+      "title": "List Keys",
+      "description": "List keys in a group.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "default": "/",
+            "type": "string",
+            "description": "Path to group (default: root)"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List Keys in Group"
+      }
+    },
+    {
+      "name": "visit",
+      "title": "Visit Nodes",
+      "description": "Visit all nodes recursively, with dataset shape, dtype, storage and attributes.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "default": "/",
+            "type": "string",
+            "description": "Group to walk (default: root); names are relative to the file root"
+          },
+          "callback_fn": {
+            "default": "collect_paths",
+            "type": "string",
+            "description": "Callback function name (currently collects all paths)"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Visit All Nodes Recursively"
+      }
+    },
+    {
+      "name": "read_full_dataset",
+      "title": "Read Dataset",
+      "description": "Read an entire dataset with efficient chunked reading for large datasets.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to dataset within file"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Read Full Dataset"
+      }
+    },
+    {
+      "name": "read_partial_dataset",
+      "title": "Read Slice",
+      "description": "Read a portion of a dataset with slicing.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to dataset within file"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Starting indices, a list or comma-separated string (e.g., [0,0,0] or \"0,0,0\")"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Element counts per axis, a list or comma-separated string (e.g., [10,10,10])"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Read Partial Dataset"
+      }
+    },
+    {
+      "name": "get_shape",
+      "title": "Get Shape",
+      "description": "Get the shape of a dataset.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to dataset"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Get Dataset Shape"
+      }
+    },
+    {
+      "name": "get_dtype",
+      "title": "Get Dtype",
+      "description": "Get the data type of a dataset.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to dataset"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Get Dataset Data Type"
+      }
+    },
+    {
+      "name": "get_size",
+      "title": "Get Size",
+      "description": "Get the size of a dataset.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to dataset"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Get Dataset Size"
+      }
+    },
+    {
+      "name": "get_chunks",
+      "title": "Get Chunks",
+      "description": "Get chunk information for a dataset.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to dataset"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Get Dataset Chunk Info"
+      }
+    },
+    {
+      "name": "read_attribute",
+      "title": "Read Attribute",
+      "description": "Read an attribute from an object.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to object"
+          },
+          "name": {
+            "type": "string",
+            "description": "Attribute name"
+          }
+        },
+        "required": [
+          "path",
+          "name"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Read Attribute"
+      }
+    },
+    {
+      "name": "list_attributes",
+      "title": "List Attributes",
+      "description": "List all attributes of an object.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to object"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List All Attributes"
+      }
+    },
+    {
+      "name": "hdf5_parallel_scan",
+      "title": "Parallel Scan",
+      "description": "Fast multi-file scanning with parallel processing.",
+      "inputSchema": {
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Directory to scan"
+          },
+          "pattern": {
+            "default": "*.h5",
+            "type": "string",
+            "description": "File pattern (default: *.h5)"
+          }
+        },
+        "required": [
+          "directory"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Parallel Scan Multiple Files"
+      }
+    },
+    {
+      "name": "hdf5_batch_read",
+      "title": "Batch Read",
+      "description": "Read multiple datasets in parallel.",
+      "inputSchema": {
+        "properties": {
+          "paths": {
+            "type": "string",
+            "description": "Comma-separated dataset paths or JSON array"
+          },
+          "slice_spec": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional selection for every dataset, e.g. \"0:10, :, 5\""
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Batch Read Multiple Datasets"
+      }
+    },
+    {
+      "name": "hdf5_stream_data",
+      "title": "Stream Data",
+      "description": "Stream large datasets efficiently with memory management.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to dataset"
+          },
+          "chunk_size": {
+            "default": 1024,
+            "type": "integer",
+            "description": "Number of elements per chunk"
+          },
+          "max_chunks": {
+            "default": 100,
+            "type": "integer",
+            "description": "Maximum number of chunks to process"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Stream Large Dataset"
+      }
+    },
+    {
+      "name": "hdf5_aggregate_stats",
+      "title": "Aggregate Stats",
+      "description": "Parallel statistics, with explicit sampling coverage above 500 MiB.\n\nSample statistics describe only the selected values, not full-dataset totals.\nSet axis for per-index statistics along that axis (for example per-timestep\nmin/max on axis 0), reduced over every other axis from the full data.",
+      "inputSchema": {
+        "properties": {
+          "paths": {
+            "type": "string",
+            "description": "Comma-separated dataset paths or JSON array"
+          },
+          "stats": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Comma-separated stats to compute (default: mean,std,min,max,sum,count;\nwith axis: mean,std,min,max, and sum or median on request)"
+          },
+          "axis": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional axis for a per-index profile (at most 1000 indices)"
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Aggregate Statistics Across Datasets"
+      }
+    },
+    {
+      "name": "analyze_dataset_structure",
+      "title": "Analyze Structure",
+      "description": "Analyze and understand file organization and data patterns with AI insights.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "default": "/",
+            "type": "string",
+            "description": "Path to analyze (default: root)"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Analyze Dataset Structure"
+      }
+    },
+    {
+      "name": "find_similar_datasets",
+      "title": "Find Similar Datasets",
+      "description": "Find datasets with similar characteristics to a reference dataset with AI analysis.",
+      "inputSchema": {
+        "properties": {
+          "reference_path": {
+            "type": "string",
+            "description": "Path to reference dataset"
+          },
+          "similarity_threshold": {
+            "default": 0.8,
+            "type": "number",
+            "description": "Similarity threshold (0.0 to 1.0)"
+          }
+        },
+        "required": [
+          "reference_path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Find Similar Datasets"
+      }
+    },
+    {
+      "name": "suggest_next_exploration",
+      "title": "Suggest Next Step",
+      "description": "Suggest interesting data to explore next based on current location with AI recommendations.",
+      "inputSchema": {
+        "properties": {
+          "current_path": {
+            "default": "/",
+            "type": "string",
+            "description": "Current path (default: root)"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Suggest Next Exploration"
+      }
+    },
+    {
+      "name": "identify_io_bottlenecks",
+      "title": "Find Bottlenecks",
+      "description": "Identify potential I/O bottlenecks and performance issues with AI recommendations.",
+      "inputSchema": {
+        "properties": {
+          "analysis_paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional list of paths to analyze (auto-discovers if None)"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Identify I/O Bottlenecks"
+      }
+    },
+    {
+      "name": "optimize_access_pattern",
+      "title": "Optimize Access",
+      "description": "Suggest better approaches for data access based on usage patterns.",
+      "inputSchema": {
+        "properties": {
+          "dataset_path": {
+            "type": "string",
+            "description": "Path to dataset"
+          },
+          "access_pattern": {
+            "default": "sequential",
+            "type": "string",
+            "description": "Access pattern (sequential, random, batch)"
+          }
+        },
+        "required": [
+          "dataset_path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Optimize Access Pattern"
+      }
+    },
+    {
+      "name": "refresh_hdf5_resources",
+      "title": "Refresh Files",
+      "description": "Re-scan configured discovery directories; explicit paths can be opened separately.\n\nFastMCP automatically sends notifications/resources/list_changed to clients.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Refresh HDF5 Resources"
+      }
+    },
+    {
+      "name": "list_available_hdf5_files",
+      "title": "List Files",
+      "description": "List discovered HDF5 files; open_file(path) also accepts unlisted explicit paths.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List Available HDF5 Files"
+      }
+    },
+    {
+      "name": "export_dataset",
+      "title": "Export Dataset",
+      "description": "Export dataset to various formats with user format selection.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to dataset within file"
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional output file path"
+          },
+          "export_format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "csv",
+                  "json",
+                  "numpy"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Explicit format; defaults to JSON on modern MCP connections.\nLegacy clients may select a format through elicitation when omitted."
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Export Dataset"
+      }
+    }
+  ]
+}

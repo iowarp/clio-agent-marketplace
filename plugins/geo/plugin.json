@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "geo",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Geocode places, filter points by radius and query geospatial features through clio-kit's geo MCP server.",
   "author": {
     "name": "IoWarp Team"
@@ -10,5 +10,10 @@
   "keywords": [
     "geo",
     "geospatial"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Geospatial Tools"
+    }
+  }
 }

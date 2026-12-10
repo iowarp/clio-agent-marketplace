@@ -10,5 +10,10 @@
   "keywords": [
     "files",
     "workspace"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Workspace Files"
+    }
+  }
 }

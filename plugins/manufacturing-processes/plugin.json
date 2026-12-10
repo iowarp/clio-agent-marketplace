@@ -11,5 +11,10 @@
     "manufacturing",
     "additive-manufacturing",
     "process"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Manufacturing Processes"
+    }
+  }
 }

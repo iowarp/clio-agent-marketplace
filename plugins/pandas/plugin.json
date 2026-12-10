@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pandas",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Load, profile, filter and summarize tabular data through clio-kit's pandas MCP server.",
   "author": {
     "name": "IoWarp Team"
@@ -11,5 +11,10 @@
     "pandas",
     "tables",
     "csv"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Pandas"
+    }
+  }
 }

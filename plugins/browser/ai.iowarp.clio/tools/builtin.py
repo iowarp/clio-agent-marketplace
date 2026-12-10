@@ -1,4 +1,4 @@
-"""The browser's tools, built into CLIO: reached from run_code scripts through the binding."""
+"""The browser's tools, built into CLIO: reached from run_python scripts through the binding."""
 
 from clio_agent.sdk import native_tool
 

@@ -16,6 +16,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "Home Assistant",
       "follows": "home-assistant",
       "connections": {
         "home-assistant": "home-assistant"

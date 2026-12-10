@@ -1,0 +1,745 @@
+{
+  "plugin_version": "1.0.2",
+  "tools": [
+    {
+      "name": "describe_geo_service",
+      "title": "Describe Service",
+      "description": "Identify a geospatial URL and describe it: ArcGIS FeatureServer/MapServer/ImageServer layers, fields, record count and real data extent; OGC WFS feature types; WCS coverages (filter by words) or one coverage's grid; a remote raster's CRS, size, resolution and units; an Entwine/EPT or COPC point cloud's extent and point count; a STAC catalog. With bbox, reports whether the declared or measured extent overlaps it. Entwine viewer links are followed to their point cloud.",
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "description": "Service, layer, coverage, raster or point-cloud URL.",
+            "type": "string"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional WFS type name or WCS coverage id to describe in detail."
+          },
+          "match": {
+            "default": "",
+            "description": "Words that WCS coverage ids must contain, to filter long lists.",
+            "type": "string"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Region [west, south, east, north] in WGS84 degrees."
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "fetch_features",
+      "title": "Fetch Features",
+      "description": "Fetch vector features from an ArcGIS FeatureServer/MapServer layer (bbox and SQL where clause) or an OGC WFS feature type (bbox), paging through the service's record limit, and save them as a GeoJSON FeatureCollection in EPSG:4326. count_only returns just the number of matching features, which is the reliable way to test coverage when a layer's declared extent is wrong.",
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "description": "ArcGIS layer URL (…/FeatureServer/0) or WFS URL.",
+            "type": "string"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Region [west, south, east, north] in WGS84 degrees."
+          },
+          "where": {
+            "default": "1=1",
+            "description": "ArcGIS SQL where clause.",
+            "type": "string"
+          },
+          "type_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "WFS feature type name."
+          },
+          "out_fields": {
+            "default": "*",
+            "description": "ArcGIS fields, comma-separated, or *.",
+            "type": "string"
+          },
+          "max_features": {
+            "default": 5000,
+            "description": "Feature limit (1 to 50000).",
+            "type": "integer"
+          },
+          "count_only": {
+            "default": false,
+            "description": "Only count matching features.",
+            "type": "boolean"
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Output file name inside the artifacts directory."
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "read_raster_window",
+      "title": "Read Raster Window",
+      "description": "Read only the part of one or more rasters inside a region and save it as one GeoTIFF: remote or local GeoTIFF/COG, VRT mosaics, ArcGrid (.adf) and IMG tiles through ranged HTTP reads, or an OGC WCS coverage subset (give coverage_id). Tiles in different CRSs are warped to one. The output is decimated to max_cells and the decimation is reported. Returns CRS, shape, resolution, units, valid fraction, region_not_covered (the part of the region no source reaches, with its box) and statistics.",
+      "inputSchema": {
+        "properties": {
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Raster URL(s) or path(s), or a WCS service URL with coverage_id."
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "[west, south, east, north] degrees."
+          },
+          "coverage_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "WCS coverage id."
+          },
+          "max_cells": {
+            "default": 4000000,
+            "description": "Cell budget for the output.",
+            "type": "integer"
+          },
+          "dst_crs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Output CRS, e.g. EPSG:32610."
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Output file name."
+          },
+          "max_read_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Full-resolution bytes this read may fetch (default about 1.5 GB). Raise it when a read stops over budget and fetching that much is wanted."
+          }
+        },
+        "required": [
+          "sources",
+          "bbox"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "read_point_cloud",
+      "title": "Read Point Cloud",
+      "description": "Read the lidar points inside a region from an Entwine Point Tiles (ept.json) dataset, such as USGS 3DEP's public bucket (Entwine viewer links are accepted), or a COPC .copc.laz file, and save them as LAZ. Reads the finest octree level that fits max_points and reports the level, point spacing and whether the result is full density. Optional classification filter (2 = ground).",
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "description": "ept.json, Entwine viewer link, or .copc.laz URL.",
+            "type": "string"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "[west, south, east, north] degrees."
+          },
+          "max_points": {
+            "default": 2000000,
+            "description": "Point budget (1000 to 20 million).",
+            "type": "integer"
+          },
+          "classifications": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Keep only these ASPRS classes, e.g. [2]."
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Output file name."
+          }
+        },
+        "required": [
+          "url",
+          "bbox"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "search_stac",
+      "title": "Search STAC",
+      "description": "Find STAC items by region, time interval (e.g. 2020-01-01/2021-12-31) and collection, through a STAC API search or a bounded walk of a static catalog. Saves the items as GeoJSON and returns each item's id, time, bbox and asset links.",
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "description": "STAC API root, /search, catalog or collection URL.",
+            "type": "string"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Region [west, south, east, north] in WGS84 degrees."
+          },
+          "datetime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Interval start/end; '..' is open."
+          },
+          "collections": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Collection ids."
+          },
+          "limit": {
+            "default": 100,
+            "description": "Item limit (1 to 1000).",
+            "type": "integer"
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Output file name."
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "reproject",
+      "title": "Reproject",
+      "description": "Reproject a vector file (GeoJSON, shapefile, GeoPackage, zipped shapefile) or a raster (GeoTIFF, VRT, IMG) to another CRS, e.g. EPSG:32610 or EPSG:4326. Rasters take an optional resolution and resampling (nearest for categories, bilinear or average for continuous values). Reports source and target CRS and the raster's vertical datum when it declares one.",
+      "inputSchema": {
+        "properties": {
+          "source": {
+            "description": "Path to the vector or raster file.",
+            "type": "string"
+          },
+          "dst_crs": {
+            "description": "Target CRS, e.g. EPSG:32610.",
+            "type": "string"
+          },
+          "source_crs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "CRS for a vector file that declares none."
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Raster cell size in target units."
+          },
+          "resampling": {
+            "default": "nearest",
+            "description": "Raster resampling method.",
+            "type": "string"
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Output file name."
+          }
+        },
+        "required": [
+          "source",
+          "dst_crs"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "clip_features",
+      "title": "Clip Features",
+      "description": "Clip vector features to a polygon layer (mask) or a bbox [west, south, east, north] in degrees, save GeoJSON, and report how many features remain and, for polygons, the covered area in hectares.",
+      "inputSchema": {
+        "properties": {
+          "source": {
+            "description": "Vector file to clip.",
+            "type": "string"
+          },
+          "mask": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Polygon file to clip to."
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "[west, south, east, north] degrees."
+          },
+          "source_crs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "CRS if the file declares none."
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Output file name."
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "overlay_features",
+      "title": "Overlay Features",
+      "description": "Polygon overlay with honest areas. operation=dissolve merges overlapping polygons (optionally per attribute 'by'), so the total is the area covered, and reports how much overlap was removed. intersection, union, difference, symmetric_difference and identity combine 'source' with 'other'. Areas are in hectares computed in an equal-area CRS.",
+      "inputSchema": {
+        "properties": {
+          "operation": {
+            "description": "dissolve, intersection, union, difference, symmetric_difference or identity.",
+            "type": "string"
+          },
+          "source": {
+            "description": "Polygon file.",
+            "type": "string"
+          },
+          "other": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Second polygon file (not for dissolve)."
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Attribute to dissolve or total areas by."
+          },
+          "source_crs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "CRS if the file declares none."
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Output file name."
+          }
+        },
+        "required": [
+          "operation",
+          "source"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "zonal_statistics",
+      "title": "Zonal Statistics",
+      "description": "Summarise a raster inside polygons (count, min, max, mean, std, sum and the share of each zone with data), optionally grouped by an attribute, or sample it at point features (nearest cell, or the mean within buffer_m metres). Zones are rasterized on the raster's own grid.",
+      "inputSchema": {
+        "properties": {
+          "raster": {
+            "description": "Raster file.",
+            "type": "string"
+          },
+          "zones": {
+            "description": "Polygon or point file.",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Polygon attribute to group zones by."
+          },
+          "buffer_m": {
+            "default": 0.0,
+            "description": "Point buffer radius in metres (0 = nearest cell).",
+            "type": "number"
+          },
+          "id_field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Point attribute naming each point."
+          },
+          "band": {
+            "default": 1,
+            "description": "Raster band.",
+            "type": "integer"
+          },
+          "all_touched": {
+            "default": false,
+            "description": "Count every cell a polygon touches.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "raster",
+          "zones"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "raster_difference",
+      "title": "Raster Difference",
+      "description": "Subtract one raster from another (first minus second) on the first raster's grid, e.g. two DEMs for elevation change or snow depth, save the difference GeoTIFF and report its statistics, overlap, net volume for projected grids, and caveats when vertical datums, units or resolutions differ.",
+      "inputSchema": {
+        "properties": {
+          "first": {
+            "description": "Raster to subtract from (defines the grid).",
+            "type": "string"
+          },
+          "second": {
+            "description": "Raster to subtract.",
+            "type": "string"
+          },
+          "band": {
+            "default": 1,
+            "description": "Band in both rasters.",
+            "type": "integer"
+          },
+          "resampling": {
+            "default": "bilinear",
+            "description": "How second is resampled: bilinear, nearest, average, cubic.",
+            "type": "string"
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Output file name."
+          }
+        },
+        "required": [
+          "first",
+          "second"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    }
+  ]
+}

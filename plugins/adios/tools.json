@@ -1,0 +1,283 @@
+{
+  "plugin_version": "1.0.3",
+  "tools": [
+    {
+      "name": "list_bp5",
+      "title": "List BP5",
+      "description": "Lists the BP4/BP5 files (.bp, .bp5) in a directory, by default the server's working directory.",
+      "inputSchema": {
+        "properties": {
+          "directory": {
+            "default": ".",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "inspect_variables",
+      "title": "Inspect Variables",
+      "description": "Inspects variables in a BP5 file, returning type, shape, and steps. Optionally filters by variable name.",
+      "inputSchema": {
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "variable_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "filename"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "inspect_variables_at_step",
+      "title": "Inspect Step Variables",
+      "description": "Inspects a specific variable at a given step in a BP5 file. All parameters are required.",
+      "inputSchema": {
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "variable_name": {
+            "type": "string"
+          },
+          "step": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename",
+          "variable_name",
+          "step"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "inspect_attributes",
+      "title": "Inspect Attributes",
+      "description": "Reads global or variable-specific attributes from a BP5 file. The 'variable_name' is optional.",
+      "inputSchema": {
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "variable_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "filename"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "read_variable_at_step",
+      "title": "Read Step Variable",
+      "description": "Reads a variable at one step as a flattened row-major list with its shape. Pass start/count (one value per dimension) to read a slice; reads above max_elements (default 10000) are refused, so use variable_stats for summaries.",
+      "inputSchema": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "description": "Path to the .bp file"
+          },
+          "variable_name": {
+            "type": "string",
+            "description": "Variable to read"
+          },
+          "target_step": {
+            "type": "integer",
+            "description": "0-based step"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional slice offset per dimension, e.g. [30, 10, 5]"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional slice extent per dimension, e.g. [4, 4, 3]"
+          },
+          "max_elements": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Largest read allowed (default 10000)"
+          }
+        },
+        "required": [
+          "filename",
+          "variable_name",
+          "target_step"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "variable_stats",
+      "title": "Variable Statistics",
+      "description": "Per-step min, max, mean and std of a variable over a step range, with the (i, j, k, ...) index of each step's min and max and the overall extremes. Optionally restricted to a start/count slice.",
+      "inputSchema": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "description": "Path to the .bp file"
+          },
+          "variable_name": {
+            "type": "string",
+            "description": "Variable to summarize"
+          },
+          "step_start": {
+            "default": 0,
+            "type": "integer",
+            "description": "First step (0-based, default 0)"
+          },
+          "step_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Number of steps (default all remaining)"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional slice offset per dimension"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional slice extent per dimension"
+          }
+        },
+        "required": [
+          "filename",
+          "variable_name"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    }
+  ]
+}

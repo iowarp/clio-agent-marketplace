@@ -15,6 +15,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "PowerPoint",
       "requires": [
         "document-runtime"
       ]

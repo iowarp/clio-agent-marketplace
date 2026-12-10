@@ -1,6 +1,6 @@
 """Arrays for scripts, summaries for the model, and exact reductions.
 
-A model reads a bounded summary: shape, statistics and the first values. A ``run_code``
+A model reads a bounded summary: shape, statistics and the first values. A ``run_python``
 script reads the whole array, encoded once as little-endian bytes in base64, and the
 plugin's kernel binding turns it back into a NumPy array.
 """

@@ -1,6 +1,7 @@
 {
   "name": "clio",
   "description": "CLIO's default marketplace: the standard agent, shared capability plugins and domain agents.",
+  "min_clio_version": "0.9.7",
   "plugins": [
     {
       "name": "wtfp",
@@ -9,7 +10,7 @@
         "source": "git-subdir",
         "url": "https://github.com/JaimeCernuda/wtf-p",
         "path": "clio-plugin",
-        "sha": "bb750bc1b49813fb7e9ba0173922c973dfa139d6"
+        "sha": "fd9c6573c23138d89899d5344528d2c8c797ec9f"
       }
     }
   ]

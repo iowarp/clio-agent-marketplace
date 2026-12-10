@@ -42,10 +42,10 @@ learn while training runs:
   `trajectories` charts follow the stream: loss and training accuracy over `epoch`, one
   line per `model`.
 
-`run_code`'s kernel is CLIO's own Python: it has the stream and task bindings, but not
+`run_python`'s kernel is CLIO's own Python: it has the stream and task bindings, but not
 the packages installed for the model. So the training script runs in the
 `.venv` that has them, prints one JSON line per model per epoch, and a background
-`run_code(background=True, label=...)` starts it, writes each line to the stream and
+`run_python(background=True, label=...)` starts it, writes each line to the stream and
 wakes the conversation at the end:
 
 ```python
@@ -71,7 +71,7 @@ The notification wakes the conversation; polling the task adds nothing.
 
 ## Evaluation on three backends, one job each
 
-- The test inputs' features come from the trained classical part in `run_code`, one
+- The test inputs' features come from the trained classical part in `run_python`, one
   parameter set per input: the features in the order of the circuit's input
   parameters, then the trained weights in the order of its weight parameters.
   `circuit.parameters` (sorted by name) gives that order.

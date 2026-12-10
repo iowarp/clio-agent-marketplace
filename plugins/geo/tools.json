@@ -1,0 +1,662 @@
+{
+  "plugin_version": "1.0.2",
+  "tools": [
+    {
+      "name": "render_feature_map",
+      "title": "Render Map",
+      "description": "Render one or more GeoJSON layers (polygons/lines/points) onto a single map PNG with an optional basemap. Each layer accepts a style with fixed colors or data-driven coloring (color_by + category_colors, an 'epa_aqi' AQI scale, or a matplotlib colormap). Returns the output path and bounds.",
+      "inputSchema": {
+        "properties": {
+          "layers": {
+            "description": "Ordered layers (later layers draw on top). Each: {'geojson': FeatureCollection|Feature|geometry|list|JSON-string|path, 'name': str, 'style': {facecolor, edgecolor, alpha, linewidth, color, markersize, zorder, color_by, scale, category_colors, legend}}.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "output_path": {
+            "default": "map.png",
+            "description": "Destination PNG path.",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "description": "Figure title.",
+            "type": "string"
+          },
+          "basemap": {
+            "default": true,
+            "description": "Add an Esri light-gray basemap (needs network).",
+            "type": "boolean"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional view window [min_lon, min_lat, max_lon, max_lat]."
+          }
+        },
+        "required": [
+          "layers"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "points_in_polygons",
+      "title": "Points In Polygons",
+      "description": "Spatial overlap: return which GeoJSON points fall within (optionally buffered) GeoJSON polygons — e.g. which AirNow monitors lie inside the smoke footprint. Accepts inline GeoJSON or file paths. Returns the matched points with their properties and a matched_count.",
+      "inputSchema": {
+        "properties": {
+          "points_geojson": {
+            "description": "GeoJSON points (FeatureCollection/Feature/list/JSON/path)."
+          },
+          "polygons_geojson": {
+            "description": "GeoJSON polygons (same accepted forms)."
+          },
+          "buffer_km": {
+            "default": 0.0,
+            "description": "Optional margin added to polygons so near points count. 0 = strict.",
+            "type": "number"
+          },
+          "point_label_fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Property names to surface per matched point."
+          }
+        },
+        "required": [
+          "points_geojson",
+          "polygons_geojson"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "bounding_box",
+      "title": "Bounding Box",
+      "description": "Compute the bounding box [min_lon, min_lat, max_lon, max_lat] of the VALID geometry in GeoJSON features (inline or file path), optionally padded by pad_km and rounded to 4 decimal places. Features whose geometry cannot be parsed are skipped, so feature_count reports valid geometries only. Use this to derive an analysis region for mapping or a spatial query; use feature_bbox instead to measure a document's raw coordinate extent including malformed features.",
+      "inputSchema": {
+        "properties": {
+          "geojson": {
+            "description": "GeoJSON features (FeatureCollection/Feature/list/JSON/path)."
+          },
+          "pad_km": {
+            "default": 0.0,
+            "description": "Optional padding in km added on each side.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "geojson"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "query_arcgis_features",
+      "title": "Query ArcGIS",
+      "description": "Query an ArcGIS FeatureServer layer (with optional lon/lat bbox and where clause) and write the returned features to a local GeoJSON file. The saved FeatureCollection can be fed directly into render_feature_map, points_in_polygons, or bounding_box. Hosts on loopback or private networks are refused unless GEO_ALLOW_PRIVATE_HOSTS is set.",
+      "inputSchema": {
+        "properties": {
+          "feature_service_url": {
+            "description": "ArcGIS FeatureServer service, layer, or query URL (HTTP(S)).",
+            "type": "string"
+          },
+          "layer_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Numeric layer id when querying a FeatureServer root."
+          },
+          "where": {
+            "default": "1=1",
+            "description": "ArcGIS SQL where clause (default '1=1').",
+            "type": "string"
+          },
+          "out_fields": {
+            "default": "*",
+            "description": "Comma-separated output fields or '*' for all.",
+            "type": "string"
+          },
+          "max_features": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 25,
+            "description": "Maximum features to return (default 25, capped at 200)."
+          },
+          "min_lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Bbox minimum longitude."
+          },
+          "min_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Bbox minimum latitude."
+          },
+          "max_lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Bbox maximum longitude."
+          },
+          "max_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Bbox maximum latitude."
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Output GeoJSON path; auto-named under the artifacts root if omitted."
+          }
+        },
+        "required": [
+          "feature_service_url"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "geocode",
+      "title": "Geocode",
+      "description": "Look up a free-text place name or location and return real coordinates from OpenStreetMap Nominatim (a lookup, not a model guess). Each match carries lat/lon, a [min_lon, min_lat, max_lon, max_lat] bbox, type, importance, and a provenance source so the region can be grounded and cited.",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "description": "Place name or free-text location to look up (e.g. 'Boulder, CO').",
+            "type": "string"
+          },
+          "limit": {
+            "default": 1,
+            "description": "Maximum number of matches to return (default 1, capped at 50).",
+            "type": "integer"
+          },
+          "countrycodes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional comma-separated ISO 3166-1 alpha-2 country codes to restrict results (e.g. 'us' or 'us,ca')."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "filter_points_by_radius",
+      "title": "Filter By Radius",
+      "description": "Filter/rank any table of points by great-circle distance to a center. Reads a CSV (or GeoJSON points) of locations, computes the haversine distance from (center_lat, center_lon) to each row, and returns the rows within radius_km sorted ascending by distance, each annotated with distance_km. Latitude/longitude columns are auto-detected from common names (latitude/lat, longitude/lon/long) when not given. Domain-neutral: works for sensors, sites, cities, samples, or any lon/lat table.",
+      "inputSchema": {
+        "properties": {
+          "data_path": {
+            "description": "Path to a CSV or GeoJSON file of points to filter.",
+            "type": "string"
+          },
+          "center_lat": {
+            "description": "Center latitude in decimal degrees ([-90, 90]).",
+            "type": "number"
+          },
+          "center_lon": {
+            "description": "Center longitude in decimal degrees ([-180, 180]).",
+            "type": "number"
+          },
+          "radius_km": {
+            "description": "Radius in kilometers; only points within are kept (> 0).",
+            "type": "number"
+          },
+          "lat_column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Latitude column name; auto-detected (latitude/lat/y) when omitted."
+          },
+          "lon_column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Longitude column name; auto-detected (longitude/lon/long/x) when omitted."
+          },
+          "id_column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional column whose value is surfaced as 'id' on each point."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional cap on the number of returned points (after sorting)."
+          }
+        },
+        "required": [
+          "data_path",
+          "center_lat",
+          "center_lon",
+          "radius_km"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "inspect_geojson",
+      "title": "Inspect GeoJSON",
+      "description": "Inspect a GeoJSON document and report its geometry types and counts, feature count, property keys (schema), bounding box [min_lon, min_lat, max_lon, max_lat], CRS if present, and total vertex count. Reads the document as written, without a geometry engine, so it reports what the file actually contains. Accepts a file path or inline GeoJSON.",
+      "inputSchema": {
+        "properties": {
+          "source": {
+            "description": "Path to a .geojson/JSON file, or inline GeoJSON as a JSON string (FeatureCollection / Feature / geometry).",
+            "type": "string"
+          },
+          "max_sample_features": {
+            "default": 5,
+            "description": "Number of representative feature property samples to include (0-50).",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "validate_geojson",
+      "title": "Validate GeoJSON",
+      "description": "Validate the structural well-formedness of a GeoJSON document: that the top-level type is recognized and every geometry's type and coordinates are well-formed (correct nesting depth, finite numeric positions). Returns {valid, errors}. Run this before a rendering or overlap tool, which silently skip geometry they cannot parse.",
+      "inputSchema": {
+        "properties": {
+          "source": {
+            "description": "Path to a .geojson/JSON file, or inline GeoJSON as a JSON string (FeatureCollection / Feature / geometry).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "summarize_geojson",
+      "title": "Summarize GeoJSON",
+      "description": "Produce a compact human-readable summary of a GeoJSON document: counts per geometry type, bounding box, property keys, and a few sample feature property sets. Accepts a file path or inline GeoJSON.",
+      "inputSchema": {
+        "properties": {
+          "source": {
+            "description": "Path to a .geojson/JSON file, or inline GeoJSON as a JSON string (FeatureCollection / Feature / geometry).",
+            "type": "string"
+          },
+          "max_sample_features": {
+            "default": 3,
+            "description": "Number of sample feature property sets to include (0-50).",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "feature_bbox",
+      "title": "Document Bounding Box",
+      "description": "Compute the bounding box [min_lon, min_lat, max_lon, max_lat] of EVERY coordinate in a GeoJSON document, without validating geometry and without rounding. feature_count counts all features in the document, including malformed ones. Use this to inspect a file's raw extent; use bounding_box instead for the extent of valid geometry, padded and rounded, when feeding a map render or spatial query.",
+      "inputSchema": {
+        "properties": {
+          "source": {
+            "description": "Path to a .geojson/JSON file, or inline GeoJSON as a JSON string (FeatureCollection / Feature / geometry).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "show_on_globe",
+      "title": "Show On Globe",
+      "description": "Show GeoJSON layers (points, lines, polygons: stations, regions, footprints, tracks) on an interactive 3D globe the person can turn, zoom and click. Takes render_feature_map's layer schema and styles (color_by, category_colors, legend). For GeoJSON already in a file, pass its path in files. Returns layer names, feature counts and bounds, and a view id that shows the same layers again. The person's clicked feature is reported back as selected_feature.",
+      "inputSchema": {
+        "properties": {
+          "title": {
+            "default": "",
+            "description": "A title shown on the view.",
+            "type": "string"
+          },
+          "layers": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Ordered layers (later layers draw on top), the render_feature_map schema: {'geojson': FeatureCollection|Feature|geometry|list|JSON-string|path, 'name': str, 'id_property': property naming each feature's stable id, 'style': {facecolor, edgecolor, alpha, linewidth, color, markersize, zorder, color_by, scale, category_colors, legend, label (property shown as a point's label), labels (bool)}}."
+          },
+          "files": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "GeoJSON file paths, one layer each, named after the file."
+          },
+          "view": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A view id from an earlier show_on_globe, to show it again."
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional area to fly to: [min_lon, min_lat, max_lon, max_lat]."
+          },
+          "camera": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional camera: {lon, lat, height_m, heading_deg, pitch_deg}."
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "edit_globe_view",
+      "title": "Edit Globe View",
+      "description": "Add, remove or restyle one layer of a saved globe view. Called by the globe view itself when the person or the agent changes its layers.",
+      "inputSchema": {
+        "properties": {
+          "view": {
+            "description": "The view id.",
+            "type": "string"
+          },
+          "action": {
+            "description": "The edit.",
+            "enum": [
+              "add",
+              "remove",
+              "style"
+            ],
+            "type": "string"
+          },
+          "layer": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "For add: the layer, as in show_on_globe."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "For remove and style: the layer's name."
+          },
+          "style": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "For style: style keys to set; a null value removes a key."
+          }
+        },
+        "required": [
+          "view",
+          "action"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      }
+    }
+  ]
+}

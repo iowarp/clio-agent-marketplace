@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "plot",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Render static plots (line, scatter, histogram, heatmap, time series) through clio-kit's plot MCP server.",
   "author": {
     "name": "IoWarp Team"
@@ -10,5 +10,10 @@
   "keywords": [
     "plot",
     "figures"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Plotting"
+    }
+  }
 }

@@ -14,6 +14,7 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
+      "title": "Morphorm",
       "requires": [
         "shell"
       ]

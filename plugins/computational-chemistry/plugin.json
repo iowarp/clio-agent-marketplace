@@ -13,5 +13,10 @@
     "quantum-chemistry",
     "spectroscopy",
     "adsorption"
-  ]
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Computational Chemistry"
+    }
+  }
 }

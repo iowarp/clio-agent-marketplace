@@ -33,7 +33,7 @@ new content is the person's call.
   the document embeds a new picture once the script reruns and the document is
   rebuilt. "its bytes match no workspace image" means the picture is only in the file.
 - The header's "Produced by" names the call that made a figure or HTML page. For a
-  `run_code` producer it shows the cell. The generated file comes from that cell or
+  `run_python` producer it shows the cell. The generated file comes from that cell or
   script; a hand edit to it is lost the next time it runs.
 
 ## Native comments
