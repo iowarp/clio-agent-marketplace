@@ -26,6 +26,16 @@
 - `fea-methods` 0.7.0: `image-based-fe`, for a mesh built from a segmented image: element
   size against voxel size, checking the mesh against the segmentation by volume and cavity
   count, and what a mesher's surface tolerance can change. It names no program.
+- `slicer3d` (0.1.0): follows the 3D Slicer connector and requires `ct-volumes`.
+  `slicer-segmentation` covers the calls that exist in the engine behind the tab, which
+  desktop snippets do not apply, the absent effects and the memory a volume needs;
+  `segment-with-a-person` covers the loop from opening a scan to an accepted label volume
+  and its recipe.
+- `ftetwild` (0.1.0): `mesh-from-segmentation` meshes a label volume with fTetWild
+  (`pytetwild` 0.4.2) into a `.vtu` and a flat C3D4 `.inp`, and reports mesh volume against
+  the labels, cavities with each difference located, the lowest scaled Jacobian, element
+  count, time and peak memory. It fails only when an element has no positive volume.
+- `as-built` (0.1.0): a pack of `ct-volumes`, `slicer3d` and `ftetwild`.
 
 ### Changed
 
