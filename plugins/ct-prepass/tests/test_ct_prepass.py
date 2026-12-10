@@ -199,6 +199,6 @@ def test_the_worked_surface_matches_the_store() -> None:
     assert 0 <= viewport["overlay"]["opacity"] <= 1
     assert viewport["selectionField"] == "z"
     assert slider["component"] == "clio.slider.v1"
-    assert slider["value"]["path"].startswith(viewport["selection"]["path"])
+    assert slider["value"]["path"] == viewport["selection"]["path"] == "/slice/z"
     model = json.loads(blocks[1])
-    assert model["selection"]["slice"]["field"] == "z"
+    assert isinstance(model["slice"]["z"], float)

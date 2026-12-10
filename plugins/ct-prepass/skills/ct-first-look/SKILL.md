@@ -81,21 +81,23 @@ the summary filled in:
 ```json
 [
   {"id": "root", "component": "Column", "children": ["slice", "z"]},
-  {"id": "slice", "component": "clio.raster-viewport.v1", "title": "Scan with the thresholded void", "rasterUri": "artifact://artifact_first_look", "variable": "intensity", "colormap": "grayscale", "overlay": {"variable": "labels", "opacity": 0.4}, "selection": {"path": "/selection/slice"}, "selectionField": "z", "height": 520},
-  {"id": "z", "component": "clio.slider.v1", "label": "Slice height (z)", "value": {"path": "/selection/slice/values/0"}, "min": 0.0, "max": 1.26, "step": 0.02, "unit": "mm"}
+  {"id": "slice", "component": "clio.raster-viewport.v1", "title": "Scan with the thresholded void", "rasterUri": "artifact://artifact_first_look", "variable": "intensity", "colormap": "grayscale", "overlay": {"variable": "labels", "opacity": 0.4}, "selection": {"path": "/slice/z"}, "selectionField": "z", "height": 520},
+  {"id": "z", "component": "clio.slider.v1", "label": "Slice height (z)", "value": {"path": "/slice/z"}, "min": 0.0, "max": 1.26, "step": 0.02, "unit": "mm"}
 ]
 ```
 
 with the surface's data model started at the middle slice:
 
 ```json
-{"selection": {"slice": {"field": "z", "values": [0.64]}}}
+{"slice": {"z": 0.64}}
 ```
 
 The viewport draws the slice of `variable` nearest the selected `z`; the
 `overlay` colors every cell whose `labels` value is not 0 over it, at the
-given opacity. The slider writes the first selected value, which the
-viewport reads. Without the `overlay` the same surface shows the scan alone,
+given opacity. The slider and the viewport's `selection` are bound to the
+same path, which holds one `z` in mm: the slider writes it and the viewport
+reads it. Keep them on one path; a slider that writes inside a selection's
+`values` list does not move the view. Without the `overlay` the same surface shows the scan alone,
 which is worth offering next to it when the overlay hides what the person
 wants to judge.
 
