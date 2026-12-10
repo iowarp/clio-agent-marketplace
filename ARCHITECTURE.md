@@ -69,7 +69,7 @@ Rules:
 | `document-production` | documents in every office and publishing format | `document-production` (with review) | L0 |
 | `clio-search` | answers from CLIO's own conversations and files | `clio-search` | L0 |
 | `clio-data` | inspects, converts and validates scientific data files | science + `clio-data`, `data-onboarding`, `hdf5`, `adios`, `parquet` | L2 formats |
-| `factorio` | manufacturing and materials research partner | science + `manufacturing` pack + `abaqus`, `morphorm`, `slurm` + `factorio` | L1 domain, L2 programs |
+| `factorio` | manufacturing and materials research partner | science + `manufacturing` pack + `as-built` pack (`ct-volumes`, `slicer3d`, `ftetwild`) + `ndp` + `abaqus`, `morphorm`, `slurm` + `factorio` | L1 domain, L2 programs and source |
 | `earthscope` | EarthScope GNSS analysis through NDP | ndp + science + `geodesy` (with optional `geo`) + `earthscope` (EarthScope's organization conventions only) | L2 source |
 | `appl-core` (OPAL) | APPL-CORE plant-phenotyping exports | science + `data-onboarding`, `phenotyping`, `parquet` + `appl-core` | L2 source (export version 6) |
 | `spotter-ai` (SPOTTER) | forensic watcher over a working CLIO session | `spotter` (provenance and attention tools; alerts and containment through CLIO) | L0 |

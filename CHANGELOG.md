@@ -55,6 +55,11 @@
   takes the exporter's path as `--exporter` instead of importing a copy beside it; the
   copies of `fea_glb.py` and `render_view.py` in it are deleted. Its skills, prompt
   fragment and the abaqus-topology catalog text point at `fe-mesh-view`.
+- Factorio 0.7.0: the agent also selects the `as-built` pack and `ndp`. They are in the
+  agent's plugin list and not in the `factorio` plugin's `requires`, because switching
+  off a required plugin removes the plugins that require it.
+- CI `plugin-tests` installs the packages the CT, meshing, mesh-view and small-solve
+  scripts use.
 - scripts/repin_clio_relay.py: relay's `plugin/` now ships only its `ai.iowarp.clio/`
   files (relay 229c1b5d), so the marketplace-kept files it no longer ships are expected
   and `[tool.marketplace.relay-sync]` keeps no reviewed blobs. The script stops only if

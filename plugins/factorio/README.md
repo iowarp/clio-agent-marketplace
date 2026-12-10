@@ -13,6 +13,8 @@ carries the L0 `scientific-method` plugin):
 | Plugin | Level | Holds |
 | --- | --- | --- |
 | `manufacturing` (pack) | L1 | `materials`, `manufacturing-processes`, `characterization`, `mechanical-testing`, `fatigue`, `fea-methods`: method only, no program |
+| `as-built` (pack) | L2 | `ct-volumes`, `slicer3d`, `ftetwild`: a CT scan read, segmented with a person in 3D Slicer, measured and meshed |
+| `ndp` | L2 | finding and attaching data on the National Data Platform |
 | `abaqus` | L2 | Abaqus scripting and runs, Tosca, result visualization, the `abaqus-topology` views, `abaqus_engineer` |
 | `morphorm` | L2 | the Morphorm workflow and its bundled checks |
 | `slurm` | L2 | Slurm batch jobs and the bounded-wait helper |
