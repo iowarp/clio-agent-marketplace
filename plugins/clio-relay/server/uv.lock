@@ -369,12 +369,11 @@ wheels = [
 
 [[package]]
 name = "clio-relay"
-version = "2.0.1"
-source = { url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.1/clio_relay-2.0.1-py3-none-any.whl" }
+version = "2.0.2"
+source = { url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.2/clio_relay-2.0.2-py3-none-any.whl" }
 dependencies = [
     { name = "aioquic" },
     { name = "asyncssh" },
-    { name = "clio-schemas" },
     { name = "cryptography" },
     { name = "fastapi" },
     { name = "fastmcp" },
@@ -395,7 +394,7 @@ dependencies = [
     { name = "websockets" },
 ]
 wheels = [
-    { url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.1/clio_relay-2.0.1-py3-none-any.whl", hash = "sha256:c0e96721c75ecbb5ce740c0d418221cb603c4dcbd866f214a946bee174be2c2c" },
+    { url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.2/clio_relay-2.0.2-py3-none-any.whl", hash = "sha256:2f2d1b20a562eb9d4c809a83e817ac6c012a89ad79a5fe55420be4ba066e75c0" },
 ]
 
 [package.optional-dependencies]
@@ -408,7 +407,6 @@ tapis = [
 requires-dist = [
     { name = "aioquic", specifier = ">=1.9.1,<1.10" },
     { name = "asyncssh", specifier = ">=2.24,<3" },
-    { name = "clio-schemas", specifier = "==0.2.1" },
     { name = "cryptography", specifier = ">=50.0.0" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "fastmcp", specifier = "==4.2.1" },
@@ -447,19 +445,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "clio-relay", extras = ["tapis"], url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.1/clio_relay-2.0.1-py3-none-any.whl" }]
-
-[[package]]
-name = "clio-schemas"
-version = "0.2.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "pydantic" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/09/f8/55288e50c25c764660c47da54dc28ae9c488a7f4558cd9ff87f2eb9eaba9/clio_schemas-0.2.1.tar.gz", hash = "sha256:cc04536410e7f220a623058205ca8a7c72d7e307b4427ed79102ee4d8911f950", size = 37210, upload-time = "2026-08-01T15:56:58.598Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/e1/44/12e4685f17d8cfe72a18e433ac04fa61c16f76cbffd6754e624c6c1d4cf4/clio_schemas-0.2.1-py3-none-any.whl", hash = "sha256:f1f46462298476b7d4d21b7f4af4f57824d4bee93c5702daf39123e6b4271c1e", size = 25092, upload-time = "2026-08-01T15:56:57.704Z" },
-]
+requires-dist = [{ name = "clio-relay", extras = ["tapis"], url = "https://github.com/iowarp/clio-relay/releases/download/v2.0.2/clio_relay-2.0.2-py3-none-any.whl" }]
 
 [[package]]
 name = "cloudpickle"
