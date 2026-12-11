@@ -274,8 +274,10 @@ or time. In the plan the person approves, say what the view shows and how often
 and how finely it is written, in the program's own terms, and what reads it
 where it is written: ParaView on the machine the run writes to, or, on a
 scheduler's nodes, a pvserver relay serves with the run, started as the run
-is. It is written
-from the start until the run ends, since a view that stops early leaves the
+is. Its first frame is the run's starting state, the case as built before its
+first step, written by the program where it can be or by package code from
+the input, so a wrong start shows before any step is spent on it. It is
+written until the run ends, since a view that stops early leaves the
 person and you blind for the rest of the run, at a pace in wall-clock time
 that suits watching it: a frame every few minutes on a long run, more often
 on a short one. The run's rate (a pilot's, or an estimate before one) turns
