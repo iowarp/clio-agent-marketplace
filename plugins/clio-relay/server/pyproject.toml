@@ -4,7 +4,7 @@ version = "2.0.0a33"
 description = "The clio-relay plugin's MCP server, locked to a released clio-relay wheel"
 requires-python = ">=3.12,<3.15"
 dependencies = [
-    "clio-relay[tapis] @ https://github.com/iowarp/clio-relay/releases/download/v2.0.2/clio_relay-2.0.2-py3-none-any.whl",
+    "clio-relay[tapis] @ https://github.com/iowarp/clio-relay/releases/download/v2.0.3/clio_relay-2.0.3-py3-none-any.whl",
 ]
 
 [tool.uv]
@@ -19,4 +19,4 @@ constraint-dependencies = ["atomicwrites==1.4.0"]
 [tool.marketplace.relay-sync]
 # The relay tag whose plugin/ files plugins/clio-relay last took
 # (scripts/repin_clio_relay.py).
-tag = "v2.0.2"
+tag = "v2.0.3"
