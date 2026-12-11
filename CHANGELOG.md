@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- clio-relay 1.6.288: server: relay 2.0.2. Relay downloads end on a deadline and resume from their partial file; a job's ending and JARVIS's stop record (jarvis-cd fc13d1be) measure time on one clock.
+
 ## [0.11.0] - 2026-12-10
 
 Needs CLIO 0.9.7 or newer (`min_clio_version`). The `run_python` rename matches CLIO
