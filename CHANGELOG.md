@@ -4,6 +4,7 @@
 
 ### Changed
 
+- clio-relay 1.6.289: server: relay 2.0.3. server: relay 2.0.3. A person's decline comment reaches the agent on every card; a job card's start is the scheduler's start and its components follow the live scheduler; a stop by the package reads as stopped on request, ended cleanly (jarvis-cd d07f01e7).
 - clio-relay 1.6.288: server: relay 2.0.2. Relay downloads end on a deadline and resume from their partial file; a job's ending and JARVIS's stop record (jarvis-cd fc13d1be) measure time on one clock.
 
 ## [0.11.0] - 2026-12-10
