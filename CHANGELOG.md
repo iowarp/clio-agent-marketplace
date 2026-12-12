@@ -4,6 +4,7 @@
 
 ### Changed
 
+- clio-relay 1.6.292: size-a-run: the pace relay reports shows a pilot moving; the run is sized by the step it repeats to its end, and where each holds an inner loop of changing length, the pilot settles on the steps after the cold first one. jarvis-package says the same of progress steps.
 - clio-relay 1.6.291: server: relay 2.0.4. A scheduler's end reads in words, not its code (Slurm says the job completed, not CD), and a failed application whose script Slurm counts as completed says whose exit code it is; JARVIS's stop record names each time's clock (jarvis-cd aaf97c0d).
 - clio-relay 1.6.290: use-relay: a run's view starts with its starting state, the case as built before its first step.
 - clio-relay 1.6.289: server: relay 2.0.3. A person's decline comment reaches the agent on every card; a job card's start is the scheduler's start and its components follow the live scheduler; a stop by the package reads as stopped on request, ended cleanly (jarvis-cd d07f01e7).
