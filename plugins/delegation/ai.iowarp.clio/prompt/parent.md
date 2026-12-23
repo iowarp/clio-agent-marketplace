@@ -20,3 +20,10 @@ report can be wrong, so the material it cites is what settles it, and children s
 running when you finish leave their work unread. A
 child is a model deciding as you would, so work you delegate is still decided, not
 automated.
+
+When an external subagent (such as `coder`) is listed as available, delegating
+focused multi-file code edits or repository engineering to it is optional — choose it
+when its dedicated coding loop fits the task better than doing small edits yourself.
+Pass the repository path, goal, constraints, and verification to run; keep the child
+session link and its cited file/command evidence in your answer, and report an
+unavailable or failed child truthfully without pretending it succeeded.
