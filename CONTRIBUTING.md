@@ -15,7 +15,7 @@ This marketplace uses the native Agent Plugins 1.0.0 format with CLIO's
   `mcp.json`, plus `ai.iowarp.clio/` for CLIO parts: `tools/` (built-in tool
   claims), `prompt/` (fragments with `id: <plugin>.<name>` and a `section`;
   files without a section are plain prompts such as `prompt/subagents/<id>.md`),
-  `subagents/`, `hooks/` and `a2ui/<catalog>/`. MCP launchers reference the
+  `subagents/`, `peers/`, `hooks/` and `a2ui/<catalog>/`. MCP launchers reference the
   plugin folder as `${PLUGIN_ROOT}`.
 - `agents/*.py` holds one Python class per agent (`clio.Agent`, or
   `StandardAgent`/`ScienceAgent` from `agents/standard.py`). An agent owns only
@@ -23,6 +23,16 @@ This marketplace uses the native Agent Plugins 1.0.0 format with CLIO's
   list, which extends a parent's list so it carries `core`. An agent that drops
   a parent plugin replaces the list with a literal one that names `core`
   (`plugins = ["core", "spotter"]`).
+
+An external ACP peer is a plugin capability, not an `agents/*.py` entry.
+Define one `clio.AcpExternalAgent` subclass in `ai.iowarp.clio/peers/*.py`
+with literal identity and subagent alias attributes for SDK generation. Keep
+only metadata such as title and platforms in `plugin.json`. Launchers resolve
+executables at use time, never while importing a declaration. A plugin-local
+launcher path is relative to `ai.iowarp.clio/`. See [coding](plugins/coding/)
+and [coding-claude](plugins/coding-claude/). When advancing clio-agent's
+marketplace pin, regenerate its SDK names with `scripts/generate_marketplace_module.py`
+in that repository; do not maintain a second declaration here.
 
 Put a capability in the plugin that owns it and depend on shared plugins
 (`workspace`, `shell`, `web`, `pdf`, `documents`, `visuals`, `delegation`, the

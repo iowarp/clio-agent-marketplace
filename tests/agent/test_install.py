@@ -130,6 +130,17 @@ def test_every_agent_spec_resolves(installed) -> None:
     assert report.ok, report.render()
 
 
+def test_claude_peer_requires_opt_in(installed, records) -> None:
+    from clio import PluginRef
+
+    service, _ = installed
+    for spec in service.store.agent_specs().values():
+        assert "coding-claude" not in {p.ref.id for p in spec.plugins}, spec.id
+    for record in records.values():
+        for ref in (*record.requires, *record.members):
+            assert PluginRef.parse(ref).id != "coding-claude", record.id
+
+
 def test_the_checkout_and_the_smoke_marketplace_pass_plugin_check() -> None:
     from clio_agent.plugins.check import check
 

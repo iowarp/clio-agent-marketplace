@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "coding-claude",
+  "version": "0.1.0",
+  "description": "Use Claude Code as an optional ACP peer with your installed Claude CLI, native sign-in and permission prompts.",
+  "author": {
+    "name": "IoWarp Team"
+  },
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "coding",
+    "acp",
+    "claude-code",
+    "git"
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Claude Code (ACP)",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ]
+    }
+  }
+}

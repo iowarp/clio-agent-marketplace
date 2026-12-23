@@ -37,6 +37,7 @@ EXTENSION_FIELDS = {
     "accounts",
     "elicitation",
     "title",
+    "platforms",
     "category",
     "navigation",
     "setup",
