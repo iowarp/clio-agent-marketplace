@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "clio-proof-hello-tmp",
+  "version": "0.1.0",
+  "description": "Throwaway live-proof plugin validating the CLIO UI private publish and public marketplace pull-request flow.",
+  "author": {
+    "name": "Jaime Cernuda"
+  },
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "proof",
+    "demo"
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "CLIO Proof Hello"
+    }
+  }
+}
