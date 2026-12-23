@@ -29,7 +29,9 @@ took to set up the tools.
   An unsettled assumption the answer depends on is worth testing the same way.
 - **check**: something that has to hold for the result to be trusted or accepted,
   written down before the run that decides it (more below).
-- **experiment**: how a hypothesis will be tested, and how many runs it needs.
+- **experiment**: how a hypothesis will be tested, and how many runs it needs
+  (`sample_size`: the number of independent runs, such as repeats, settings or
+  specimens; one run over one specimen is 1, however many slices, rows or files it reads).
 - **observation**: one run and what came back, citing the calls that produced it.
 - **evidence**: what one or more observations mean for a hypothesis (`supports` or
   `refutes`), and how strong that is.
