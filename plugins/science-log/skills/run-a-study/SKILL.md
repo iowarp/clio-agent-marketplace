@@ -29,7 +29,9 @@ took to set up the tools.
   An unsettled assumption the answer depends on is worth testing the same way.
 - **check**: something that has to hold for the result to be trusted or accepted,
   written down before the run that decides it (more below).
-- **experiment**: how a hypothesis will be tested, and how many runs it needs.
+- **experiment**: how a hypothesis will be tested, and how many runs it needs
+  (`sample_size`: the number of independent runs, such as repeats, settings or
+  specimens; one run over one specimen is 1, however many slices, rows or files it reads).
 - **observation**: one run and what came back, citing the calls that produced it.
 - **evidence**: what one or more observations mean for a hypothesis (`supports` or
   `refutes`), and how strong that is.
@@ -72,6 +74,9 @@ Changing the criterion is different from correcting a reading. A new check that
 A record of only the runs that worked overstates the result. Each run, including
 a pilot or a failure, gets its own observation. When there's no verdict yet, the
 observation can describe what came back without a `check` link or `outcome`.
+Linking a run to its experiment as you start it (`link` experiment `ran` its
+`call:` reference) is what shows the experiment running until the run ends; other
+calls, such as reading inputs or a submit that sent no job, aren't its runs.
 
 - `from_calls` cites the calls behind it (every tool result carries its `call:`
   reference).
@@ -117,7 +122,8 @@ a conflict doesn't change the check's outcomes.
   new question linked with `reframes`, plus a `reframe` entry giving the reason,
   records the change. The conclusion answers the question the study ended with.
 - **Stopping early.** `set_status` can mark a dropped experiment `abandoned` with
-  the reason, so the reader can tell it apart from a completed experiment.
+  the reason, so the reader can tell it apart from a completed experiment. A method
+  the person wants kept for later is `deferred`, so it reads as postponed, not forgotten.
 
 ## The conclusion
 
