@@ -1,1 +1,0 @@
-{"$schema":"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json","name":"ct-pore-review","version":"0.1.1","description":"Joint review of CT pore cutoffs, marked examples and enclosed volume percentages before accepting a scan-specific estimate.","author":{"name":"Clio"},"license":"BSD-3-Clause"}
