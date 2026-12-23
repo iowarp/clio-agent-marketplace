@@ -185,8 +185,8 @@ report nor the rebuild scripts contain the reported values of the claims they co
   `twins/<slug>/checks.parquet` (and copy to `public/checks.parquet` before export) from
   `query_log(filter={"type": "check"})` merged with each check's deciding observation in
   `query_log`, `claims.parquet` and `results/`. Include `check_id`, `observation_id`,
-  `from_calls`, `statement`, `role`, `state` (from `derived.state`), `runs` (from
-  `derived.runs`), `declared_after_run`, `location`, `quantity`, `reported_value`,
+  `from_calls`, `statement`, `role`, `state` (from `derived.state`), `results` (from
+  `derived.results`), `declared_after_run`, `location`, `quantity`, `reported_value`,
   `recomputed_value`, `difference` and `basis` so every recomputed value traces directly
   to its science log observation and producing calls.
 

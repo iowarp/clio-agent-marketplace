@@ -20,8 +20,8 @@ deviation measured at those same settings.
 ## Choosing settings and repeats
 
 Neither the number of held-out settings nor the number of repeats has a default. Choose
-them from the study's experimental design and budget (and record the total readings on
-the experiment's `sample_size`):
+them from the study's experimental design and budget (and record the number of
+independent runs on the experiment's `sample_size`):
 
 - Provide either explicit unmeasured `settings` (covering the range of interest) or
   `n_settings` (sampled uniformly across the apparatus ranges while skipping settings
