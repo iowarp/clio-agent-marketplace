@@ -4,12 +4,12 @@ Formerly ``hooks/pre_message.py``'s ``pre_message(session_id, text)``; it now
 runs as an SDK hook on prompt submission with the same behavior.
 """
 
-from clio import HookEvent, hook
+from clio import HookEvent, On, hook
 
 BLOCK_MARKER = "CLIO_HOOK_SMOKE_BLOCK"
 
 
-@hook("prompt_submit")
+@hook(On.prompt_submit)
 def pre_message(ev: HookEvent) -> None:
     """Deny the submitted prompt when it contains the smoke block marker."""
 

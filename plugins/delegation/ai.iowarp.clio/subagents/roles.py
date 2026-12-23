@@ -1,11 +1,11 @@
 """Generic roles every agent with delegation can start.
 
-Each role runs the delegating agent's own plugins (``derive="caller"``), so a role
+Each role runs the delegating agent's own plugins (``derive=Derive.caller``), so a role
 started by a manufacturing agent can read what that agent reads. All three are
 read-only: tools that declare no side effects run, every other tool is refused.
 """
 
-from clio import Prefers, PromptFile, Subagent
+from clio import Derive, Effects, Prefers, PromptFile, Subagent
 
 explore = Subagent(
     "explore",
@@ -18,8 +18,8 @@ explore = Subagent(
         "thorough: quick, medium or thorough. For a lookup whose file you already know, "
         "search or read it yourself."
     ),
-    derive="caller",
-    effects="read",
+    derive=Derive.caller,
+    effects=Effects.read,
     # The fleet's explore role (Fleet settings) picks a fast model; unset, it inherits.
     prefers=Prefers(role="explore"),
 )
@@ -31,8 +31,8 @@ planner = Subagent(
         "Read-only: designs a workflow for an assignment and returns it as run_workflow "
         "arguments in workflow_state, ready to start unchanged."
     ),
-    derive="caller",
-    effects="read",
+    derive=Derive.caller,
+    effects=Effects.read,
     structured_outputs={"workflow_state": True},
 )
 
@@ -43,6 +43,6 @@ review = Subagent(
         "Read-only and independent: checks work or a claim against the material it rests "
         "on and returns a verdict with the evidence for each point."
     ),
-    derive="caller",
-    effects="read",
+    derive=Derive.caller,
+    effects=Effects.read,
 )

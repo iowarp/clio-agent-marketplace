@@ -7,10 +7,10 @@ once, and the agent records it or ends the turn again.
 """
 
 from clio_agent.gact.science_log.finish_state import stop_decision
-from clio import hook
+from clio import On, hook
 
 
-@hook("stop", id="study-recorded")
+@hook(On.stop, id="study-recorded")
 def study_recorded(ev):
     held_before = bool((ev.payload or {}).get("stop_hook_active"))
     found = stop_decision(ev.session_id, held_before=held_before)
