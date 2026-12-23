@@ -20,3 +20,9 @@ report can be wrong, so the material it cites is what settles it, and children s
 running when you finish leave their work unread. A
 child is a model deciding as you would, so work you delegate is still decided, not
 automated.
+
+When a subagent listed in your available subagents is backed by an external agent,
+delegating to it is optional — pick it when its dedicated loop fits the task better
+than doing the work yourself. Keep the child session link and its cited file/command
+evidence in your answer, and report an unavailable or failed child truthfully without
+claiming success.

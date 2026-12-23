@@ -1,0 +1,53 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "coding",
+  "version": "0.1.0",
+  "description": "CLIO Coding Agent (clio-coder): connects CLIO over ACP to the standalone clio-coder package on vercel-labs/fx, using CLIO's own sign-in and model catalog.",
+  "author": {
+    "name": "IoWarp Team"
+  },
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "coding",
+    "acp",
+    "clio-coder",
+    "fx",
+    "git"
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Coding Agent (clio-coder)",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "external_agent": {
+        "id": "clio-coder",
+        "protocol": "acp",
+        "title": "clio-coder",
+        "description": "Autonomous coding agent powered by vercel-labs/fx over ACP with CLIO's vault-backed model proxy.",
+        "command": "clio-coder",
+        "args": [
+          "acp"
+        ],
+        "launcher": {
+          "module": "clio_coder.launcher",
+          "attr": "CoderLauncher"
+        },
+        "model_proxy": true,
+        "mcp_bridge": true,
+        "profile": "clio-coder",
+        "workspace_mode": "worktree",
+        "surfaces": [
+          "code"
+        ],
+        "subagent": {
+          "id": "coder",
+          "title": "Coding Agent (clio-coder)",
+          "description": "Delegate focused software engineering, refactoring, test fixes, or Git repository changes to the external clio-coder agent."
+        }
+      }
+    }
+  }
+}
