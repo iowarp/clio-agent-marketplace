@@ -122,7 +122,8 @@ a conflict doesn't change the check's outcomes.
   new question linked with `reframes`, plus a `reframe` entry giving the reason,
   records the change. The conclusion answers the question the study ended with.
 - **Stopping early.** `set_status` can mark a dropped experiment `abandoned` with
-  the reason, so the reader can tell it apart from a completed experiment.
+  the reason, so the reader can tell it apart from a completed experiment. A method
+  the person wants kept for later is `deferred`, so it reads as postponed, not forgotten.
 
 ## The conclusion
 
