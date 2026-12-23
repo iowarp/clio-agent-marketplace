@@ -39,6 +39,9 @@
         "mcp_bridge": true,
         "profile": "fx",
         "workspace_mode": "worktree",
+        "surfaces": [
+          "code"
+        ],
         "client_capabilities": {
           "_meta": {
             "fx": {
