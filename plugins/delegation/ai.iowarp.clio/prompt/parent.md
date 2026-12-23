@@ -21,9 +21,8 @@ running when you finish leave their work unread. A
 child is a model deciding as you would, so work you delegate is still decided, not
 automated.
 
-When an external subagent (such as `coder`) is listed as available, delegating
-focused multi-file code edits or repository engineering to it is optional — choose it
-when its dedicated coding loop fits the task better than doing small edits yourself.
-Pass the repository path, goal, constraints, and verification to run; keep the child
-session link and its cited file/command evidence in your answer, and report an
-unavailable or failed child truthfully without pretending it succeeded.
+When a subagent listed in your available subagents is backed by an external agent,
+delegating to it is optional — pick it when its dedicated loop fits the task better
+than doing the work yourself. Keep the child session link and its cited file/command
+evidence in your answer, and report an unavailable or failed child truthfully without
+claiming success.

@@ -36,8 +36,16 @@
           "attr": "FxCoderLauncher"
         },
         "model_proxy": true,
+        "mcp_bridge": true,
         "profile": "fx",
         "workspace_mode": "worktree",
+        "client_capabilities": {
+          "_meta": {
+            "fx": {
+              "configOptionUpdates": true
+            }
+          }
+        },
         "subagent": {
           "id": "coder",
           "title": "Coding Agent (clio-coder)",
