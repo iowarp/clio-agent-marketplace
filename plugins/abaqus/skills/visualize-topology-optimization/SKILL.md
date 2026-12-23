@@ -7,8 +7,9 @@ keywords:
 - abaqus
 ---
 
-This skill uses the exporter and renderer from `abaqus-visualization` and the
-two views in the `a2ui-catalog-abaqus-topology` catalog skill. It does not
+This skill uses the ODB reader from `abaqus-visualization`, the exporter and
+renderer from `fe-mesh-view`, and the two views in the
+`a2ui-catalog-abaqus-topology` catalog skill. It does not
 run Abaqus or Tosca.
 
 ## The evidence
@@ -31,23 +32,25 @@ stress toggle.
 ## Export
 
 These run the way `abaqus-visualization` describes: the `odb_to_glb.py` steps
-under `abaqus python` next to the ODBs (with `fea_glb.py` copied alongside),
-the `fea_glb.py` step through `uv run --no-project --with "numpy>=1.24"`.
+under `abaqus python` next to the ODBs, each with `--exporter` naming
+`fea_glb.py` (copied alongside when the ODBs are on another machine), and the
+`fea_glb.py` step through `uv run --no-project --with "numpy>=1.24"`.
 
 ```text
 # before: the baseline part with stresses
-abaqus python odb_to_glb.py BASELINE.odb -o baseline.glb --stage baseline
+abaqus python odb_to_glb.py BASELINE.odb -o baseline.glb --stage baseline --exporter EXPORTER
 
 # design history: every element face, density for every cycle
-abaqus python odb_to_glb.py COMBINED.odb -o design.glb --stage optimized --cells --frames all --frame-label Cycle
+abaqus python odb_to_glb.py COMBINED.odb -o design.glb --stage optimized --cells --frames all --frame-label Cycle --exporter EXPORTER
 
 # after: the last cycle at the iso level as the stress source, then Tosca's surface
-abaqus python odb_to_glb.py LAST_CYCLE.odb -o optimized_fe.glb --stage optimized --iso ISO_VALUE
-uv run --no-project --with "numpy>=1.24" python "SKILL_ROOT/scripts/fea_glb.py" stl ISO_SMOOTHING.stl -o optimized.glb --stage optimized --project-from optimized_fe.glb
+abaqus python odb_to_glb.py LAST_CYCLE.odb -o optimized_fe.glb --stage optimized --iso ISO_VALUE --exporter EXPORTER
+uv run --no-project --with "numpy>=1.24" python "MESH_VIEW_ROOT/scripts/fea_glb.py" stl ISO_SMOOTHING.stl -o optimized.glb --stage optimized --project-from optimized_fe.glb
 ```
 
-Here `SKILL_ROOT` is the `abaqus-visualization` skill's directory, where the
-scripts live.
+`odb_to_glb.py` is in the `abaqus-visualization` skill's `scripts`.
+`MESH_VIEW_ROOT` is the `fe-mesh-view` skill's directory, and `EXPORTER` is
+`MESH_VIEW_ROOT/scripts/fea_glb.py` or the copy next to the ODBs.
 
 The smoothed surface can be wrong. The enclosed volume and bounding box
 printed for `optimized.glb`, set against the design domain, show it: an iso
@@ -74,7 +77,7 @@ values: Tosca evaluates its stress constraint differently, so they are not
 proof that the constraint held.
 
 `abaqus.topology.figure-requested` carries the exact view; `render_view.py`
-(run as `abaqus-visualization` shows, with `--field DENSITY --frame FRAME
+(run as `fe-mesh-view` shows, with `--field DENSITY --frame FRAME
 --threshold DENSITY:ISO:1 --camera 'CAMERA_JSON'`) reproduces it as a PNG to
 register and cite. `abaqus.topology.reviewed` with accept means the design
 goes on to re-verification; revise means the formulation changes.

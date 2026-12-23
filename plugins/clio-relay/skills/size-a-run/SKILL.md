@@ -1,7 +1,7 @@
 ---
 name: size-a-run
 title: Size a run with pilots
-description: Read before planning or sending any job for a site's scheduler, whatever the job is for. The first jobs there are pilots, cheap runs that prove it works at the site, with its live view open, and measure the rate that sizes the real run.
+description: Read before planning or sending any job for a site's scheduler, whatever the job is for. Pilots prove a run works at the site, with its live view open, and measure the rate that sizes the real run — unless recorded past runs (runs_read) already supply the evidence needed, or the whole run is already about the size of a pilot.
 ---
 # Size a run with pilots
 
@@ -20,7 +20,48 @@ this way before it is sent, from pilots of its own work or of work that
 costs the same per unit. Sizing one from its own first steps once it runs
 sizes it from nothing.
 
-So the pilots are usually the first jobs at the site. A check, calibration
+Pilots only pay for themselves when the real run is much larger or longer
+than a pilot — enough that getting its node count or walltime wrong would
+waste substantial queue time or allocation. When the whole real run fits on
+a small allocation and finishes in roughly the length of a pilot itself,
+running multi-size scaling pilots spends more queue waits and node-hours
+than the work they are trying to size. In that case the real run is its own
+pilot: send it once on a sensible small allocation, with a margin on its
+walltime limit, watch its opening and pace the way a pilot is watched
+(cancel early if anything is wrong or it is far slower than expected), and
+let its recorded timings serve as evidence for larger runs later.
+
+So the pilots are usually the first jobs at the site when no comparable past
+runs exist. A pilot's cost includes the queue wait for its nodes, not only the
+compute it spends while running. On sites where waiting for a node takes hours
+— about 24 hours on a machine like Aurora — a pilot is far from cheap, and
+paying that wait again for work whose behaviour is already measured wastes a
+day before real work starts. Relay records finished runs automatically (unless
+turned off on the relay, or opted out for one run with `remember: false`) and
+shares them across agents on the same site. Before planning pilots, check
+`runs_read` for past runs of the same package or computation on this site or
+others. Matching is about what sets the work's cost: size, resolution,
+physics, outputs, package version, input fingerprint and byte size,
+decomposition, and the site and node profile from the resource graph. Decide
+from that typed evidence — and its explicit unknowns — whether past runs cover
+this problem closely enough to size the real run directly, project a changed
+problem size from their recorded scaling, or skip pilots outright; if
+`runs_read` reports `enabled: false` or returns nothing close enough, run
+pilots as usual. State in your plan which past records you relied on and why
+they apply. Records from another site can still inform sizing, but only after
+translating them through both sites' resource graphs (cores, memory,
+accelerators, interconnect and node facts), and the plan must state how sure
+that translation is and widen the margin accordingly.
+
+Skipping pilots does not skip their checks. Without a pilot ahead of it, the
+real run itself is the first time this invocation runs, so watch its opening
+the way a pilot would — startup, input read, first steps, outputs and live
+view — and cancel early if anything is wrong or its measured pace diverges
+from the projection. The real run's walltime limit still overprovisions
+(projected time times a margin that reflects how closely the past runs match
+and whether they came from this site or another).
+
+When pilots are needed, a check, calibration
 or reference case sent there as a job of its own costs a job and a queue
 wait. One that looks at the run's own input or outputs buys nothing: what it
 would find shows where a pilot or the real run first writes that part, a
@@ -93,7 +134,8 @@ settle it. Which check settles what:
   application that cannot split it across more than one of the site's units
   has one size and one
   pilot, and that pilot's rate sets how long to hold the real run.
-- For one that can, the pilots are a few small sizes, all on more than one
+- For one that can, when the real run is large enough that scaling pilots pay
+  for themselves, the pilots are a few small sizes, all on more than one
   unit (going from one unit to two changes how the work communicates),
   usually doubling (2, 4, 8 of the site's units), at least one more than
   the scaling model has unknowns, so the pilots check the fit as well as make
@@ -126,10 +168,21 @@ settle it. Which check settles what:
   chosen at the start and none waits for another's result to justify it.
   The model projects from the pilots to the real run's size; the farther
   that is from them, the larger the margin on the real run's time limit.
-- Each pilot runs the real run's input when it fits in memory at its size.
-  When it does not, the pilots run a smaller problem of the same kind that
-  keeps the work on each unit the same across sizes, as near the real run's
-  share as fits.
+- How a pilot cuts down the work depends on how the computation advances:
+  - When every step runs the whole loop (a time-stepping or iterative solver),
+    each pilot runs the real run's input when it fits in memory at its size,
+    or a smaller problem of the same kind that keeps the work per unit near
+    the real run's share, and ends after a few settled steps.
+  - When stages run one after another over a domain or dataset (loading,
+    filtering, segmentation, meshing, post-processing) or a study sweeps
+    settings, starting on the full domain, multiple padded windows whose halos
+    add up past the dataset, or several sweep variants spends the cap inside
+    stage 1 and leaves later stages unrun and untimed. Its pilot is one small
+    representative slice or subdomain — carrying only the boundary margin that
+    one baseline setting needs — run end-to-end through every stage to output
+    across the cores the allocation holds, recording per-stage wall times and
+    peak memory in a few minutes. Full-domain and sweep runtimes then project
+    from each stage's measured rate per unit of volume or item.
 - Submit all the pilots at the start, on resources no other job shares
   (`resources.exclusive_node_use: true`) so each one's timings are its own.
   Every queue on the same kind of node whose limits and policy take a short
@@ -164,8 +217,10 @@ settle it. Which check settles what:
   settle a few minutes after it starts, so a view opened after the rest of
   its setup can find it already ending, with nothing shown moving on. What a pilot
   measured is read from its log, run record and outputs. A run that is one solve with
-  no repeating unit has no rate to settle partway: its pilots are whole
-  solves of smaller problems of the same kind.
+  no repeating unit, or a multi-stage pipeline whose stages finish one by one,
+  has no outer step rate to settle partway: its pilot finishes all stages whole
+  on a small slice or problem of the same kind in a few minutes rather than
+  stretching the walltime cap around real-run work.
 - What the input turns on (a solver option, an output, a probe, a parallel
   setting) can meet a known fault in the build it runs on: the application's
   issue tracker, release notes and source say which, and which pairings
@@ -245,6 +300,8 @@ settle it. Which check settles what:
   it runs is where the person agrees or picks another size, so that ask
   gives each size worth running with its projected time, what the site
   charges for it and how far you trust it. A report of the sizes in its
-  place leaves the run unsent until the person asks again. Record the
-  measured rates with the site, build, problem and resources, so that a
-  later run of the same can skip its pilots.
+  place leaves the run unsent until the person asks again. Relay records each
+  finished run's spec, resources, measured timings, pace, outcome and site
+  profile automatically (unless disabled on the relay or opted out via
+  `remember: false`), so later runs on the same site or across a swarm can size
+  from it or skip pilots.

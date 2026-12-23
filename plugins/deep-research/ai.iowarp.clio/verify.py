@@ -3,21 +3,27 @@
 A round's researchers are checked at once, each by its own critic that reads
 only that researcher's direction and packet (claims bound by the quote gate,
 with the page text around each quote). Each audit is validated against its
-schema and its quotes bound to actual fetches, with one repair before a typed
-stall, and the round's audits are merged into the ledger. The same critic call
-and settlement serve the whole-ledger reviews (a permission update and the
-final evidence review).
+schema and its quotes bound to actual fetches, with one follow-up on the same
+critic before a typed stall, and the round's audits are merged into the ledger.
+The same critic call and settlement serve the whole-ledger reviews (a permission
+update and the final evidence review).
 """
 
 import hashlib
 import json
 from typing import Any
 
-from clio_agent.flows.outcomes import CallCancelled, FlowOutcome, FlowStall
+from clio_agent.flows.outcomes import (
+    CallCancelled,
+    FlowCheckpointLimit,
+    FlowOutcome,
+    FlowReplayMismatch,
+    FlowStall,
+)
 from clio_agent.flows.values import render_input
 
 from .audit import Audit, Gap, _audit_of, exclude_unbound, merge_shards, repair_context
-from .evidence import bind_claims, paper_records, public_sources, source_records
+from .evidence import diagnose_claims, paper_records, public_sources, source_records
 from .quote_gate import gate_claims, gate_counts, gate_rejections
 
 #: Researchers (and their critics) running at once when the caller sets no ``concurrency``.
@@ -127,12 +133,12 @@ class Verification:
         checks: list[dict[str, Any]] = []
         failures: list[FlowOutcome] = []
         for (target, _, _), (_, asked), result in zip(jobs, calls, results, strict=True):
-            if isinstance(result, CallCancelled):
+            if isinstance(result, (CallCancelled, FlowCheckpointLimit, FlowReplayMismatch)):
                 raise result
             if not isinstance(result, FlowOutcome):
                 try:
                     result = await self.settle(ctx, question, result, asked)
-                except CallCancelled:
+                except (CallCancelled, FlowCheckpointLimit, FlowReplayMismatch):
                     raise
                 except FlowOutcome as outcome:
                     result = outcome
@@ -146,6 +152,12 @@ class Verification:
                         "round": round_no,
                         "direction": target["id"],
                         "reason": outcomes[target["id"]]["check_failed"],
+                        **(
+                            {"reason_code": result.details["reason_code"]}
+                            if result.details.get("reason_code")
+                            else {}
+                        ),
+                        **({"critic": result.handle} if result.handle else {}),
                         "message": str(result),
                     }
                 )
@@ -278,17 +290,16 @@ class Verification:
     async def settle(
         self, ctx: Any, question: str, result: Any, asked: dict[str, Any]
     ) -> tuple[Audit, dict[str, Any]]:
-        """Validate a critic's audit and bind its evidence; one repair, then a typed stall."""
+        """Validate a critic's audit and bind its evidence; one same-critic follow-up, then a typed stall."""
 
-        request, pending, stage, label = (
-            asked[k] for k in ("request", "pending", "stage", "label")
-        )
+        request, pending, stage = (asked[k] for k in ("request", "pending", "stage"))
         earlier, shard, round_no = asked["earlier"], asked["shard"], asked["round"]
         operational_update, evidence_review = asked["operational_update"], asked["evidence_review"]
         prior_audit = earlier[0] if earlier is not None else None
         repair_characters = 0
-        auditors = {result.handle}
-        rows = await ctx.tool_results(result.handle)
+        critic_handle = result.handle
+        auditors = {critic_handle}
+        rows = await ctx.tool_results(critic_handle)
         records = dict(prior_audit._sources) if prior_audit is not None else {}
         papers = dict(prior_audit._papers) if prior_audit is not None else {}
         if shard:
@@ -297,17 +308,19 @@ class Verification:
         records.update(source_records(rows, auditors))
         papers.update(paper_records(rows))
         where = {"direction": shard["id"]} if shard else {}
-        audit, problems = _audit_of(result, pending, prior_audit, request["operational_evidence"])
-        await _record_claim_repairs(ctx, audit, round_no, result.handle)
-        if audit is not None:
-            problems += bind_claims(audit.verified, records)
+        audit, schema_problems = _audit_of(
+            result, pending, prior_audit, request["operational_evidence"]
+        )
+        await _record_claim_repairs(ctx, audit, round_no, critic_handle)
+        binding_issues = diagnose_claims(audit.verified, records) if audit is not None else []
+        problems = [*schema_problems, *(row["problem"] for row in binding_issues)]
         if audit is None or problems:
             await ctx.record_event(
                 {
                     "event": "critic_audit_repair",
                     "round": round_no,
                     **where,
-                    "critic": result.handle,
+                    "critic": critic_handle,
                     "problems": problems,
                     "source_count": len(records),
                 }
@@ -323,28 +336,32 @@ class Verification:
             await ctx.record_event(
                 {"event": "critic_audit_continuity", "round": round_no, **where, **continuity}
             )
-            repair_request = {
-                "question": question,
-                "round": round_no,
-                "repair": problems,
-                "audit_as_returned": result.workflow_state.get("audit"),
-                "validated_prior_ledger": prior_audit.model_dump(),
-                "capabilities": _capabilities(ctx),
-                "open_requirements": [gap.model_dump() for gap in prior_audit.gaps],
-                "operational_evidence": request["operational_evidence"],
-                "operational_update": operational_update is not None,
-                "source_inventory": public_sources(records),
-                "evidence_review": evidence_review or [],
-            }
-            repair_characters = len(render_input(repair_request))
-            result = await ctx.call(
-                "critic",
-                repair_request,
-                evidence=[result.handle, *records],
-                key=f"{stage}:repair",
-                model=self.flow.critic_model,
-                label=label,
-            )
+            correction = _follow_up_message(schema_problems, binding_issues, records, pending)
+            repair_characters = len(render_input(correction))
+            try:
+                result = await ctx.follow_up(
+                    critic_handle,
+                    correction,
+                    key=f"{stage}:repair",
+                )
+            except FlowOutcome as outcome:
+                if not isinstance(outcome, FlowCheckpointLimit):
+                    await ctx.record_event(
+                        {
+                            "event": "critic_follow_up_failed",
+                            "round": round_no,
+                            **where,
+                            "critic": critic_handle,
+                            "reason": outcome.reason,
+                            **(
+                                {"reason_code": outcome.details["reason_code"]}
+                                if outcome.details.get("reason_code")
+                                else {}
+                            ),
+                            "message": str(outcome),
+                        }
+                    )
+                raise
             audit, problems = _audit_of(
                 result,
                 pending,
@@ -359,7 +376,7 @@ class Verification:
                 records.update(source_records(rows, auditors))
                 papers.update(paper_records(rows))
             if audit is not None and not problems:
-                # The critic had its repair; claims whose evidence still does not
+                # The critic had its follow-up; claims whose evidence still does not
                 # bind are rejected with their reason rather than stalling the run.
                 excluded = exclude_unbound(audit, records, pending, request["operational_evidence"])
                 if excluded:
@@ -394,6 +411,118 @@ class Verification:
             "input_characters": asked["input_characters"],
             **({"repair_input_characters": repair_characters} if repair_characters else {}),
         }
+
+
+def _follow_up_message(
+    schema_problems: list[str],
+    binding_issues: list[dict[str, Any]],
+    records: dict[str, dict[str, Any]],
+    pending: list[Gap],
+) -> str:
+    """Plain-words follow-up handing the same critic the real check results."""
+    lines = [
+        "Your audit did not pass CLIO's check. Review the items below and return your "
+        "complete updated audit in workflow_state.audit."
+    ]
+    if schema_problems:
+        lines.append("")
+        lines.append("Audit structure / resolution problems:")
+        for problem in schema_problems:
+            lines.append(f"- {problem}")
+        if pending and any("resolved_gaps" in problem for problem in schema_problems):
+            lines.append("Known open gap IDs:")
+            for gap in pending:
+                lines.append(f"- {gap.gap_id}: {gap.question}")
+    if binding_issues:
+        lines.append("")
+        lines.append("Quote and source binding failures:")
+        for index, issue in enumerate(binding_issues, 1):
+            lines.append("")
+            lines.append(f"{index}. Claim: {issue['claim']!r}")
+            kind = issue["kind"]
+            if kind == "quote_absent":
+                lines.append(f"   Fetch: {issue['task_handle']} ({issue['source_url']})")
+                lines.append(f"   Quote you gave: {issue['quote']!r}")
+                excerpt = issue.get("page_excerpt") or ""
+                if excerpt:
+                    lines.append(
+                        "   Check result: That exact quote does not appear in the fetched page text."
+                    )
+                    lines.append("   What the fetched page actually has near the closest match:")
+                    lines.append("   <<<")
+                    lines.append(f"   {excerpt}")
+                    lines.append("   >>>")
+                else:
+                    lines.append(
+                        "   Check result: That exact quote does not appear in the fetched page "
+                        "text, and no close match was found on that page."
+                    )
+                lines.append(
+                    "   Action: Copy an exact verbatim passage from the fetched page if it "
+                    "supports the claim (narrowing the claim if needed), fetch a better source "
+                    "yourself, or move the claim to rejected with the reason."
+                )
+            elif kind == "quote_repeats":
+                lines.append(f"   Fetch: {issue['task_handle']} ({issue['source_url']})")
+                lines.append(f"   Quote you gave: {issue['quote']!r}")
+                shown = (
+                    f"{issue['shown_occurrences']} of them in the page text you were shown"
+                    if issue.get("has_windows")
+                    else "not in a shown page window"
+                )
+                lines.append(
+                    f"   Check result: That quote appears {issue['occurrences']} times on the "
+                    f"fetched page ({shown}), so CLIO cannot bind it to one passage."
+                )
+                excerpts = issue.get("page_excerpts") or []
+                if excerpts:
+                    lines.append("   Actual occurrences on the fetched page:")
+                    for excerpt in excerpts:
+                        lines.append("   <<<")
+                        lines.append(f"   {excerpt}")
+                        lines.append("   >>>")
+                lines.append(
+                    "   Action: Quote enough exact surrounding words from the intended occurrence "
+                    "so it appears once on the page, or move the claim to rejected."
+                )
+            elif kind == "url_mismatch":
+                lines.append(f"   Fetch: {issue['task_handle']}")
+                lines.append(f"   URL you cited: {issue['source_url']}")
+                actual = issue["actual_url"]
+                title = issue.get("source_title") or ""
+                title_note = f" ({title})" if title else ""
+                lines.append(
+                    f"   Check result: That fetch actually retrieved {actual}{title_note}, "
+                    "not the URL you cited."
+                )
+                lines.append(
+                    "   Action: Cite the URL that fetch actually retrieved if it supports the "
+                    "claim, cite the matching fetch handle, fetch the right page yourself, or "
+                    "move the claim to rejected."
+                )
+            elif kind == "fetch_missing":
+                lines.append(f"   Fetch handle you cited: {issue['task_handle']}")
+                lines.append(f"   URL you cited: {issue['source_url']}")
+                lines.append(
+                    "   Check result: No successful fetched page exists under that handle in "
+                    "this check."
+                )
+                if records:
+                    lines.append("   Available fetched pages you can cite:")
+                    for handle, rec in list(records.items())[:20]:
+                        lines.append(f"   - {handle}: {rec['source_url']}")
+                lines.append(
+                    "   Action: Cite an available fetch handle, fetch the page yourself with "
+                    "web_fetch, or move the claim to rejected."
+                )
+    lines.append("")
+    lines.append(
+        "Already-bound verified claims, rejections, and open gaps from your earlier turn are "
+        "kept unless you explicitly change or reject them. Any verified claim whose quote still "
+        "does not bind to its fetched page after this follow-up will be excluded (moved to "
+        "rejected)."
+    )
+    return "\n".join(lines)
 
 
 async def _record_claim_repairs(ctx: Any, audit: Any, round_no: int, critic: str) -> None:

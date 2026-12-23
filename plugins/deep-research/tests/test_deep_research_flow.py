@@ -22,7 +22,15 @@ import dspy
 import pytest
 
 from clio.flow import FlowOptionsInvalid
-from clio_agent.flows.outcomes import CallFailed, FlowOutcome, FlowStall, GatherFailed
+from clio_agent.flows.outcomes import (
+    CallCancelled,
+    CallFailed,
+    CallRefused,
+    FlowOutcome,
+    FlowStall,
+    GatherFailed,
+    TaskStateUncertain,
+)
 from clio_agent.flows.values import CallResult, FlowWorkspace, render_input
 from clio_agent.plugins.loader import import_plugin_module
 
@@ -65,6 +73,7 @@ class ScriptedCtx:
         )
         self.journal = journal if journal is not None else {"steps": {}, "calls": {}}
         self.calls: list[dict[str, Any]] = []
+        self.follow_ups: list[dict[str, Any]] = []
         self.steps: list[str] = []
         self.events: list[dict[str, Any]] = []
         self.in_flight = 0
@@ -91,6 +100,27 @@ class ScriptedCtx:
         self.calls.append(row)
         return _Call(self, row)
 
+    def follow_up(
+        self,
+        handle: str,
+        input: Any,
+        *,
+        evidence: Any = None,
+        key: str = "",
+    ) -> _Call:  # noqa: A002 - ctx.follow_up's public parameter name
+        row = {
+            "kind": "follow_up",
+            "handle": handle,
+            "target": "critic",
+            "input": input if isinstance(input, str) else json.loads(json.dumps(input)),
+            "evidence": list(evidence or []),
+            "key": key,
+            "model": "",
+            "label": "",
+        }
+        self.follow_ups.append(row)
+        return _Call(self, row)
+
     async def _run(self, row: dict[str, Any]) -> CallResult:
         self.in_flight += 1
         self.most_in_flight = max(self.most_in_flight, self.in_flight)
@@ -98,9 +128,13 @@ class ScriptedCtx:
             await asyncio.sleep(0)
             recorded = self.journal["calls"].get(row["key"])
             if recorded is None:
-                handle = f"task_{len(self.journal['calls']) + 1}"
+                handle = row["handle"] if row.get("kind") == "follow_up" else f"task_{len(self.journal['calls']) + 1}"
                 try:
-                    value = self.script(row["target"], row["input"])
+                    value = (
+                        self.script(f"follow_up:{handle}", row["input"])
+                        if row.get("kind") == "follow_up"
+                        else self.script(row["target"], row["input"])
+                    )
                 except FlowOutcome as outcome:
                     recorded = {"handle": handle, "outcome": outcome}
                 else:
@@ -689,3 +723,157 @@ def test_a_round_one_with_every_search_refused_stops_with_the_reason() -> None:
     assert [e["event"] for e in ctx.events if e.get("event") == "research_blocked"] == [
         "research_blocked"
     ]
+
+
+# ------------------------------------------------ same-critic follow-up repair
+class _CustomFetchCtx(ScriptedCtx):
+    """Serves a custom fetched page body under ``fetch_1`` for the critic."""
+
+    def __init__(
+        self,
+        script: Callable[[str, Any], dict[str, Any]],
+        *,
+        page_content: str,
+        page_url: str = "https://example.gov/ferpa",
+    ) -> None:
+        super().__init__(script)
+        self.page_content = page_content
+        self.page_url = page_url
+
+    async def tool_results(self, handle: str) -> list[dict[str, Any]]:
+        if handle != "task_2":
+            return []
+        reference = {
+            "session_id": "source-fixture",
+            "scope": "test",
+            "content_id": "result_ferpa",
+            "sha256": hashlib.sha256(self.page_content.encode()).hexdigest(),
+        }
+        return [
+            {
+                "task": {
+                    "handle": "fetch_1",
+                    "kind": "MCP",
+                    "status": "completed",
+                    "tool": "fetch",
+                    "backend": {"server": "web"},
+                    "owner": {"assignment_id": handle},
+                    "terminal_at": "2026-01-01T00:00:00Z",
+                },
+                "result_reference": reference,
+                "value": {
+                    "ok": True,
+                    "status": 200,
+                    "content": self.page_content,
+                    "url": self.page_url,
+                    "title": "FERPA Regulations",
+                },
+            }
+        ]
+
+
+def _ferpa_claim(quote: str) -> dict[str, Any]:
+    return {
+        "claim": "Schools may disclose records under 34 CFR §§99.31 without consent in listed cases.",
+        "evidence": [
+            {
+                "task_handle": "fetch_1",
+                "source_url": "https://example.gov/ferpa",
+                "source_title": "FERPA Regulations",
+                "quote": quote,
+                "supports": "Names the section governing disclosure without prior consent.",
+            }
+        ],
+    }
+
+
+def test_failed_quote_follows_up_same_critic_with_actual_page_text() -> None:
+    page = "Under 34 CFR §§99.31 and 99.34, an educational agency may disclose education records."
+    seen_follow_up: list[str] = []
+
+    def script(target: str, payload: Any) -> dict[str, Any]:
+        if target == "researcher":
+            return {"answer": "packet"}
+        if target == "critic":
+            return audit([_ferpa_claim("§99.31(a)(8)")])
+        if target == "follow_up:task_2":
+            assert isinstance(payload, str)
+            seen_follow_up.append(payload)
+            return audit([_ferpa_claim("Under 34 CFR §§99.31 and 99.34")])
+        raise AssertionError(f"unexpected target {target}")
+
+    ctx = _CustomFetchCtx(script, page_content=page)
+    result = run(make_flow(Planner(["FERPA rules"]), max_rounds=0), ctx)
+
+    assert len(of(ctx, "critic")) == 1
+    assert len(ctx.follow_ups) == 1
+    assert ctx.follow_ups[0]["handle"] == "task_2"
+    assert ctx.follow_ups[0]["key"] == "verify:1:d1:repair"
+    assert "§99.31(a)(8)" in seen_follow_up[0]
+    assert "§§99.31" in seen_follow_up[0]
+    assert len(result["verified"]) == 1
+    assert result["rejected"] == []
+    assert result["critics"][0]["handle"] == "task_2"
+    assert result["critics"][0]["source_auditors"] == ["task_2"]
+
+
+def test_still_unbound_claim_after_follow_up_is_excluded() -> None:
+    page = "Under 34 CFR §§99.31 and 99.34, an educational agency may disclose education records."
+
+    def script(target: str, payload: Any) -> dict[str, Any]:
+        if target == "researcher":
+            return {"answer": "packet"}
+        if target == "critic":
+            return audit([_ferpa_claim("§99.31(a)(8)")])
+        if target == "follow_up:task_2":
+            return audit([_ferpa_claim("§99.31(a)(99)")])
+        raise AssertionError(f"unexpected target {target}")
+
+    ctx = _CustomFetchCtx(script, page_content=page)
+    result = run(make_flow(Planner(["FERPA rules"]), max_rounds=0), ctx)
+
+    assert len(of(ctx, "critic")) == 1
+    assert len(ctx.follow_ups) == 1
+    assert result["verified"] == []
+    assert len(result["rejected"]) == 1
+    assert any(e.get("event") == "critic_unbound_claims_rejected" for e in ctx.events)
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        CallRefused(
+            "child unavailable",
+            handle="task_2",
+            reason_code="child_unavailable",
+        ),
+        TaskStateUncertain("turn state uncertain", handle="task_2"),
+        CallCancelled("cancelled", handle="task_2"),
+    ],
+)
+def test_follow_up_typed_error_reaches_flow_record_without_spawning_new_critic(
+    error: FlowOutcome,
+) -> None:
+    page = "Under 34 CFR §§99.31 and 99.34, an educational agency may disclose education records."
+
+    def script(target: str, payload: Any) -> dict[str, Any]:
+        if target == "researcher":
+            return {"answer": "packet"}
+        if target == "critic":
+            return audit([_ferpa_claim("§99.31(a)(8)")])
+        if target == "follow_up:task_2":
+            raise error
+        raise AssertionError(f"unexpected target {target}")
+
+    ctx = _CustomFetchCtx(script, page_content=page)
+    with pytest.raises(type(error)):
+        run(make_flow(Planner(["FERPA rules"]), max_rounds=0), ctx)
+
+    assert len(of(ctx, "critic")) == 1  # never silently spawns a second critic
+    assert len(ctx.follow_ups) == 1
+    failed = [e for e in ctx.events if e.get("event") == "critic_follow_up_failed"]
+    assert len(failed) == 1
+    assert failed[0]["critic"] == "task_2"
+    assert failed[0]["reason"] == error.reason
+    if error.details.get("reason_code"):
+        assert failed[0]["reason_code"] == error.details["reason_code"]

@@ -1,0 +1,13 @@
+# Literals that must never ship in this plugin's skills or prompts: the
+# domains, samples, datasets and sites the study log was exercised on. The
+# guide is general to any science study. Read by scripts/check_skill_literals.py.
+porosity
+titanium
+Ti-6Al-4V
+Ti64
+Utah
+Ares
+Aurora
+Polaris
+jcernudagarcia
+RawImages

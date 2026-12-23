@@ -1,135 +1,147 @@
 ---
 name: run-a-study
 title: Run a study
-description: Use whenever a question gets answered by running something - a simulation, a measurement, a benchmark, a comparison - even a single run, so the person can check each claim against what was run and seen. Covers one small run in this conversation up to competing hypotheses tested by parallel workflow branches - cited observations, measurements as data, a view of the results, and a conclusion that cites its entries.
+description: Use when running an analysis, measurement, simulation or comparison to answer a question, even in a single run. Also use when resuming a study, checking its results, correcting a reading, reconciling conflicts or writing the conclusion. Not needed for browsing files, setting up tools or answering from existing knowledge.
 keywords:
 - method
 - study
 - hypotheses
-- workflow
+- evidence
+- checks
+- conflicts
 ---
 
 # Run a study
 
-The log records what was learned; the workflow runs the work. The log never judges a
-claim: the analysis, what is enough, and why are the agent's, stated in the entries.
-The log is the study's record: the person reads the study in its Science log, follows
-each claim to the entries and calls behind it, and can export the measurements. A
-result that is only in a chat answer cannot be checked.
+The Science log lets the person follow a claim back to the calls that produced it.
+Recording the work as it happens shows what you knew when you made each decision.
+What matters is what you learned and how far it can be trusted, not the steps it
+took to set up the tools.
 
-## The question and its hypotheses
+## The shape of a study
 
-- **Question** (`log_entry`, `type: question`): the statement and its scope. A limit
-  the person gave on what the study may spend lives on this root question as `budget`
-  (amount and unit), and every Observation then carries its `cost`.
-- **Hypothesis**, one per competing answer (`links: {question: <id>}`), each with the
-  `refuting_prediction` that would show it wrong. A hypothesis that states a law can
-  carry it as `formula`, written `<measured> = <expression>` in the names the data use
-  (the apparatus's inputs, a table's columns), with numbers, `+ - * / ^`, parentheses,
-  `pi` and `sqrt exp log abs min max`; a threshold is a `max` or `min`. A formula in
-  the data's own names can be drawn against every reading.
-- **Size.** The claims set it. A claim that one approach beats another needs each
-  approach tried under shared conditions (the same inputs, seeds or settings), often
-  enough that the difference stands out from the run-to-run spread; a single trial
-  supports neither. A short pilot or the first trials estimate that spread: a sample
-  whose interval stays wider than the difference worth reporting cannot decide between
-  the hypotheses, and when nothing limits the study a larger sample can. A claim about
-  a law needs measurements across the range it covers. The intended sample size belongs
-  on each Experiment; a sample too large for one conversation is work for children.
+`log_entry` writes an entry. Its description lists the fields and links for each kind:
 
-## Small or branched
+- **question**: what the person asked, and its scope. A limit they set on what the
+  study may spend is its `budget`.
+- **hypothesis**: one possible answer, with the result that would show it wrong
+  (`refuting_prediction`). Separate hypotheses let the reader weigh alternatives.
+  An unsettled assumption the answer depends on is worth testing the same way.
+- **check**: something that has to hold for the result to be trusted or accepted,
+  written down before the run that decides it (more below).
+- **experiment**: how a hypothesis will be tested, and how many runs it needs.
+- **observation**: one run and what came back, citing the calls that produced it.
+- **evidence**: what one or more observations mean for a hypothesis (`supports` or
+  `refutes`), and how strong that is.
+- **conclusion**: the answer, each claim citing the entries it rests on.
 
-A small study, one experiment that fits in this conversation, needs no workflow: its
-entries (question, hypotheses, experiment, observations, evidence, conclusion and a
-chart) are written in the conversation, with no branches to read or merge. Values
-recorded as `measurements` can be charted: for a small study one dashboard holding the
-chart that answers the question is the whole view (a few calls with
-`create-dashboard`). The record costs a few calls; it gives the person a result they
-can check, see and reuse. A branched study suits separable parts: competing hypotheses
-that each need their own test, independent inputs, many trials.
+Looking at the inputs can help frame the question. Recording the possible answers,
+checks and experiment before the run shows that the results didn't decide what
+would count. For work already under way, `query_log` reads the study across branches.
+`list_studies` finds earlier studies a new question can link to with `builds_on`.
 
-## Branches
+## Checks
 
-- **The workflow.** `run_workflow` with `isolate: true` gives each step its own folder:
-  one step per hypothesis with target `self`, a merge step after them, and `review`
-  named in `editors`. An editor acts when a step fails, or when it runs as a step: a
-  step targeting `review` after the merge reads its result and, when the evidence
-  cannot decide, adds the steps that would (a larger sample, a new condition) and a
-  merge after them. Each step's task names its hypothesis id and covers designing,
-  running and analyzing the test. The branch is where a result no hypothesis offered is
-  first seen and pursued; a branch told only to gather data and report it back has no
-  results of its own to change course from.
-- **Experiment** (`links: {hypothesis: <id>}`): the method and the intended sample
-  size, written before observations. A design formed before reading what other branches
-  found is independent of them. Independent trials are separable work: children each
-  take a self-contained batch with its conditions and the Observations to log, so each
-  child's context holds only its own trials, the parent's holds their results, and the
-  batches run side by side.
+The `role` depends on the question. An `objective` is a target the person asked the
+result to reach. An `evidence` check asks whether the result can be trusted, for
+example by comparing with a known answer or an independent method. A study without
+a target can rely entirely on evidence checks.
 
-## Observations and evidence
+`method` says what decides the check and which field of its output holds the verdict.
+`basis` says where the criterion and its numbers came from (the person, the approved
+plan, a specification, a paper, an instrument's stated precision, a pilot run). A
+threshold with no source can't be defended later. When the approved plan has an
+acceptance checklist, `plan_item: n` makes line n the check's statement.
 
-- **Observation**, one per run (`links: {experiment: <id>}`). `from_calls` cites the
-  recorded calls that produced it: every tool result carries its `call:` reference.
-  Values go in `measurements` with their `conditions` (settings, seed, strategy, node,
-  repeat index). A value a tool returned is named with `source: {call, field}`, not
-  typed. A result file written by the agent's own script, designated as an artifact,
-  has its hash on record.
-- **Other branches.** `query_log` reads them; Evidence that relies on another branch's
-  result says so.
-- **Evidence** (`links: {observation: [...], supports | refutes: <hypothesis>}`).
-  `export_measurements` writes the measurements to a data file with a manifest; the
-  analysis the experiment needs (a mean, a paired comparison over shared conditions,
-  an interval, a fitted model) runs in the agent's own code, with its seed recorded
-  when it is random, and that call is the Evidence's `analysis_call`. `strength` is
-  honest, including when the sample is too small to separate two hypotheses.
-  `set_status` records a hypothesis's fate (supported, refuted, superseded) and the
-  reason. A branch's own results are analyzed in the branch, even when the merge will
-  compare all of them.
+The observation's `check` link and `outcome: {call, field}` go together. The log
+copies the verdict from the cited output: true or false, `pass`, `fail` or
+`inconclusive`. For raw numbers, a calculation can return the verdict alongside
+the values. An exit code works only when it answers the check itself.
 
-## Changes of course
+**Did the result miss the criterion, or did the read stop short?** A measured
+miss is a `fail`. A partial read gives no verdict yet. Finishing the read or
+checking another source for the same run can supply the missing evidence.
+It's still the same run, not a repeat or a conflict. If the assessment itself
+finishes but can't decide, its `inconclusive` verdict says that.
 
-- **A new explanation.** A pattern, an outlier or a cause no hypothesis offered is a
-  new hypothesis; `fork` with a note naming it carries the conversation and pursues the
-  new direction beside the branch, and the merge waits on it.
-- **A new question.** When the question itself should change (its premise is false, or
-  each answer holds only under conditions the question did not name), a new Question
-  and a Reframe (`links: {old_question, new_question, evidence}`) record it. In a
-  workflow a fork with a note naming the new question pursues it. The Conclusion
-  answers the question the study ended with.
+Changing the criterion is different from correcting a reading. A new check that
+`supersedes` the old one preserves what was agreed before seeing the result.
+
+## Runs and what they show
+
+A record of only the runs that worked overstates the result. Each run, including
+a pilot or a failure, gets its own observation. When there's no verdict yet, the
+observation can describe what came back without a `check` link or `outcome`.
+
+- `from_calls` cites the calls behind it (every tool result carries its `call:`
+  reference).
+- `measurements` hold the values, each with its `unit` and the `conditions` it was
+  taken under (settings, seed, input, repeat). A value a tool returned should name its
+  `source: {call, field}` rather than be retyped, so it can be traced and isn't
+  mistyped.
+- `cost` records what the run spent when the question has a budget.
+
+Evidence interprets observations. `export_measurements` writes the logged values
+to a data file for analysis. Citing the calculation as `analysis_call` lets the
+reader trace the result. A sample too small to separate two hypotheses is a
+reason to call the `strength` inconclusive.
+
+How many runs a claim needs depends on the claim. Saying one approach beats another
+needs both run under the same conditions, often enough that the difference stands out
+from run-to-run spread. A claim about a trend needs measurements across its range.
+When the sample is too large for one conversation, hand batches to children or
+workflow steps (see `coordinate-scientific-work`); each logs its own observations.
+
+## Corrections and disagreements
+
+If the complete output shows you logged a wrong verdict, record the corrected
+observation against the same check, citing that output. Then
+`set_status(old_observation_id, "superseded", reason)` keeps the mistake visible
+without counting it as another result. The reason names the correction and what
+was misread. A later run passing doesn't undo a real failure: both count, so
+`mixed` can be the right result.
+
+When comparable results disagree beyond their uncertainty, a `conflict` links them
+with `between`. While the difference is unexplained, leave it open and say how it
+limits the answer. If later evidence reconciles the results, use
+`set_status(conflict_id, "resolved", reason)` with the evidence and why it explains
+the difference. Describing a resolution doesn't change the status, and resolving
+a conflict doesn't change the check's outcomes.
+
+## When the course changes
+
+- **A surprise.** A new explanation for an unexpected result is a hypothesis,
+  linked with `arises_from` to what prompted it. Its own experiment can test it
+  before the answer relies on it.
+- **A different question.** When the question itself turns out to be the wrong one, a
+  new question linked with `reframes`, plus a `reframe` entry giving the reason,
+  records the change. The conclusion answers the question the study ended with.
+- **Stopping early.** `set_status` can mark a dropped experiment `abandoned` with
+  the reason, so the reader can tell it apart from a completed experiment.
 
 ## The conclusion
 
-The merge step reads every branch's entries and writes one Conclusion
-(`links: {question: <root id>, merges: [...]}`): each claim cites the entries it rests
-on, a quantitative claim cites its analysis call, `confidence` and `caveats` are
-explicit, and `relation` says whether it answers the question, refutes its premise or
-replaces it. A Conflict records each unresolved disagreement, citing both sides:
-between branches, or between two results (a measurement and a calculation, two
-methods) that should agree. A comparison shows as a chart from the measurements, not
-as prose alone.
+Before answering, compare the checks and open conflicts in `query_log` with the
+observations behind them. A failed evidence check limits what you can claim.
+Each active check in scope needs an outcome, and each objective needs a claim
+citing a passing observation. If a check can't be completed, `set_status` with
+`waived` asks the person to waive it. When no evidence check gave a pass or fail,
+the log needs `unvalidated` to explain what couldn't be checked and why. That
+explanation doesn't waive an open check.
 
-## Views
+The `conclusion` answers the question in the log. Each claim cites its entries,
+and a number cites its analysis call. `relation` says whether the answer addresses
+the question, refutes its premise or replaces an earlier conclusion. `confidence`
+and `caveats` explain how sure you are, including what the method can't detect or
+what lies outside the range studied.
 
-A study's views are where the scientist watches it run and checks its conclusion.
-They are dashboards, built around the question: what would show whether a
-hypothesis holds, how the branches compare, where the study is now. A view is a
-dashboard built with the `create-dashboard` skill (`review-visual-presentation`
-reviews it), published with `publish_dashboard_report`, and attached with `log_entry`
-(`type: view`, `dashboard_id`: the report id it returned, a `title`, the `purpose` it
-serves, `links: {serves: <question or hypothesis>}`). A chat surface is for a quick
-look in the conversation, not a study view.
+An accepted conclusion's `not_closed` lists undecided questions and hypotheses,
+not conflicts. `set_status` records the decision and why: a question `answered`,
+a hypothesis `supported`, `refuted` or `superseded`. Reading back with `query_log`
+shows whether the record matches the answer. A saved report is separate: the
+person can choose **Write report** in the Science log to create it from the record.
 
-A chart or table in a view can read the study directly, and it shows new entries as
-they arrive without being rebuilt:
-
-- `study://<study>/measurements`: every measured value with its conditions, branch
-  and status; when a standing hypothesis gives a `formula` in the data's own names,
-  each row also carries the law's prediction (`law_value`) and the law (`law`).
-- `study://<study>/entries`: every entry with its type, branch, status and summary.
-- `study://<study>/records/<name>`: records a plugin's tools keep, including each
-  record's producing branch.
-
-The study id is the root question's id. Publishing a view's dashboard again with its
-`report_id` revises it (the view shows the latest version); a new direction can have
-its own view; `set_status` (`withdrawn`) withdraws one that no longer serves. A branch
-may attach drill-down views of its own.
+For a comparison or trend, a chart can make the evidence easier to see. A dashboard
+built with `create-dashboard` attaches as a `view` entry. Its charts can read
+`study://<study>/measurements`, `/entries` or `/checks` and update as entries arrive.
+The study id is the root question's id.

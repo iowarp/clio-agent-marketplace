@@ -1,14 +1,14 @@
-"""Exporter tests for abaqus-visualization/scripts (numpy only, no Abaqus).
+"""``odb_to_glb.py`` end to end, with the exporter loaded from the visuals plugin.
 
-``odb_to_glb.py`` is exercised end to end against a small fake of the
-``odbAccess`` / ``abaqusConstants`` API surface it uses, so the frame loop,
-density lookup, and nodal averaging run without an Abaqus license.
+The script runs against a small fake of the ``odbAccess`` / ``abaqusConstants``
+API surface it uses, so the frame loop, density lookup, and nodal averaging run
+without an Abaqus license. The mesh-view exporter (``fea_glb.py``) lives in the
+``visuals`` plugin's ``fe-mesh-view`` skill and is passed with ``--exporter``.
 """
 
 from __future__ import annotations
 
 import importlib.util
-import struct
 import sys
 import types
 from pathlib import Path
@@ -16,11 +16,13 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "abaqus-visualization" / "scripts"
+PLUGIN = Path(__file__).resolve().parents[1]
+SCRIPTS = PLUGIN / "skills" / "abaqus-visualization" / "scripts"
+EXPORTER = PLUGIN.parent / "visuals" / "skills" / "fe-mesh-view" / "scripts" / "fea_glb.py"
 
 
-def _load(name: str):
-    spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
@@ -28,7 +30,8 @@ def _load(name: str):
     return module
 
 
-fea_glb = _load("fea_glb")
+fea_glb = _load("fea_glb", EXPORTER)
+odb_to_glb = _load("odb_to_glb", SCRIPTS / "odb_to_glb.py")
 
 # Two C3D8R bricks sharing the face x=1, written the way Abaqus writes a flat .inp.
 TWO_BRICKS_INP = """*Heading
@@ -49,8 +52,6 @@ TWO_BRICKS_INP = """*Heading
 1, 1, 2, 3, 4, 5, 6, 7, 8
 2, 2, 9, 10, 3, 6, 11, 12,
 7
-*Nset, nset=All, generate
-1, 12, 1
 """
 
 
@@ -60,71 +61,21 @@ def _bricks(tmp_path: Path):
     return fea_glb.read_inp(str(path))
 
 
-def test_glb_roundtrip_with_frames_and_cell_fields(tmp_path: Path) -> None:
-    node_ids, coords, elements = _bricks(tmp_path)
-    mesh = fea_glb.cell_mesh(node_ids, coords, elements)
-    density = np.array([[1.0, 1.0], [1.0, 0.4], [1.0, 0.1]])
-    mises = np.linspace(0, 11, 12)
-    out = tmp_path / "cells.glb"
-    meta = fea_glb.write_glb(
-        str(out),
-        mesh,
-        [fea_glb.Field("DENSITY", density), fea_glb.Field("S_MISES", mises)],
-        stage="optimized",
-        source={"kind": "t"},
-        frames=["Cycle 0", "Cycle 1", "Cycle 2"],
-    )
-    assert meta["topology"] == "cells"
-    assert [f["label"] for f in meta["frames"]] == ["Cycle 0", "Cycle 1", "Cycle 2"]
-    dens = next(f for f in meta["fields"] if f["name"] == "DENSITY")
-    assert (dens["location"], dens["frames"], dens["count"], dens["min"]) == (
-        "cell",
-        3,
-        2,
-        pytest.approx(0.1),
-    )
+def test_the_old_exporter_copies_are_gone_and_abaqus_requires_visuals() -> None:
+    import json
 
-    data = out.read_bytes()
-    assert struct.unpack("<4sII", data[:12]) == (b"glTF", 2, len(data))
-    back, fields, back_meta = fea_glb.read_glb(str(out))
-    np.testing.assert_array_equal(back.cell_b, mesh.cell_b)
-    np.testing.assert_array_equal(back.node_index, mesh.node_index)
-    by_name = {f.name: f for f in fields}
-    np.testing.assert_allclose(by_name["DENSITY"].values, density)
-    np.testing.assert_allclose(by_name["S_MISES"].values[0], mises)
-    assert back_meta["counts"] == {"vertices": 44, "triangles": 22, "nodes": 12, "cells": 2}
-    assert back_meta["bounds"] == {"min": [0, 0, 0], "max": [2, 1, 1]}
-    assert "enclosed_volume" not in back_meta, "a cells export is not a closed surface"
+    assert sorted(p.name for p in SCRIPTS.iterdir() if p.suffix == ".py") == ["odb_to_glb.py"]
+    manifest = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
+    assert "visuals" in manifest["extensions"]["ai.iowarp.clio"]["requires"]
+    text = (SCRIPTS / "odb_to_glb.py").read_text(encoding="utf-8")
+    assert "sys.path.insert" not in text and "import fea_glb" not in text
 
 
-def test_stl_projection_uses_only_exported_surface_nodes(tmp_path: Path) -> None:
-    node_ids, coords, elements = _bricks(tmp_path)
-    source_mesh = fea_glb.exterior_mesh(node_ids, coords, elements)
-    fe = tmp_path / "fe.glb"
-    fea_glb.write_glb(
-        str(fe),
-        source_mesh,
-        [fea_glb.Field("S_MISES", np.arange(12.0))],
-        stage="optimized",
-        source={},
-    )
-    stl = tmp_path / "s.stl"
-    stl.write_text(
-        "solid s\nfacet normal 0 0 1\n outer loop\n  vertex 0 0 0\n  vertex 2 0 0\n"
-        "  vertex 2 1 1\n endloop\nendfacet\nendsolid s\n"
-    )
-    out = tmp_path / "o.glb"
-    assert (
-        fea_glb._main(
-            ["stl", str(stl), "-o", str(out), "--stage", "optimized", "--project-from", str(fe)]
-        )
-        == 0
-    )
-    _, fields, _ = fea_glb.read_glb(str(out))
-    np.testing.assert_allclose(sorted(fields[0].values[0]), [0.0, 8.0, 11.0])
-
-
-# ------------------------------------------------------------- odb_to_glb
+def test_the_exporter_path_is_required_and_checked(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit):
+        odb_to_glb.main(["x.odb", "-o", str(tmp_path / "o.glb"), "--stage", "baseline"])
+    with pytest.raises(SystemExit, match="fe-mesh-view"):
+        odb_to_glb.load_exporter(str(tmp_path / "missing.py"))
 
 
 class _Value:
@@ -179,7 +130,6 @@ class _Outputs(dict):
 
 
 def test_odb_export_reads_density_for_every_cycle(tmp_path: Path, monkeypatch) -> None:
-    odb_to_glb = _load("odb_to_glb")
     node_ids, coords, elements = _bricks(tmp_path)
     instance = types.SimpleNamespace(
         name="PART-1",
@@ -223,6 +173,8 @@ def test_odb_export_reads_density_for_every_cycle(tmp_path: Path, monkeypatch) -
                 "all",
                 "--frame-label",
                 "Cycle",
+                "--exporter",
+                str(EXPORTER),
             ]
         )
         == 0
@@ -233,3 +185,42 @@ def test_odb_export_reads_density_for_every_cycle(tmp_path: Path, monkeypatch) -
     by_name = {f.name: f for f in fields}
     np.testing.assert_allclose(by_name["DENSITY"].values, [[1, 1], [1, 0.5], [1, 0.2]])
     np.testing.assert_allclose(by_name["S_MISES"].values[:, 0], [10, 20, 30])
+    # A cells export carries each element's centre, so a cut is a threshold on X, Y or Z.
+    np.testing.assert_allclose(by_name["X"].values, [[0.5, 1.5]])
+    assert by_name["X"].location == "cell"
+
+
+def test_odb_iso_export_keeps_dense_elements(tmp_path: Path, monkeypatch) -> None:
+    node_ids, coords, elements = _bricks(tmp_path)
+    instance = types.SimpleNamespace(
+        name="PART-1",
+        nodes=[
+            types.SimpleNamespace(label=int(n), coordinates=tuple(c))
+            for n, c in zip(node_ids, coords, strict=False)
+        ],
+        elements=[
+            types.SimpleNamespace(label=i + 1, type="C3D8R", connectivity=conn)
+            for i, (_, conn) in enumerate(elements)
+        ],
+    )
+    frame = _Frame(
+        4,
+        _Outputs(
+            {
+                "MAT_PROP_NORMALIZED": _FieldOutput(
+                    values=[_Value(0.9, element=1), _Value(0.1, element=2)]
+                ),
+            }
+        ),
+    )
+    _fake_abaqus(monkeypatch, [frame], instance)
+    out = tmp_path / "fe.glb"
+    code = odb_to_glb.main(
+        ["x.odb", "-o", str(out), "--stage", "optimized", "--iso", "0.3"]
+        + ["--exporter", str(EXPORTER)]
+    )
+    assert code == 0
+    mesh, fields, meta = fea_glb.read_glb(str(out))
+    assert mesh.topology == "surface" and len(mesh.triangles) == 12
+    assert meta["source"]["kept_elements"] == 1
+    assert fields == [], "density stays out of surface exports"

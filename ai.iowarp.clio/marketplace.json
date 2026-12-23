@@ -1,7 +1,7 @@
 {
   "name": "clio",
   "description": "CLIO's default marketplace: the standard agent, shared capability plugins and domain agents.",
-  "min_clio_version": "0.9.7",
+  "min_clio_version": "0.9.7.8",
   "plugins": [
     {
       "name": "wtfp",

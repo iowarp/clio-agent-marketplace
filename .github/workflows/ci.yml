@@ -109,5 +109,8 @@ jobs:
             --with "clio-agent @ git+https://github.com/iowarp/clio-agent@${{ env.CLIO_AGENT_REF }}" \
             --with "numpy>=1.24" --with "jsonschema>=4.18" --with pyarrow --with trimesh \
             --with h5py --with adios2 --with netCDF4 \
+            --with pynrrd --with scipy --with scikit-image --with tifffile --with pillow \
+            --with "zarr>=3" --with xarray --with psutil --with matplotlib \
+            --with "pytetwild==0.4.2" \
             --with pytest \
             pytest plugins/*/tests -q

@@ -1,7 +1,7 @@
 ---
 name: use-relay
 title: Using relay's compute sites
-description: Use this skill to run jobs, commands, file transfers or services on the person's compute sites through relay. It says how to find the sites and how to get each site's own guide.
+description: Use this skill when the work or the data is on a cluster or other compute site the person names, to run jobs, commands, file transfers or services there through relay. It says how to find the sites and how to get each site's own guide.
 ---
 
 # Using relay's compute sites
@@ -22,16 +22,58 @@ reaches the site without any of those. When relay cannot reach a site,
 that is the person's to fix, and a retry meets the same refusal. Software on
 a site is installed by JARVIS through relay, from the site's Spack, modules
 and MPI, so JARVIS can track it; the site's system packages (`apt`, `dnf`)
-are its admins'. A site the person names that `describe` does not list is one
-they add on the Compute page; relay's tools do not add, edit or remove sites.
+are its admins'.
+
+## Work on a site runs as a package
+
+A command that computes something on a site and a job you hand the scheduler
+yourself both leave nothing behind. There is no job on the Compute page, no
+record of which inputs and parameters gave the result, no declared output a
+view can open, nothing the person can cancel, and nothing the next
+conversation or a collaborator can run again by name. A number or a file you
+will show the person needs all of that, so work on a site runs as a JARVIS
+package: `run` with `package: {name, parameters}`.
+
+A package exists for few programs, and none exists for a script you have just
+written. That is the ordinary case, and it takes one call:
+
+1. Write the script so it takes each input as `--name value` and writes its
+   files under the folder given as `--out`. Upload it with `files`.
+2. `packages(op="new", site=..., name="<repo>.<package>", script=<its path on
+   the site>, parameters={name: default, ...}, outputs=[...], needs=[...])`.
+   Relay makes the whole package around the script on the site and registers
+   it. `needs` are the pip requirements the script imports.
+3. `run(site=..., spec={"package": {"name": "<repo>.<package>",
+   "parameters": {...}}})`. The script runs on a compute node; what it printed
+   is in `run.log`, and `clio-run-result.json` records the parameters, the
+   command and how long it took. Read `size-a-run` before planning or sending
+   jobs: pilot sizing and when checks run relative to pilots and runs belong to
+   `size-a-run`.
+
+The next case is step 3 again with other parameters. A changed script is step
+2 with `force=true`. Another script of the same work is step 2 with the same
+`<repo>` and a new `<package>`: one repository holds them all. A program that needs more than one script, MPI, or a
+live view of its output is a hand-written package (`jarvis-package`).
+
+`exec` is for looking and preparing on the site's login side: listing,
+probing what is installed, making an environment, staging or converting the
+input data. It runs under the site's login allowance, a few gigabytes and a
+few processor-minutes, which each result states as `login_allowance`; a
+command that ends the way one past it does says so in `over_allowance`. A
+scan held whole in memory, a segmentation, an analysis, a mesh or a solve does
+not fit there and is not meant to: it is a package run. Relay refuses a
+scheduler command through `exec` (`sbatch`, `srun`, `qsub` and the like) and a
+bare executable through `run`, on every site, and the refusal gives the three
+steps above.
 
 ## Reads never ask
 
-`describe`, `exec_read`, `files_read` and `packages_read` change nothing and
-never ask the person, so they suit planning. `describe` lists the sites,
-describes one (`site`) and observes a job or a service (`job`).
+`describe`, `exec_read`, `files_read`, `packages_read` and `runs_read` change
+nothing and never ask the person, so they suit planning. `describe` lists the
+sites, describes one (`site`) and observes a job or a service (`job`).
 `packages_read(site=..., match="lammps")` lists the packages the site's
-JARVIS root holds. `exec_read` runs one read-only command as an argument list
+JARVIS root holds. `runs_read` returns typed records of past runs when
+run-record memory is enabled. `exec_read` runs one read-only command as an argument list
 with no shell: listings and file reads, the scheduler's queries, a node's own
 state (`/proc`, `/sys`, `lscpu`, `free`), modules, quotas, `spack find` and
 JARVIS's reads. Anything else is refused and names `exec` as the next step.
@@ -41,6 +83,10 @@ JARVIS's reads. Anything else is refused and names `exec` as the next step.
 A site's facts are the site's own, not this skill's. `describe(site=...)`
 gives them:
 
+- `jarvis.python_version` (and `facts.jarvis.python_version`): the Python
+  version JARVIS runs package and script code under on the site, which may be
+  older than the Python on this machine (`packages` checks syntax and
+  `requires-python` against it before registering).
 - `facts.sched`: JARVIS's scheduler report: account, partitions (nodes, CPUs,
   memory, time limits), the MPI it found, and the site's skills. Idle node
   counts change by the minute; they hint when a job may start and cap no

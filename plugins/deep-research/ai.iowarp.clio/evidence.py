@@ -1,5 +1,6 @@
 """Claim-to-source bindings and the report's inspectable evidence map."""
 
+import difflib
 import hashlib
 import json
 import re
@@ -257,28 +258,73 @@ def resolve_handle(cited: str, records: dict[str, dict[str, Any]]) -> str:
     return cited
 
 
-def bind_claims(claims: list[VerifiedClaim], records: dict[str, dict[str, Any]]) -> list[str]:
-    """Check source identity and passage integrity, without pretending to prove entailment."""
-    problems = []
+def diagnose_claims(
+    claims: list[VerifiedClaim], records: dict[str, dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Check source identity and passage integrity, returning structured failure details.
+
+    Mutates bound ``SourceEvidence`` rows with their resolved ``task_handle``,
+    ``offset``, ``source_id``, and ``source_title``. Each returned dict describes
+    one unbound evidence row with its ``kind``, ``problem`` message, and what the
+    actual fetched page contains so a follow-up turn can tell the critic plainly.
+    """
+    issues: list[dict[str, Any]] = []
     for claim in claims:
         for evidence in claim.evidence:
             evidence.task_handle = resolve_handle(evidence.task_handle, records)
             source = records.get(evidence.task_handle)
             prefix = f"{claim.claim_id} evidence {evidence.task_handle}"
             if source is None:
-                problems.append(f"{prefix}: no successful critic-owned fetch result")
+                issues.append(
+                    {
+                        "kind": "fetch_missing",
+                        "claim_id": claim.claim_id,
+                        "claim": claim.claim,
+                        "task_handle": evidence.task_handle,
+                        "source_url": evidence.source_url,
+                        "quote": evidence.quote,
+                        "problem": f"{prefix}: no successful critic-owned fetch result",
+                    }
+                )
                 continue
             if url_key(evidence.source_url) not in {
                 url_key(source["source_url"]),
                 url_key(source["requested_url"]),
             }:
-                problems.append(f"{prefix}: cited URL does not identify that fetched resource")
+                issues.append(
+                    {
+                        "kind": "url_mismatch",
+                        "claim_id": claim.claim_id,
+                        "claim": claim.claim,
+                        "task_handle": evidence.task_handle,
+                        "source_url": evidence.source_url,
+                        "actual_url": source["source_url"],
+                        "requested_url": source["requested_url"],
+                        "source_title": " ".join(source["source_title"].split()),
+                        "quote": evidence.quote,
+                        "problem": f"{prefix}: cited URL does not identify that fetched resource",
+                    }
+                )
                 continue
             # Browser extraction wraps text; only whitespace is normalized here.
             pattern = _quote_pattern(evidence.quote)
             match = pattern.search(source["content"]) if pattern is not None else None
             if match is None or pattern is None:
-                problems.append(f"{prefix}: quotation is absent from the actual fetched content")
+                issues.append(
+                    {
+                        "kind": "quote_absent",
+                        "claim_id": claim.claim_id,
+                        "claim": claim.claim,
+                        "task_handle": evidence.task_handle,
+                        "source_url": source["source_url"],
+                        "source_title": " ".join(source["source_title"].split()),
+                        "quote": evidence.quote,
+                        "page_excerpt": _closest_page_excerpt(
+                            source["content"], evidence.quote, source.get("anchors")
+                        ),
+                        "problem": f"{prefix}: quotation is absent from the actual fetched content",
+                    }
+                )
                 continue
             if pattern.search(source["content"], match.start() + 1) is not None:
                 # The page repeats this passage. The critic was shown windows of this
@@ -297,9 +343,24 @@ def bind_claims(claims: list[VerifiedClaim], records: dict[str, dict[str, Any]])
                         if windows
                         else "this is not a page whose text you were shown around a quote"
                     )
-                    problems.append(
-                        f"{prefix}: quotation repeats ({times} times on the page; {shown}); "
-                        "include enough exact surrounding text to identify its intended occurrence"
+                    issues.append(
+                        {
+                            "kind": "quote_repeats",
+                            "claim_id": claim.claim_id,
+                            "claim": claim.claim,
+                            "task_handle": evidence.task_handle,
+                            "source_url": source["source_url"],
+                            "source_title": " ".join(source["source_title"].split()),
+                            "quote": evidence.quote,
+                            "occurrences": times,
+                            "shown_occurrences": len(seen),
+                            "has_windows": bool(windows),
+                            "page_excerpts": _repeat_excerpts(source["content"], pattern, windows),
+                            "problem": (
+                                f"{prefix}: quotation repeats ({times} times on the page; {shown}); "
+                                "include enough exact surrounding text to identify its intended occurrence"
+                            ),
+                        }
                     )
                     continue
                 match = seen[0]
@@ -308,7 +369,118 @@ def bind_claims(claims: list[VerifiedClaim], records: dict[str, dict[str, Any]])
             evidence.source_title = (
                 " ".join(source["source_title"].split()) or evidence.source_title
             )
-    return problems
+    return issues
+
+
+def bind_claims(claims: list[VerifiedClaim], records: dict[str, dict[str, Any]]) -> list[str]:
+    """Check source identity and passage integrity, without pretending to prove entailment."""
+    return [row["problem"] for row in diagnose_claims(claims, records)]
+
+
+def _snap_slice(content: str, start: int, end: int) -> str:
+    """Return an exact verbatim substring of ``content`` snapped outward to word edges."""
+    start = max(0, start)
+    end = min(len(content), end)
+    while start > 0 and not content[start - 1].isspace():
+        start -= 1
+    while end < len(content) and not content[end].isspace():
+        end += 1
+    return content[start:end].strip()
+
+
+def _closest_page_excerpt(
+    content: str, quote: str, windows: list[list[int]] | None = None
+) -> str:
+    """Verbatim excerpt of ``content`` near the closest match to ``quote``, or ``""``."""
+    quote_clean = " ".join(quote.split())
+    if not quote_clean or not content.strip():
+        return ""
+    raw_tokens = re.findall(r"[A-Za-z0-9]+(?:[.\-/][A-Za-z0-9]+)*", quote_clean.casefold())
+    tokens = list(
+        dict.fromkeys(
+            tok for tok in raw_tokens if any(ch.isdigit() for ch in tok) or len(tok) >= 4
+        )
+    )
+    if not tokens:
+        tokens = list(dict.fromkeys(tok for tok in raw_tokens if len(tok) >= 2))
+    if not tokens:
+        return ""
+    folded = content.casefold()
+    counts = [(folded.count(tok), -len(tok), tok) for tok in tokens]
+    present = [(count, neg_len, tok) for count, neg_len, tok in counts if count > 0]
+    if not present:
+        return ""
+    present.sort()
+    anchors: list[int] = []
+    window_ranges = [(int(s), int(e)) for s, e in (windows or [])]
+    for _, _, tok in present[:8]:
+        pos = 0
+        found_for_tok = 0
+        while found_for_tok < 15:
+            idx = folded.find(tok, pos)
+            if idx == -1:
+                break
+            anchors.append(idx)
+            pos = idx + len(tok)
+            found_for_tok += 1
+    if not anchors:
+        return ""
+    # Prefer anchors inside the windows the critic was shown, then deduplicate nearby offsets.
+    anchors.sort(key=lambda idx: (0 if any(s <= idx <= e for s, e in window_ranges) else 1, idx))
+    half = min(max(len(quote_clean) + 120, 180), 260)
+    candidates: list[int] = []
+    for idx in anchors:
+        if any(abs(idx - kept) < max(len(quote_clean) // 2, 80) for kept in candidates):
+            continue
+        candidates.append(idx)
+        if len(candidates) >= 30:
+            break
+
+    q_fold = quote_clean.casefold()
+    total_tok_chars = sum(len(tok) for tok in tokens) or 1
+    best_score = 0.0
+    best_span: tuple[int, int] | None = None
+    for idx in candidates:
+        start = max(0, idx - half)
+        end = min(len(content), idx + len(quote_clean) + half)
+        chunk_fold = " ".join(folded[start:end].split())
+        matcher = difflib.SequenceMatcher(None, q_fold, chunk_fold, autojunk=False)
+        matched = sum(block.size for block in matcher.get_matching_blocks())
+        quote_coverage = matched / len(q_fold)
+        token_coverage = sum(len(tok) for tok in tokens if tok in chunk_fold) / total_tok_chars
+        in_window = 0.05 if any(s <= idx <= e for s, e in window_ranges) else 0.0
+        score = 0.6 * quote_coverage + 0.4 * token_coverage + in_window
+        if score > best_score and quote_coverage >= 0.45:
+            best_score = score
+            best_span = (start, end)
+    if best_span is None:
+        return ""
+    return _snap_slice(content, best_span[0], best_span[1])
+
+
+def _repeat_excerpts(
+    content: str,
+    pattern: re.Pattern[str],
+    windows: list[list[int]] | None = None,
+    limit: int = 3,
+) -> list[str]:
+    """Verbatim excerpts around up to ``limit`` occurrences of a repeated quote."""
+    window_ranges = [(int(s), int(e)) for s, e in (windows or [])]
+    matches = list(pattern.finditer(content))
+    if window_ranges:
+        in_win = [
+            found
+            for found in matches
+            if any(start <= found.start() and found.end() <= end for start, end in window_ranges)
+        ]
+        if in_win:
+            matches = in_win
+    excerpts: list[str] = []
+    for found in matches[:limit]:
+        excerpt = _snap_slice(content, found.start() - 80, found.end() + 80)
+        if excerpt and excerpt not in excerpts:
+            excerpts.append(excerpt)
+    return excerpts
 
 
 def public_sources(records: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:

@@ -26,16 +26,20 @@ a step of it survives a tool change.
 ## The study design
 
 - **What it must distinguish.** The hypothesis, the independent variables
-  changed, the dependent variables measured, and every variable held constant
-  or controlled. An uncontrolled variable that correlates with
+  changed, the dependent variables measured, every variable held constant
+  or controlled, and, when a faint signal has to be told apart from background
+  scatter, a control where no genuine signal can appear. An uncontrolled variable that correlates with
   the one of interest invalidates the comparison however the data is analysed
   afterwards.
 - **Size.** The number of replicates needed to detect the effect of interest
   follows from the expected scatter, not from a convenient or traditional
   number.
-- **Acceptance criterion, fixed in advance.** For a comparison, what counts as
-  a difference is defined before collecting data; a criterion chosen after
-  seeing the results does not test the hypothesis.
+- **Acceptance criterion, fixed in advance.** What counts as a passing result
+  or a meaningful difference is stated before collecting data; a criterion
+  chosen after seeing the results does not test the hypothesis. Each number in
+  the criterion needs a source (the person, a specification, a paper, an
+  instrument's precision, a pilot). With the science log, these criteria are its
+  `check` entries (`run-a-study`).
 - **Confounds.** Batch, location, operator, instrument and time effects are
   detected or excluded by design: randomization, blocking, replication across
   batches.

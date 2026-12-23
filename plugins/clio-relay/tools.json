@@ -1,5 +1,5 @@
 {
-  "plugin_version": "1.6.297",
+  "plugin_version": "1.6.305",
   "tools": [
     {
       "name": "describe",
@@ -190,6 +190,99 @@
       }
     },
     {
+      "name": "runs_read",
+      "title": "Read past run records for sizing and pilot decisions",
+      "description": "Look up typed evidence from past finalized runs across local cache, any\nconfigured shared team directory, and each site's shared records_dir. Returns\nspec, package versions and parameters, input SHA-256 fingerprints and byte\nsizes, units/ranks/threads/devices held, queue wait, wall time, phase timings,\nsettled pace, outcome, site/node/network profile from the resource graph with\nprovenance, and explicit unknowns. Relay applies only the structural filters\npassed here and never decides whether a past run matches your problem. When\nrun-record memory is turned off, returns enabled: false with no records.\nThis only reads.",
+      "inputSchema": {
+        "properties": {
+          "site": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional site id filter. Omit to read across all configured sites (for cross-site translation via both sites' resource graphs)."
+          },
+          "package": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional JARVIS package filter (exact name or substring, e.g. 'clio_jarvis.lammps' or 'lammps')."
+          },
+          "executable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional executable filter for command jobs."
+          },
+          "state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "completed",
+                  "failed",
+                  "cancelled"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional final state filter. Cancelled pilots still carry their settled pace and resource evidence."
+          },
+          "pilot": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional filter for pilot runs (true) or full runs (false)."
+          },
+          "include_site_shared": {
+            "default": true,
+            "description": "When true (default), also read peer records shared on each site's records_dir via the adapter's files verb.",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Maximum number of newest records to return.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
       "name": "cancel",
       "title": "Cancel a job or stop a service",
       "description": "Cancel a job from run, or stop a service from serve, and return the\noperation as it ends. The same as run(cancel=...) and serve(stop=...).\nA job's pipeline runs its own stop first when a package declares one.\nA pilot ends with no further ask. Any other job asks the person once when\nthe host leaves the confirm to relay, and so does a running job on a\nguarded site.",
@@ -324,7 +417,7 @@
     {
       "name": "files",
       "title": "List, read, write, delete and stage files on a site",
-      "description": "To move a file that exists on this machine, use upload (local_path to\npath) or download (path to local_path): relay streams the bytes itself,\nchecks the SHA-256 on the site and returns only metadata. Never send a file\nas base64 chunks you could name by path. write and read move content\ninline, up to 4 MiB; write chunks (offset, final=false, then final=true) are\nfor bytes that exist only in the conversation. stage puts bytes in the\nsite's content store and returns the SHA-256 a JobSpec input names. On a\nguarded site, delete and an upload or write that replaces a file wait for\nthe person's yes. list, stat and read only read: files_read does them\nand never asks.",
+      "description": "To move a file that exists on this machine, use upload (local_path to\npath) or download (path to local_path): relay streams the bytes itself,\nchecks the SHA-256 on the site and returns only metadata. To stage a file\nfrom a remote source (Globus collection, NDP resource, or HTTPS URL)\ndirectly onto the site without pulling bytes through this machine, use\nfetch with source and destination path: relay uses a Globus third-party\ntransfer when the site's resource graph reports a Globus collection, or\npulls directly from the site otherwise. Never send a file as base64 chunks\nyou could name by path. write and read move content inline, up to 4 MiB;\nwrite chunks (offset, final=false, then final=true) are for bytes that\nexist only in the conversation. stage puts bytes in the site's content\nstore and returns the SHA-256 a JobSpec input names. On a guarded site,\ndelete and an upload, fetch or write that replaces a file wait for the\nperson's yes. list, stat and read only read: files_read does them and\nnever asks.",
       "inputSchema": {
         "properties": {
           "site": {
@@ -340,7 +433,8 @@
               "delete",
               "stage",
               "upload",
-              "download"
+              "download",
+              "fetch"
             ],
             "type": "string"
           },
@@ -423,6 +517,118 @@
             ],
             "default": null,
             "description": "upload: the file on the relay host to send. download: where on the relay host to save it. Absolute, or ~/"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "A remote source for ``files(op=\"fetch\")``.",
+                "properties": {
+                  "provider": {
+                    "description": "Remote provider: 'globus', 'https', or 'ndp'",
+                    "enum": [
+                      "globus",
+                      "https",
+                      "ndp"
+                    ],
+                    "type": "string"
+                  },
+                  "collection": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Globus source collection UUID (when provider='globus')"
+                  },
+                  "path": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Path inside the Globus source collection (when provider='globus')"
+                  },
+                  "https_url": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Optional pre-resolved HTTPS URL for a Globus collection file"
+                  },
+                  "url": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Remote HTTP(S) URL (for provider='https' or 'ndp')"
+                  },
+                  "resource_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Optional NDP CKAN resource id (resolved via catalog_url when url is omitted)"
+                  },
+                  "catalog_url": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Optional NDP CKAN action API base URL"
+                  },
+                  "resource_server": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Optional OAuth resource server for grant lookup (e.g. Globus collection UUID)"
+                  }
+                },
+                "required": [
+                  "provider"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "fetch: remote source descriptor ({provider: 'globus'|'https'|'ndp', collection?, path?, https_url?, url?, resource_id?, catalog_url?, resource_server?}) staged directly onto the site without bytes transiting this machine"
           }
         },
         "required": [
@@ -939,6 +1145,11 @@
                 "default": false,
                 "description": "A short sizing run you end with cancel once its rate settles. The person's yes to the run covers that end, so cancel asks nothing more",
                 "type": "boolean"
+              },
+              "remember": {
+                "default": true,
+                "description": "Record this run's typed evidence (spec, resources, timings, rate, outcome and site profile) when it finishes so future runs can size from it or skip pilots. Set false to opt this run out of recording.",
+                "type": "boolean"
               }
             },
             "type": "object"
@@ -1145,7 +1356,7 @@
     {
       "name": "install",
       "title": "Install a package",
-      "description": "Install a package's software (or a pipeline's) on a site ahead of a\nrun, and run nothing. Installing may submit two separate compute jobs:\nfirst a light dependency check (one core, builds nothing) when the login\nnode cannot check what is installed, then the build itself (one whole\nnode) if software is missing. Each submission is planned, shown, and\napproved separately. A site not set up gets its JARVIS root first\n(jarvis-cd and the site's packages), after a yes. The operation completes\nwith what is installed; describe(job=...) observes it.",
+      "description": "Install a package's software (or a pipeline's) on a site ahead of a\nrun, and run nothing. Installing may submit two separate compute jobs:\nfirst a light dependency check (one core, builds nothing) when the login\nnode cannot check what is installed, then the build itself (one whole\nnode) if software is missing. Each submission is planned, shown, and\napproved separately, with its real nodes and time limit; a job JARVIS has\nno measured time for is refused install_unsized until attributes.duration\nsizes it. A site not set up gets its JARVIS root first\n(jarvis-cd and the site's packages), after a yes. The operation completes\nwith what is installed; describe(job=...) observes it.",
       "inputSchema": {
         "properties": {
           "site": {
@@ -1463,7 +1674,7 @@
     {
       "name": "exec",
       "title": "Run one short command on a site",
-      "description": "Run one command on the site's login side and return bounded output. A\ncommand that only reads (ls, squeue, jarvis sched info +json and the like)\nruns through exec_read, which never asks.",
+      "description": "Run one command on the site's login side and return bounded output: for\nlooking and preparing (listing, probing, making an environment, converting\ninput data). It runs under the site's login allowance (result.login_allowance)\nand a scheduler command is refused: work that computes a result is a job, and\na job is a package (packages op=\"new\" makes one from a script). A command that\nonly reads (ls, squeue, jarvis sched info +json and the like) runs through\nexec_read, which never asks.",
       "inputSchema": {
         "properties": {
           "site": {
@@ -1551,12 +1762,15 @@
     },
     {
       "name": "packages",
-      "title": "Add a package repository to a site's JARVIS root",
-      "description": "Register a JARVIS repository the person wrote with the site's JARVIS root,\nthen list the site's packages. Copy the repository's directory, laid out\n<name>/<name>/<package>/pkg.py, into the site's user space with files first,\nand give that site path. add runs jarvis repo add there and installs\nnothing (force replaces a repository of that name). The Python\nrequirements its pyproject.toml declares are part of each package's\nreview digest and card; relay installs them into the site's JARVIS\n(wheels only) once a run is approved, before JARVIS checks it. A guarded\nsite reviews each package by its digest before its first run there. To list\nwhat a site's root holds, use packages_read, which only reads.",
+      "title": "Add a package to a site's JARVIS root, or make one from a script",
+      "description": "Give a site a JARVIS package to run, then list the site's packages.\n\nnew makes a package around one script of your own, on the site, in this one\ncall: upload the script with files, then name it, declare its parameters, the\nfiles it writes and what it imports. The package runs the script on a compute\nnode as `python <script> --<parameter> <value> ... --out <run directory>`,\nkeeps what it prints in run.log and records the run. This is how a conversion,\na segmentation, an analysis or a mesh you wrote runs as a job: run then starts\nit with `package: {name, parameters}`, with a job card, its inputs and outputs\non record, and a name the next run or another person can use.\n\nadd registers a JARVIS repository written by hand: copy its directory, laid out\n<name>/<name>/<package>/pkg.py, into the site's user space with files first and\ngive that site path. It runs jarvis repo add there and installs nothing.\n\nSeveral scripts of one piece of work share a repository: new with the same <repo>\nand another <package> adds to it. force replaces that package (for add, the\nrepository). The Python requirements a\nrepository declares are part of each package's review digest and card; relay\ninstalls them into the site's JARVIS (wheels only) once a run is approved. A\nguarded site reviews each package by its digest before its first run there. To\nlist what a site's root holds, use packages_read, which only reads.",
       "inputSchema": {
         "properties": {
           "op": {
-            "const": "add",
+            "enum": [
+              "add",
+              "new"
+            ],
             "type": "string"
           },
           "site": {
@@ -1564,19 +1778,77 @@
             "type": "string"
           },
           "path": {
-            "description": "The repository directory on the site, from files",
+            "default": "",
+            "description": "add: the repository directory on the site, from files",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "description": "new: the package's name, <repo>.<package>, lower_snake_case",
+            "type": "string"
+          },
+          "script": {
+            "default": "",
+            "description": "new: the script's path on the site, from files",
+            "type": "string"
+          },
+          "parameters": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "new: each parameter with its default; the script receives every one as --name value. The default's form sets the type"
+          },
+          "outputs": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "new: files the script writes, relative to the run directory it receives as --out (a name or a pattern such as overlays/*.png)"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "new: pip requirements the script imports"
+          },
+          "summary": {
+            "default": "",
+            "description": "new: one or two sentences on what the package does",
             "type": "string"
           },
           "force": {
             "default": false,
-            "description": "Replace a repository of the same name",
+            "description": "add: replace the repository; new: replace that package",
             "type": "boolean"
           }
         },
         "required": [
           "op",
-          "site",
-          "path"
+          "site"
         ],
         "type": "object",
         "additionalProperties": false
@@ -2101,6 +2373,11 @@
                 "default": false,
                 "description": "A short sizing run you end with cancel once its rate settles. The person's yes to the run covers that end, so cancel asks nothing more",
                 "type": "boolean"
+              },
+              "remember": {
+                "default": true,
+                "description": "Record this run's typed evidence (spec, resources, timings, rate, outcome and site profile) when it finishes so future runs can size from it or skip pilots. Set false to opt this run out of recording.",
+                "type": "boolean"
               }
             },
             "type": "object"
@@ -2487,6 +2764,64 @@
             "description": "Per site; default 15"
           }
         },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "vault",
+      "title": "Deliver and inspect site vault credentials",
+      "description": "Deliver, inspect, list, or release delegated credentials in a site's\nCLIO token vault.",
+      "inputSchema": {
+        "properties": {
+          "site": {
+            "description": "The site id",
+            "type": "string"
+          },
+          "op": {
+            "description": "Vault operation: where, receive, release, or list",
+            "enum": [
+              "where",
+              "receive",
+              "release",
+              "list"
+            ],
+            "type": "string"
+          },
+          "handoff_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Path to the one-shot bundle handoff file for receive; read and deleted before delivery"
+          },
+          "delegation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Delegation id to release for release"
+          }
+        },
+        "required": [
+          "site",
+          "op"
+        ],
         "type": "object",
         "additionalProperties": false
       },

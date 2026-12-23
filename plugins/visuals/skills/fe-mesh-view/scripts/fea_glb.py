@@ -1,4 +1,4 @@
-"""Turn Abaqus/Tosca geometry and results into viewport-ready .glb files.
+"""Turn finite-element meshes, decks and results into viewport-ready .glb files.
 
 The output is a standard glTF 2.0 binary with one triangle mesh, read by the
 ``clio.mesh-viewport.v1`` A2UI kernel. The contract (``clio.fea-mesh.v1``):
@@ -14,8 +14,18 @@ The output is a standard glTF 2.0 binary with one triangle mesh, read by the
   may have several frames (design cycles, increments), stored frame-major.
   ``extras.clio.frames`` names them.
 
+The ``inp`` command reads a flat input deck in the Abaqus keyword format, which
+is also what CalculiX reads and what meshers write: ``*NODE`` and ``*ELEMENT``
+blocks with no ``*PART`` / ``*INSTANCE``. Beyond the mesh it reads the deck's
+load case: node and element sets, surfaces, ``*BOUNDARY`` and the load
+keywords ``*CLOAD``, ``*DLOAD`` and ``*DSLOAD``. A deck that has any of them
+gets a ``SETUP`` node field (0 free, 1 held, 2 loaded) and a ``setup`` entry
+in the metadata with the materials, supports and loads as written. A cells
+export also carries ``X``, ``Y`` and ``Z`` cell fields, each element's centre,
+so a cut through the part is a threshold on one of them.
+
 Only the standard library and numpy are used, so this file runs inside Abaqus
-Python (``odb_to_glb.py`` imports it) and in any ordinary Python 3.
+Python (``odb_to_glb.py`` loads it by path) and in any ordinary Python 3.
 
 Commands::
 
@@ -49,13 +59,20 @@ _FACES = {
 }
 _CORNERS = {"hex": 8, "tet": 4, "wedge": 6}
 
-#: Known fields: label, unit, and where Abaqus/Tosca define them.
+#: Known fields: label, unit, and where they are defined (node or cell).
 FIELD_INFO = {
     "S_MISES": ("von Mises stress", "MPa", "node"),
     "U_MAG": ("Displacement magnitude", "mm", "node"),
     "PEEQ": ("Equivalent plastic strain", "", "node"),
     "DENSITY": ("Relative density", "", "cell"),  # Tosca's 0 to 1 scale
+    "SETUP": ("Load case (0 free, 1 held, 2 loaded)", "", "node"),
+    "X": ("Element centre X", "mm", "cell"),
+    "Y": ("Element centre Y", "mm", "cell"),
+    "Z": ("Element centre Z", "mm", "cell"),
 }
+
+#: Values of the ``SETUP`` node field.
+SETUP_FREE, SETUP_HELD, SETUP_LOADED = 0.0, 1.0, 2.0
 
 
 class Field:
@@ -121,16 +138,41 @@ def element_family(abaqus_type):
 # ---------------------------------------------------------------- readers
 
 
-def read_inp(path):
-    """Read nodes and solid elements from a flattened (Tosca-style) .inp.
+class Deck:
+    """What a flat input deck says: the mesh, its sets, and the load case as written."""
 
-    Returns ``(node_ids, coords, elements)``; ``elements`` is a list of
-    ``(family, connectivity)`` with connectivity as node ids. Inputs with
-    *Part/*Instance blocks go through ``odb_to_glb.py`` instead.
-    """
+    def __init__(self):
+        self.node_ids, self.coords = [], []
+        self.elements, self.element_ids = [], []
+        self.nsets, self.elsets = {}, {}  # upper-case name -> list of ids or set names
+        self.surfaces = {}  # upper-case name -> ("ELEMENT" | "NODE", [(target, face), ...])
+        self.materials, self.sections = [], []
+        self.boundaries, self.loads = [], []
+        self.steps = []
 
-    node_ids, coords, elements = [], [], []
-    mode, family, pending = None, None, []
+
+def _params(line):
+    """Keyword parameters of a ``*KEYWORD, A=1, FLAG`` line, names in upper case."""
+
+    out = {}
+    for part in line.split(",")[1:]:
+        name, _, value = part.partition("=")
+        out[name.strip().upper()] = value.strip()
+    return out
+
+
+def _number(text):
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
+def parse_deck(path):
+    """Read a flat deck's mesh, sets, materials, supports and loads into a :class:`Deck`."""
+
+    deck = Deck()
+    keyword, params, family, pending, target = None, {}, None, [], None
     with open(path) as handle:
         for raw in handle:
             line = raw.strip()
@@ -138,37 +180,250 @@ def read_inp(path):
                 continue
             if line.startswith("*"):
                 pending = []
-                keyword = line.split(",")[0].strip().upper()
-                if keyword == "*NODE":
-                    mode = "node"
-                elif keyword == "*ELEMENT":
-                    params = dict(
-                        part.strip().split("=", 1) for part in line.split(",")[1:] if "=" in part
-                    )
-                    params = {k.strip().upper(): v.strip() for k, v in params.items()}
+                keyword = " ".join(line.split(",")[0].upper().split())
+                params = _params(line)
+                target = None
+                if keyword == "*ELEMENT":
                     family = element_family(params.get("TYPE", ""))
-                    mode = "element" if family else None
+                    if params.get("ELSET"):
+                        target = deck.elsets.setdefault(params["ELSET"].upper(), [])
+                elif keyword == "*NODE":
+                    if params.get("NSET"):
+                        target = deck.nsets.setdefault(params["NSET"].upper(), [])
                 elif keyword in ("*PART", "*INSTANCE"):
                     raise ValueError(
                         "%s has *Part/*Instance blocks; flatten it or export from the ODB" % path
                     )
-                else:
-                    mode = None
+                elif keyword == "*NSET":
+                    target = deck.nsets.setdefault(params.get("NSET", "").upper(), [])
+                elif keyword == "*ELSET":
+                    target = deck.elsets.setdefault(params.get("ELSET", "").upper(), [])
+                elif keyword == "*SURFACE":
+                    kind = params.get("TYPE", "ELEMENT").upper()
+                    target = deck.surfaces.setdefault(params.get("NAME", "").upper(), (kind, []))[1]
+                elif keyword == "*MATERIAL":
+                    deck.materials.append({"name": params.get("NAME", ""), "properties": {}})
+                elif keyword in ("*SOLID SECTION", "*SHELL SECTION"):
+                    deck.sections.append(
+                        {"elset": params.get("ELSET", ""), "material": params.get("MATERIAL", "")}
+                    )
+                elif keyword == "*STEP":
+                    deck.steps.append({"parameters": sorted(params), "procedure": None})
+                elif deck.steps and deck.steps[-1]["procedure"] is None and keyword != "*END STEP":
+                    if keyword in _PROCEDURES:
+                        deck.steps[-1]["procedure"] = keyword[1:].title()
                 continue
-            if mode == "node":
-                values = [v for v in line.split(",") if v.strip()]
-                node_ids.append(int(values[0]))
-                coords.append([float(v) for v in values[1:4]])
-            elif mode == "element":
-                values = [int(v) for v in line.split(",") if v.strip()]
-                pending.extend(values)
+            values = [v.strip() for v in line.split(",")]
+            while values and values[-1] == "":
+                values.pop()
+            if keyword == "*NODE":
+                deck.node_ids.append(int(values[0]))
+                deck.coords.append([float(v) for v in values[1:4]] + [0.0] * (4 - len(values)))
+                if target is not None:
+                    target.append(int(values[0]))
+            elif keyword == "*ELEMENT":
+                if family is None:
+                    continue
+                pending.extend(int(v) for v in values)
                 if line.endswith(","):
                     continue  # connectivity continues on the next line
-                elements.append((family, tuple(pending[1 : 1 + _CORNERS[family]])))
+                deck.elements.append((family, tuple(pending[1 : 1 + _CORNERS[family]])))
+                deck.element_ids.append(pending[0])
+                if target is not None:
+                    target.append(pending[0])
                 pending = []
-    if not coords:
+            elif keyword in ("*NSET", "*ELSET"):
+                if "GENERATE" in params:
+                    first, last = int(values[0]), int(values[1])
+                    step = int(values[2]) if len(values) > 2 else 1
+                    target.extend(range(first, last + 1, step))
+                else:
+                    target.extend(int(v) if v.lstrip("-").isdigit() else v.upper() for v in values)
+            elif keyword == "*SURFACE":
+                first = int(values[0]) if values[0].isdigit() else values[0].upper()
+                target.append((first, values[1].upper() if len(values) > 1 else ""))
+            elif keyword in _MATERIAL_DATA and deck.materials:
+                numbers = [_number(v) for v in values]
+                deck.materials[-1]["properties"].setdefault(keyword[1:].title(), []).append(numbers)
+            elif keyword == "*BOUNDARY":
+                where = int(values[0]) if values[0].isdigit() else values[0].upper()
+                entry = {"where": where, "first_dof": None, "last_dof": None, "value": 0.0}
+                if len(values) > 1 and not values[1].isdigit():
+                    entry["type"] = values[1].upper()  # ENCASTRE, PINNED, XSYMM, ...
+                elif len(values) > 1:
+                    entry["first_dof"] = int(values[1])
+                    entry["last_dof"] = (
+                        int(values[2]) if len(values) > 2 and values[2] else int(values[1])
+                    )
+                    if len(values) > 3:
+                        entry["value"] = _number(values[3]) or 0.0
+                deck.boundaries.append(entry)
+            elif keyword in ("*CLOAD", "*DLOAD", "*DSLOAD"):
+                where = int(values[0]) if values[0].isdigit() else values[0].upper()
+                label = values[1].upper() if len(values) > 1 else ""
+                entry = {"keyword": keyword[1:], "where": where, "label": label}
+                entry["magnitude"] = _number(values[2]) if len(values) > 2 else None
+                if keyword == "*CLOAD":
+                    entry["dof"] = int(label) if label.isdigit() else None
+                deck.loads.append(entry)
+    if not deck.coords:
         raise ValueError("no *Node block found in %s" % path)
-    return np.asarray(node_ids, dtype=np.int64), np.asarray(coords, dtype=np.float64), elements
+    return deck
+
+
+_MATERIAL_DATA = ("*ELASTIC", "*DENSITY", "*PLASTIC", "*EXPANSION", "*CONDUCTIVITY")
+_PROCEDURES = (
+    "*STATIC",
+    "*DYNAMIC",
+    "*FREQUENCY",
+    "*BUCKLE",
+    "*HEAT TRANSFER",
+    "*COUPLED TEMPERATURE-DISPLACEMENT",
+    "*UNCOUPLED TEMPERATURE-DISPLACEMENT",
+    "*VISCO",
+    "*STEADY STATE DYNAMICS",
+    "*MODAL DYNAMIC",
+    "*COMPLEX FREQUENCY",
+    "*GREEN",
+)
+
+
+def read_inp(path):
+    """Read nodes and solid elements from a flat .inp.
+
+    Returns ``(node_ids, coords, elements)``; ``elements`` is a list of
+    ``(family, connectivity)`` with connectivity as node ids. Inputs with
+    *Part/*Instance blocks go through ``odb_to_glb.py`` instead.
+    """
+
+    deck = parse_deck(path)
+    return (
+        np.asarray(deck.node_ids, dtype=np.int64),
+        np.asarray(deck.coords, dtype=np.float64),
+        deck.elements,
+    )
+
+
+def _members(sets, name, seen=None):
+    """Ids of a set, following sets named inside it; a bare id is itself."""
+
+    if isinstance(name, int):
+        return [name]
+    seen = seen or set()
+    if name in seen or name not in sets:
+        return []
+    seen.add(name)
+    out = []
+    for item in sets[name]:
+        out.extend(_members(sets, item, seen) if isinstance(item, str) else [item])
+    return out
+
+
+def _face_nodes(deck, element_row, targets, face_label):
+    """Corner node ids of face ``S<n>`` / ``P<n>`` of every element in ``targets``."""
+
+    digits = "".join(ch for ch in face_label if ch.isdigit())
+    if not digits:
+        return []
+    out = []
+    for element_id in targets:
+        row = element_row.get(element_id)
+        if row is None:
+            continue
+        family, conn = deck.elements[row]
+        faces = _FACES[family]
+        if 1 <= int(digits) <= len(faces):
+            out.extend(conn[i - 1] for i in faces[int(digits) - 1])
+    return out
+
+
+def load_case(deck):
+    """The deck's load case: ``(setup values per node row, summary)`` or ``(None, summary)``.
+
+    A node is **held** (1) where ``*BOUNDARY`` fixes it at zero, and **loaded**
+    (2) where a ``*CLOAD``, a face pressure (``*DLOAD`` ``Pn``, ``*DSLOAD``) or
+    a non-zero prescribed displacement acts on it; loaded wins where both
+    apply. Body loads (gravity, centrifugal) act on whole element sets and are
+    listed in the summary without marking nodes.
+    """
+
+    node_row = {int(n): i for i, n in enumerate(deck.node_ids)}
+    element_row = {int(e): i for i, e in enumerate(deck.element_ids)}
+    values = np.zeros(len(deck.node_ids))
+    held, loaded, unknown = set(), set(), []
+    supports, loads = [], []
+
+    def surface_nodes(name):
+        kind, entries = deck.surfaces[name]
+        nodes = []
+        for where, face in entries:
+            if kind == "NODE":
+                nodes.extend(_members(deck.nsets, where))
+            else:
+                nodes.extend(_face_nodes(deck, element_row, _members(deck.elsets, where), face))
+        return nodes
+
+    def nodes_of(where):
+        if isinstance(where, str) and where not in deck.nsets:
+            if where in deck.surfaces:
+                return surface_nodes(where)
+            unknown.append(where)
+            return []
+        return _members(deck.nsets, where)
+
+    for entry in deck.boundaries:
+        nodes = [n for n in nodes_of(entry["where"]) if n in node_row]
+        moved = bool(entry.get("value"))
+        (loaded if moved else held).update(nodes)
+        row = dict(entry, nodes=len(nodes))
+        (loads if moved else supports).append(
+            dict(row, keyword="BOUNDARY", kind="prescribed displacement") if moved else row
+        )
+    for entry in deck.loads:
+        label = entry["label"]
+        if entry["keyword"] == "CLOAD":
+            nodes = nodes_of(entry["where"])
+            kind = "concentrated force"
+        elif entry["keyword"] == "DSLOAD":
+            nodes = surface_nodes(entry["where"]) if entry["where"] in deck.surfaces else []
+            if entry["where"] not in deck.surfaces:
+                unknown.append(entry["where"])
+            kind = "surface load"
+        elif label[:1] == "P" and label[1:].isdigit():
+            nodes = _face_nodes(deck, element_row, _members(deck.elsets, entry["where"]), label)
+            kind = "face pressure"
+        else:
+            nodes, kind = [], "body load"
+        nodes = [n for n in nodes if n in node_row]
+        loaded.update(nodes)
+        loads.append(dict(entry, kind=kind, nodes=len(set(nodes))))
+    for node in held:
+        values[node_row[node]] = SETUP_HELD
+    for node in loaded:
+        values[node_row[node]] = SETUP_LOADED
+    summary = {
+        "materials": deck.materials,
+        "sections": deck.sections,
+        "steps": deck.steps,
+        "supports": supports,
+        "loads": loads,
+        "held_nodes": len(held - loaded),
+        "loaded_nodes": len(loaded),
+        "node_sets": {name: len(_members(deck.nsets, name)) for name in sorted(deck.nsets)},
+        "names_not_found": sorted(set(str(u) for u in unknown)),
+    }
+    return (values if (deck.boundaries or deck.loads) else None), summary
+
+
+def centre_fields(node_ids, coords, elements):
+    """``X``, ``Y``, ``Z`` cell fields: each element's centre, for cutting by threshold."""
+
+    index_of = {int(n): i for i, n in enumerate(node_ids)}
+    coords = np.asarray(coords, dtype=np.float64)
+    centres = np.empty((len(elements), 3))
+    for row, (_, conn) in enumerate(elements):
+        centres[row] = coords[[index_of[n] for n in conn]].mean(axis=0)
+    return [Field(name, centres[:, axis], "cell") for axis, name in enumerate("XYZ")]
 
 
 def read_stl(path):
@@ -492,7 +747,7 @@ def _main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
 
-    inp = sub.add_parser("inp", help="FE mesh from a flattened .inp (geometry only)")
+    inp = sub.add_parser("inp", help="FE mesh and load case from a flat .inp deck")
     inp.add_argument("path")
     inp.add_argument(
         "--cells", action="store_true", help="keep every element face for thresholding"
@@ -502,7 +757,7 @@ def _main(argv=None):
     stl.add_argument("--project-from", help=".glb whose node fields are carried onto the STL")
     for command in (inp, stl):
         command.add_argument("-o", "--output", required=True)
-        command.add_argument("--stage", required=True, choices=("baseline", "optimized"))
+        command.add_argument("--stage", default="baseline", choices=("baseline", "optimized"))
         command.add_argument("--units", default="mm")
     info = sub.add_parser("info", help="print the clio metadata of a .glb")
     info.add_argument("path")
@@ -512,18 +767,29 @@ def _main(argv=None):
         print(json.dumps(read_glb(args.path)[2], indent=2))
         return 0
     if args.command == "inp":
-        node_ids, coords, elements = read_inp(args.path)
+        deck = parse_deck(args.path)
+        node_ids = np.asarray(deck.node_ids, dtype=np.int64)
+        coords = np.asarray(deck.coords, dtype=np.float64)
+        elements = deck.elements
+        if not elements:
+            raise SystemExit("no solid elements (C3D4, C3D8, C3D6, ...) found in %s" % args.path)
         mesh = (
             cell_mesh(node_ids, coords, elements)
             if args.cells
             else exterior_mesh(node_ids, coords, elements)
         )
+        setup, summary = load_case(deck)
+        fields = centre_fields(node_ids, coords, elements) if args.cells else []
+        if setup is not None:
+            fields.append(Field("SETUP", setup))
         meta = write_glb(
             args.output,
             mesh,
+            fields,
             stage=args.stage,
             units=args.units,
             source={"kind": "inp", "path": args.path, "elements": len(elements)},
+            extra={"setup": summary},
         )
     else:
         positions, triangles = read_stl(args.path)

@@ -25,9 +25,15 @@ Five linked surfaces can fail:
   the formulation.
 - **Traceability**: major model and code choices map to accepted decisions
   or explicit proposals.
-- **Construction**: files are complete for the target interpreter and
-  program release, with no hidden placeholders, undefined references or
-  invented inputs.
+- **Construction**: files are complete for the target site's interpreter
+  (`jarvis.python_version` when run through Relay) and program release, with no
+  hidden placeholders, undefined references or invented inputs.   Pilot sizing and when checks run relative to pilots and batch runs follow
+  `size-a-run`.
+  Execution governance — package digest review, job/spend approval (`spend.ask`),
+  scheduler requeue policy, and filesystem/credential isolation — belongs to
+  Relay and the scheduler, never custom containment, mount-checking, or
+  approval-gate code inside the scientific package (which cannot enforce site
+  policy and breaks runs across cluster filesystems).
 - **Validation**: convergence, sensitivity, analytical or experimental
   benchmarks and acceptance criteria can test the intended claim, and the
   artifact status is truthful.

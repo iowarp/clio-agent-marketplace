@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "lean",
+  "version": "0.1.0",
+  "description": "State and prove mathematical claims in Lean 4 with Mathlib through the Lean connector, checked on this computer by the Lean kernel: connect to an existing Lean project or install the toolchain with the person's consent, formalize statements with explicit hypotheses, prove them using the Lean server's diagnostics, goals, and library searches, and record independent kernel verdicts and statement fidelity in the science log. It belongs to the Lean connector: add it to a conversation while that connector is enabled.",
+  "author": {
+    "name": "IoWarp Team"
+  },
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "lean",
+    "lean4",
+    "mathlib",
+    "proof",
+    "formal-verification"
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Lean",
+      "follows": "lean",
+      "connections": {
+        "lean": "lean"
+      },
+      "requires": [
+        "shell"
+      ]
+    }
+  }
+}

@@ -6,6 +6,13 @@ description: Use this skill to write a new JARVIS package that relay can install
 
 # Writing a JARVIS package for relay
 
+A single script of your own (a conversion, a segmentation, an analysis, a
+mesh) needs none of what follows: `packages(op="new", ...)` makes its package
+in one call, as `use-relay` describes under "Work on a site runs as a
+package". This skill is for a package written by hand: an application with
+its own input files, an MPI program, a service, or a run whose output a view
+follows while it goes.
+
 A package is for the application, not the case: it takes the application's
 own input (a script, a namelist, a settings file, or an input bundle) as a
 parameter, and the person's case reaches it as that input, so the next case
@@ -177,14 +184,14 @@ the run"), so the person and you can check the run as it goes.
   view while the run can still change. File locks or open-for-write marks can
   stop a reader; for HDF5, `HDF5_USE_FILE_LOCKING=FALSE` turns off the locks,
   not the marks. The package declares how the view follows before the first
-  pilot, from the source or documentation or a small run; the pilot then
+  pilot, from the source or documentation; the pilot (`size-a-run`) then
   shows it following at size.
 - A state over a space is shown where the case puts it: in its coordinates and
   units, on its mesh. Where the program writes in its own index order, with
   axes reordered, or one piece per process or device, the reader or package
   code maps it back and places each piece where it lies, with no gap or
-  overlap the case lacks. A small run split as the real one is shows whether
-  the pieces join.
+  overlap the case lacks. A pilot split as the real run is (`size-a-run`) shows
+  whether the pieces join.
 - A program may write its state more than one way (several outputs, or a
   request it takes while running to write one now); its documentation names
   its outputs and its source shows the requests it takes. Changing the
@@ -219,7 +226,12 @@ JARVIS installs the software.
 
 `python -m <repo> validate <package>`, from the outer `<repo>/`, checks the
 package on this machine and names the part at fault; `python -m <repo>
-describe <package>` prints what relay reads. The program, self-test and unit
+describe <package>` prints what relay reads. Because this machine can run a
+newer Python than the site's JARVIS (`describe(site=...)` reports
+`jarvis.python_version`), check every `.py` file and `requires-python` against
+that version (`ast.parse(..., feature_version=...)`) before uploading;
+`packages(op="add")` also compiles the repository on the site's JARVIS Python
+before registering it. The program, self-test and unit
 tests need the site's software, so they run on the site, in JARVIS's own
 Python: `pyproject.toml` lists in `[project].dependencies` every module the
 code imports beyond jarvis-cd and the standard library (the copied

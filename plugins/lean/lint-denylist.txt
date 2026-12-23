@@ -1,0 +1,5 @@
+# Qualification-specific literals that must not appear in plugins/lean/ prompts or skills.
+Langmuir
+Gray-Scott
+exists_convs_eq_rat
+claude/pensive-carson

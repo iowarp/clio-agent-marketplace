@@ -2,14 +2,111 @@
 
 ## [Unreleased]
 
-### Added
-
-- desktop-control 1.0.0: lets CLIO operate desktop applications on this computer, with no connector and no server; requires `delegation`. `drive-the-desktop` decides the route, who has the desktop, the hand-off of the driving to the driver's operator and what counts as done; `install-desktop-driver` finds or installs Cua Driver per user from its pinned release with the person's approval, offers the connector with the driver's path, and removes it; `raw-desktop-control` covers the driver's command line from code and the operating system's own accessibility API (UI Automation helper and traps for Windows, AT-SPI for Linux, the Accessibility API for macOS).
-- cua 1.0.0: follows the `cua` (Cua Driver) connector and requires `desktop-control`. Carries the driver's whole skill pack (`cua-driver`) unchanged from `trycua/cua` tag `cua-driver-rs-v0.76.3`, pinned in `pinned-skills.json`. Defines `cua-operator`, a subagent on the fleet's fast model that carries the driver's batching rules in its prompt; the conversation's agent hands it a bounded desktop task.
-
 ### Changed
 
 - barebone 1.1.0: carries no plugins (`without = ["core", "memory", "guide", "builder"]`) in place of `bare = True`, which CLIO removed. Its system prompt is now its role; it was none. For an agent whose model sees only the conversation, subclass it with `role = ""`. Needs a CLIO whose agents may drop `core`: raise `min_clio_version` to that release before this is published.
+
+## [0.12.2] - 2026-12-22
+
+### Changed
+
+- science-log 1.5.2: `run-a-study` distinguishes an unfinished read from a failed
+  check, corrects misread verdicts by superseding the earlier observation without
+  hiding real failures or disagreements, closes conflicts only when later evidence
+  reconciles them, and separates an accepted conclusion from a saved report
+  (`docs/science-log-audit-2026-12.md`).
+
+## [0.12.1] - 2026-12-22
+
+### Changed
+
+- clio-relay 1.6.305: server: relay 2.0.10. A finished run's outputs are found under the execution's shared folder, a build or check job with no measured time is sized before it is submitted, and an operation the scheduler never received is not a job.
+- science-log 1.5.1: `run-a-study` is a short, general guide that gives its reasons,
+  without case-shaped passages, a fixed entry recipe or workflow internals. Injections
+  that repeated the skill or the stop hook are removed and the prompt fragments are
+  merged. A conclusion's caveats also say what the method cannot detect by design. The
+  plugin is covered by the L0 literal lint (`docs/science-log-audit-2026-12.md`).
+- scientific-method 0.8.3: `experimental-design`'s control example is general, and each
+  number in an acceptance criterion needs a source.
+- factorio 0.7.4: the practice prompt points measurements to the science log through
+  `run-a-study` without restating its rules.
+
+## [0.12.0] - 2026-12-22
+
+### Added
+
+- paper-twin 1.0.0: reconstructs a scientific paper from its described method as a five-view marimo app (`Paper twin`, `Validation`, `Assumptions`, `Findings` and `Guide`) backed by the science log, and audits its mathematics, internal agreement, deposited data and reference list; requires `marimo`, `science-log`, `documents` and `literature`. `build-paper-twin` separates claims reading from method reading, declares checks before rebuilding, records unstated assumptions and fitted objectives, runs slow computations as background tasks, and supports standalone HTML-Wasm export. `audit-paper` runs four check-backed passes alongside a twin, alone on one paper, or across a set of papers via a workflow, shipping `generator_test.py`, `compare_references.py` and `annotate_pdf.py`.
+- `ct-volumes` (0.1.0): reconstructed CT volumes as files (image stacks, NRRD, HDF5).
+  `read-ct-volume` reads size, voxel size, bit depth, axis order and memory need from
+  headers, crops and downsamples with the factor recorded, and converts a label stack;
+  `segment-ct-volume` says what a segmentation delivers and which segmenter to use;
+  `pore-statistics` writes the pore table, summary and chart specs, with the numbers one
+  threshold step either side; `run-many-scans` keeps an accepted segmentation as a recipe
+  (`clio.ct-recipe.v1`, a Python threshold or a script for the Slicer engine) and applies
+  it to other scans. The label volume every step hands on is an NRRD of integer labels in
+  x, y, z order with spacing, origin and a `segments` field
+  (`read-ct-volume/scripts/label_volume.py`). `tests/make_block.py` generates a block with
+  seeded pores and a known mask.
+- `visuals` 1.3.0: `fe-mesh-view`, the finite-element mesh view. The exporter
+  (`fea_glb.py`) and the figure renderer (`render_view.py`) moved here from
+  `abaqus-visualization`. The exporter now reads a deck's load case (node and element
+  sets with `GENERATE`, `*SURFACE`, `*BOUNDARY`, `*CLOAD`, `*DLOAD`, `*DSLOAD`) and writes
+  a `SETUP` node field (0 free, 1 held, 2 loaded) with the materials, supports and loads
+  in the printed metadata; a cells export carries `X`, `Y` and `Z` cell fields (each
+  element's centre), so a cut is a threshold. `--stage` defaults to `baseline`. The skill
+  covers showing the load case before any solve and proposing a simple one.
+- `fea-methods` 0.7.0: `image-based-fe`, for a mesh built from a segmented image: element
+  size against voxel size, checking the mesh against the segmentation by volume and cavity
+  count, and what a mesher's surface tolerance can change. It names no program.
+- `slicer3d` (0.1.0): follows the 3D Slicer connector and requires `ct-volumes`.
+  `slicer-segmentation` covers the calls that exist in the engine behind the tab, which
+  desktop snippets do not apply, the absent effects and the memory a volume needs;
+  `segment-with-a-person` covers the loop from opening a scan to an accepted label volume
+  and its recipe. `slicer-segmentation` also covers an engine on another machine: the
+  service is started with relay's `serve`, its endpoint record is brought here with
+  `files` `download` and named as `engine` in `open_view`, and the scan stays where it is.
+  A folder of slice images does not load in this engine; `read-ct-volume` converts it.
+- `ftetwild` (0.1.0): `mesh-from-segmentation` meshes a label volume with fTetWild
+  (`pytetwild` 0.4.2) into a `.vtu` and a flat C3D4 `.inp`, and reports mesh volume against
+  the labels, cavities with each difference located, the lowest scaled Jacobian, element
+  count, time and peak memory. It fails only when an element has no positive volume.
+- `as-built` (0.1.0): a pack of `ct-volumes`, `slicer3d` and `ftetwild`.
+- `calculix` (0.1.0): CalculiX for small local checks on one machine, outside the
+  `as-built` pack. `calculix-small-check` estimates a deck from its node count and step
+  before solving and recommends `abaqus` through `slurm` when the estimate is large
+  (it never refuses), installs the solver from conda-forge with micromamba into the
+  user cache folder, runs it, and writes the stress field through the `fe-mesh-view`
+  exporter. `pull_deck.py` writes a one-material pull check around a flat mesh.
+- `ct-prepass` (0.1.0): a quick first look at a small CT volume in Python, outside the
+  `as-built` pack; requires `ct-volumes`. `ct-first-look` writes the histogram, a
+  one-segment label volume from Otsu's or a stated threshold, the connected components,
+  and the scan with its labels as one zipped Zarr store (`intensity` and `labels` on
+  z, y, x) for the slice view with a slider and a label overlay, downsampled to the
+  view's limits with the factor reported.
+
+### Changed
+
+- clio-relay 1.6.304: server: relay 2.0.9. Work on a site is a JARVIS package run; Compute's ChoicePicker and TextFields fit the kernel catalog; worker site-serve starts; Stop shows for clients before clio-schemas 0.9.12.
+- `abaqus` 0.7.0: requires `visuals`. `abaqus-visualization` keeps `odb_to_glb.py`, which
+  takes the exporter's path as `--exporter` instead of importing a copy beside it; the
+  copies of `fea_glb.py` and `render_view.py` in it are deleted. Its skills, prompt
+  fragment and the abaqus-topology catalog text point at `fe-mesh-view`.
+- Factorio 0.7.0: the agent also selects the `as-built` pack and `ndp`. They are in the
+  agent's plugin list and not in the `factorio` plugin's `requires`, because switching
+  off a required plugin removes the plugins that require it.
+- CI `plugin-tests` installs the packages the CT, meshing, mesh-view and small-solve
+  scripts use.
+- ct-volumes: new skill `pores-to-meshes`, captured by CLIO from a session on a titanium micro-CT scan (find interior pores in one job, the person says which are real, mesh a block around each) and promoted after review: its script runs as written, and a check against the scanning group's own segmentation set what the skill says about choosing the cut-off. `segment-ct-volume` gains "Small pores in a noisy scan" with `pore_candidates.py` (dark objects against bright ones of the same size, per cut-off, with a sheet of crops) and says what a threshold script alone cannot settle. `read-ct-volume` reports the scanner's text record beside the slices. The capability text states the chain in the person's words.
+- science-log: a `domain` fragment says a question answered by running something is a study, opened before the first run.
+- ftetwild 0.2.0: `mesh_from_segmentation.py --outside-step N` takes a part's outside surface from a grid N voxels coarser and keeps every closed cavity at voxel detail, so a whole scanned part with its pores is one model (at voxel detail everywhere a 930-million-voxel scan did not finish in six hours on forty cores). The script prints a line per stage on stderr, and its peak-memory reading works on 64-bit Windows.
+- science-log 1.3.0: a `stop` hook holds a turn that would end on a study in the wrong state (a conclusion with its question or an experiment undecided: held until `set_status`; work run after the last entry: held once), a reminder at the mid-turn check when no call wrote to the log, and `run-a-study` treats an assumption the result rests on as a hypothesis the person can contest. Needs the clio-agent that has `science_log.finish_state`.
+- science-log 1.4.0: adds `list_studies` to the plugin's declared native tools alongside the checks entry wiring.
+- clio-relay 1.6.298: use-relay and jarvis-package: work on a site runs as a JARVIS package, and a single script of the agent's own becomes one with `packages(op="new")` in one call. use-relay says what a command through `exec` or a hand-submitted job leaves out (no job card, no record of inputs, no declared outputs, nothing to rerun) and that `exec` is for looking and preparing under the login allowance. The tool list carries `packages` with `op` `add` or `new`. Needs the relay that has `packages(op="new")`, the refusal of bare runs and scheduler commands, and the login allowance (clio-relay branch `claude/admiring-archimedes-dmpilo`).
+- desktop-control 1.0.0: lets CLIO operate desktop applications on this computer, with no connector and no server; requires `delegation`. `drive-the-desktop` decides the route, who has the desktop, the hand-off of the driving to the driver's operator and what counts as done; `install-desktop-driver` finds or installs Cua Driver per user from its pinned release with the person's approval, offers the connector with the driver's path, and removes it; `raw-desktop-control` covers the driver's command line from code and the operating system's own accessibility API (UI Automation helper and traps for Windows, AT-SPI for Linux, the Accessibility API for macOS).
+- cua 1.0.0: follows the `cua` (Cua Driver) connector and requires `desktop-control`. Carries the driver's whole skill pack (`cua-driver`) unchanged from `trycua/cua` tag `cua-driver-rs-v0.76.3`, pinned in `pinned-skills.json`. Defines `cua-operator`, a subagent on the fleet's fast model that carries the driver's batching rules in its prompt; the conversation's agent hands it a bounded desktop task.
+
+- marimo 1.1.0: a notebook opens as an app as well as for pairing, in CLIO's own colors, fonts and light/dark mode (`use-marimo/scripts/clio_marimo_theme.py` reads `CLIO_THEME_FILE` into a scratch `XDG_CONFIG_HOME`, following Light/Dark switches live in place). `use-marimo` covers both from one server section (`marimo edit` or `marimo run --watch`, on `127.0.0.1` with the token file in either mode), opening the app in app presentation under the notebook's title, and having both open at once on two kernels so a change made through the pairing kernel shows in the app. New skill `build-marimo-app`: laying a notebook out as an app (controls with what they drive so both stay visible in the Browser tab, `mo.stat` summary cards with provenance captions, tabs, accordions and `hstack`/`vstack` grids), interactive exploration (linked brush/row selection with `mo.ui.altair_chart` and `mo.ui.table`, `mo.ui.dataframe` filtering, DuckDB `mo.sql` cells, `@mo.cache`, `mo.ui.form`/`run_button` and progress), reviewing from screenshots at the Browser tab's width, desktop width and phone width, showing slow work as a task that writes a result the notebook watches with `mo.watch.file` while keeping the last finished result visible, and exporting a folder to host or one file to send with `marimo export html-wasm`, checked from a local HTTP server before it is handed over. The `marimo.use` fragment says a notebook can also be opened as an app, and that an app can become a web page to host or send through `build-marimo-app`.
+- browser 1.1.0: `browser.open(url, label=..., presentation="app")` shows a page that is content for the person under its label, without the address row; `page.screenshot(width=390)` lays the page out at a given width for the shot. `use-the-browser` says both.
 - tests/static: `test_pinned_skill_copies_match_their_pin` checks every plugin that pins skills copied from another repository (`fork-skills.json` for kicad, `pinned-skills.json` for cua), replacing the kicad-only check. A pin may list the plugin's own files in the same folder under `own_files`; kicad has none and is checked as strictly as before.
 
 ## [0.11.1] - 2026-12-14

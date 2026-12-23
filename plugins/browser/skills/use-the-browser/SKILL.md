@@ -58,10 +58,17 @@ so a page survives a stopped script or a restarted kernel.
 
 ## Sharing the page
 
+- A page that is content for the person, such as an app a local server serves or a report
+  written for them, reads better without the browser's address row around it:
+  `await browser.open(url, label="What it is", presentation="app")` shows it under its
+  label with Reload, Comments and the … menu. A local HTML file opens this way by
+  default, and a web address opens as a website. A page that leaves the place it was
+  opened on, or whose address the person asks to see, shows the full row from then on.
 - When a result says `person_acted`, the person used the page since your last call, so
   what you saw before may have changed.
 - `await page.screenshot()` returns a PNG path in the scratch folder; `view_image` shows
-  it when the layout matters. The script prints the screenshot's `artifact://` link,
+  it when the layout matters; `await page.screenshot(width=390)` lays the page out at a
+  phone's width for the shot and puts it back. The script prints the screenshot's `artifact://` link,
   which shows the image in an answer.
 - Downloads land in the session's scratch folder; the call that triggered one lists it
   in `page.downloads`.

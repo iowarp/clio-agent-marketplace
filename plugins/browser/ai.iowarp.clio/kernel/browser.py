@@ -12,7 +12,10 @@
 
 ``browser.open(url)`` opens a page for this conversation, ``browser.pages()`` lists them and
 ``browser.page("p2")`` returns one by id, so a page opened in an earlier script, or by the
-person in the shared tab, is reachable after the kernel restarts. The person sees every page
+person in the shared tab, is reachable after the kernel restarts.
+``browser.open(url, label="Decay rates", presentation="app")`` shows a page that is content
+for the person (an app a local server serves, a report) under its label, without the
+browser's address row. The person sees every page
 live and can act on it too: when a result says ``page.person_acted``, read the page again
 before acting on it. A site this conversation has not loaded before is a question to the
 person; the call waits for the answer, and a refusal raises ``ToolError``.
@@ -170,7 +173,23 @@ class Locator:
     async def press(self, key: str) -> None:
         await self._act("press", key)
 
-    async def select_option(self, value: Any) -> None:
+    async def select_option(
+        self,
+        value: Any = None,
+        *,
+        label: str | list[str] | None = None,
+        index: int | list[int] | None = None,
+    ) -> None:
+        if label is not None or index is not None:
+            spec: dict[str, Any] = {}
+            if value is not None:
+                spec["value"] = value
+            if label is not None:
+                spec["label"] = label
+            if index is not None:
+                spec["index"] = index
+            await self._act("select", spec)
+            return
         await self._act("select", value)
 
     async def check(self, **options: Any) -> None:
@@ -426,9 +445,16 @@ class Page:
 
     aria_snapshot = snapshot
 
-    async def screenshot(self, *, full_page: bool = False) -> str:
-        """Write a PNG to the session's scratch folder and return its path."""
-        result = await self._run("browser_screenshot", full_page=full_page)
+    async def screenshot(self, *, full_page: bool = False, width: int | None = None) -> str:
+        """Write a PNG to the session's scratch folder and return its path.
+
+        ``width`` lays the page out that many pixels wide for the shot (a phone is about
+        390) and puts it back as the person has it.
+        """
+        args: dict = {"full_page": full_page}
+        if width is not None:
+            args["width"] = width
+        result = await self._run("browser_screenshot", **args)
         return _saved(result)
 
     async def evaluate(self, expression: str, arg: Any = None) -> Any:
@@ -466,9 +492,21 @@ class Browser:
     def __repr__(self) -> str:
         return "<browser: open(url), pages(), page(id); help(browser) explains>"
 
-    async def open(self, url: str | None = None, *, label: str = "") -> Page:
-        """Open a page, loading ``url`` when given."""
-        result = await _call("browser_open", **({"url": url} if url else {}), label=label)
+    async def open(
+        self, url: str | None = None, *, label: str = "", presentation: str | None = None
+    ) -> Page:
+        """Open a page, loading ``url`` when given.
+
+        ``presentation="app"`` shows the page as content the person reads and operates,
+        under ``label`` with no address row; ``"browser"`` shows it as a website. Left out,
+        a web address opens as a website and a local file as content.
+        """
+        args: dict = {"label": label}
+        if url:
+            args["url"] = url
+        if presentation:
+            args["presentation"] = presentation
+        result = await _call("browser_open", **args)
         page = Page(result["page"])
         page._update(result)
         for other in result.get("already_open") or []:

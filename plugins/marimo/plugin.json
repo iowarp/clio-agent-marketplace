@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "marimo",
-  "version": "1.0.2",
-  "description": "Pair with the person on a live marimo notebook: start its server, open it in the shared browser, and read and change the running notebook through marimo's own agent interface (marimo-pair).",
+  "version": "1.1.0",
+  "description": "Work on a live marimo notebook with the person: pair on its cells and code through marimo's own agent interface (marimo-pair), open the same notebook as an app with the code hidden, lay such an app out, and export it as a standalone page.",
   "author": {
     "name": "IoWarp Team"
   },
@@ -11,7 +11,8 @@
     "marimo",
     "notebook",
     "python",
-    "reactive"
+    "reactive",
+    "app"
   ],
   "extensions": {
     "ai.iowarp.clio": {

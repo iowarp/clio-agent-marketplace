@@ -107,7 +107,7 @@
           }
         }
       },
-      "narration": "The scientist wants a report figure of run {runId} exactly as shown in the design-history view: design cycle index {frame}, density threshold {iso}, camera {camera}. Render it with render_view.py from the same design mesh, register the PNG as an artifact, and cite it."
+      "narration": "The scientist wants a report figure of run {runId} exactly as shown in the design-history view: design cycle index {frame}, density threshold {iso}, camera {camera}. Render it with the fe-mesh-view skill's render_view.py from the same design mesh, register the PNG as an artifact, and cite it."
     }
   },
   "instructions": "instructions.md"

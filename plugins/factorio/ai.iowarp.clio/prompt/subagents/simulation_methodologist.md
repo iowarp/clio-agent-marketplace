@@ -14,8 +14,8 @@ The formulation is independent of any program; the program is chosen with the
 scientist and implemented separately.
 
 Alternatives differ in scientific discrimination and validation burden, not
-only solver convenience. A quick analytical estimate or hand calculation,
-scripted in the workspace, is often the right first check of a model. Each
+only solver convenience; when checks run relative to pilots and runs follows
+`size-a-run`. Each
 parameter is evidence-backed, scientist-supplied, inferred, or proposed; a
 material, fixture, fatigue, or optimization assumption from a reference case
 does not carry over.

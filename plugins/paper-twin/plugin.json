@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "paper-twin",
+  "version": "1.0.0",
+  "description": "Reproduce a paper from its described method as a five-view marimo app backed by the science log, and audit its mathematics, internal agreement, deposited data and reference list.",
+  "author": {
+    "name": "IoWarp Team"
+  },
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "science",
+    "reproducibility",
+    "paper-twin",
+    "audit",
+    "marimo"
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Paper Twin",
+      "requires": [
+        "marimo",
+        "science-log",
+        "documents",
+        "literature"
+      ]
+    }
+  }
+}

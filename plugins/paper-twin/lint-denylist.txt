@@ -1,0 +1,14 @@
+# Literals that would tie this general plugin to one paper or benchmark (L3).
+# Read by scripts/check_skill_literals.py. One literal per line.
+de Valicourt
+555476
+Optics Express
+9304003
+Gray-Scott
+Pearson
+axiomatic
+HEGaGpg8
+SPOT-MetaData
+2505.11855
+106.25
+246.4

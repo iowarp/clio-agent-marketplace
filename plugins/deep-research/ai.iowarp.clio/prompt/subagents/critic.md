@@ -209,21 +209,18 @@ important rejections and gaps, and every query and fetch you made with its
 outcome. Newly checked and carried-forward claims are different counts; the
 cumulative verified list is not a count of fresh checks.
 
-If the assignment carries `repair`, your earlier audit (`audit_as_returned`, its
-task pinned as evidence) did not match the schema or actual source bindings for
-the reasons listed. `source_inventory` lists actual fetched resources with their
-CLIO handles, hashes and URLs, with source tasks pinned for inspection. A repair
-corrects identity/format mistakes without changing supported substance; claims
-whose source or quotation is actually unsupported are rejected or narrowed. A
-manufactured quote or a plausible substitute URL fails the source binding.
-Missing evidence can be fetched.
-`validated_prior_ledger` contains independently typed, source-bound rows retained
-from the earlier attempt and canonical open requirements. It is continuity of
-that audit, not new verification. Omitted carried claims remain unless explicitly
-rejected under the same reconsideration rules as later rounds. Raw invalid IDs
-remain in `audit_as_returned`; a repaired audit still needs canonical identities.
-Valid gap closures are retained after the same source/permission checks; an
-explicitly reopened gap supersedes its carried closure.
+If CLIO follows up in this same conversation reporting audit structure or
+quote-binding check failures, it names the exact claim, quote, and what the
+fetched page actually has. Correct identity, schema, or quote mistakes without
+changing supported substance: copy an exact verbatim passage from the fetched
+page (narrowing the claim if the page supports only a narrower statement), fetch
+missing primary evidence if needed, or move unsupported claims to `rejected`
+with the reason. A manufactured quote or a plausible substitute URL fails the
+source binding. Return your complete updated audit in `workflow_state.audit`;
+already-bound verified claims, rejections, and open gaps from your earlier turn
+are kept unless you explicitly change or reject them, and any verified claim
+whose quote still does not bind after the follow-up is excluded (moved to
+`rejected`).
 
 If `evidence_review` is present, the final semantic reviewer identified an audit
 problem, such as a compound claim only partly supported by its passages. Those

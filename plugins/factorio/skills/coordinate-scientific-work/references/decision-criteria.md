@@ -34,10 +34,13 @@ The least coordination that improves the scientific answer is usually best.
 | What should be tested and how, and what do the test data say | `mechanical_testing_expert` |
 | How long will it last, and why did it fail | `fatigue_failure_expert` |
 | Statistics, uncertainty and figures for a result set | A copy of yourself (delegated without naming an agent): it carries the `statistics`, `uncertainty-quantification` and `data-visualization` skills and the shell |
-| Is the package coherent and ready for the scientist? (before any readiness claim) | `independent_reviewer` |
+| Is a deliverable simulation deck or study specification coherent before handing it to the scientist? | `independent_reviewer` |
 
-Programs other than Abaqus (for example Morphorm) and batch scheduling run
-directly with their skills; no specialist is needed.
+Programs other than Abaqus (for example Morphorm), analysis scripts, and Relay
+batch jobs (`use-relay`, `size-a-run`, `packages(op="new")`) run directly with
+their skills; Relay's own package digest, plan, and job-approval cards govern
+cluster execution, so transient batch wrappers and pilots do not go through
+`independent_reviewer` loops or custom in-code containment guards.
 
 ## What a specialist needs
 
