@@ -1,6 +1,6 @@
 """Barebone: the model alone, with nothing but its role."""
 
-from clio import Agent
+from clio import Agent, Conversation
 
 
 class BareboneAgent(Agent):
@@ -26,4 +26,4 @@ class BareboneAgent(Agent):
     )
     without = ["core", "memory", "guide", "builder"]
     # No science layer: a script that runs this agent starts its session in this mode.
-    conversation = "coding"
+    conversation = Conversation.coding
