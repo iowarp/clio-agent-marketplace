@@ -27,28 +27,21 @@
         "protocol": "acp",
         "title": "clio-coder",
         "description": "Autonomous coding agent powered by vercel-labs/fx over ACP with CLIO's vault-backed model proxy.",
-        "command": "fx",
+        "command": "clio-coder",
         "args": [
           "acp"
         ],
         "launcher": {
           "module": "clio_coder.launcher",
-          "attr": "FxCoderLauncher"
+          "attr": "CoderLauncher"
         },
         "model_proxy": true,
         "mcp_bridge": true,
-        "profile": "fx",
+        "profile": "clio-coder",
         "workspace_mode": "worktree",
         "surfaces": [
           "code"
         ],
-        "client_capabilities": {
-          "_meta": {
-            "fx": {
-              "configOptionUpdates": true
-            }
-          }
-        },
         "subagent": {
           "id": "coder",
           "title": "Coding Agent (clio-coder)",
