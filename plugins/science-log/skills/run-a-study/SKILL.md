@@ -74,6 +74,9 @@ Changing the criterion is different from correcting a reading. A new check that
 A record of only the runs that worked overstates the result. Each run, including
 a pilot or a failure, gets its own observation. When there's no verdict yet, the
 observation can describe what came back without a `check` link or `outcome`.
+Linking a run to its experiment as you start it (`link` experiment `ran` its
+`call:` reference) is what shows the experiment running until the run ends; other
+calls, such as reading inputs or a submit that sent no job, aren't its runs.
 
 - `from_calls` cites the calls behind it (every tool result carries its `call:`
   reference).
