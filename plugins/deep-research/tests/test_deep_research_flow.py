@@ -1381,7 +1381,7 @@ def test_controlled_end_to_end_search_fallback_excludes_covered_engine_diagnosti
     assert any(
         event.get("event") == "claims_gated"
         and event.get("bound") == 1
-        and event.get("unchecked") == 0
+        and event.get("unchecked") == {}
         for event in ctx.events
     )
     assert result["verified"] == [c1]
