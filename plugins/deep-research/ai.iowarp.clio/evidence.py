@@ -572,7 +572,8 @@ _ARXIV = re.compile(r"arxiv\.org/(?:abs|html|pdf)/(\d{4}\.\d{4,5})", re.IGNORECA
 
 
 def _paper_keys(work: Mapping[str, Any]) -> list[str]:
-    ids = work.get("ids") if isinstance(work.get("ids"), Mapping) else {}
+    raw_ids = work.get("ids")
+    ids = raw_ids if isinstance(raw_ids, Mapping) else {}
     keys = []
     if ids.get("doi"):
         keys.append("doi:" + str(ids["doi"]).lower())
@@ -693,7 +694,7 @@ def render_report(
             for evidence in known[claim_id].evidence if claim_id in known else []:
                 citations.setdefault(evidence.source_url, evidence.source_title or "Source")
         text = block.text.replace("\r\n", "\n").strip("\n")
-        if missing:
+        if missing and unknown is not None:
             # Rendered on request only (``unknown`` collects them): the text stays,
             # and says it rests on a claim that is not verified.
             unknown += [claim_id for claim_id in missing if claim_id not in unknown]
