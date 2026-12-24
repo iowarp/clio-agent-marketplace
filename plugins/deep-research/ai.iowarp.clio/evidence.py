@@ -244,7 +244,7 @@ def source_records(
             "auditor_handle": owner["assignment_id"],
             "result_reference": reference,
             "source_url": url,
-            "requested_url": str(body.get("target") or url),
+            "requested_url": str(body.get("requested_url") or body.get("target") or url),
             "source_title": str(body.get("title") or ""),
             "http_status": status,
             "retrieved_at": task.get("terminal_at"),

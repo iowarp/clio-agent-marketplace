@@ -1393,3 +1393,73 @@ def test_controlled_end_to_end_search_fallback_excludes_covered_engine_diagnosti
     assert covered_gap["question"] not in result["answer"]
     assert real_gap["question"] in result["answer"]
     assert result["report_reviews"][-1]["status"] == "accepted_by_reviewer"
+
+
+def test_redirected_web_fetch_binds_claims_cited_by_requested_url() -> None:
+    """Live clio-agent web_fetch reports redirects via ``requested_url`` + ``url``."""
+
+    evidence_mod = import_plugin_module(PLUGIN, "evidence.py")
+    quote_gate_mod = import_plugin_module(PLUGIN, "quote_gate.py")
+
+    requested = "https://doi.org/10.1088/1742-6596/1620/1/012004"
+    final = "https://iopscience.iop.org/article/10.1088/1742-6596/1620/1/012004"
+    quote = "Voyager 1 crossed the heliopause into interstellar space."
+    row = {
+        "task": {
+            "handle": "fetch_redirect_1",
+            "kind": "MCP",
+            "status": "completed",
+            "tool": "fetch",
+            "backend": {"server": "web"},
+            "owner": {"assignment_id": "task_1"},
+            "terminal_at": "2026-12-24T15:49:00Z",
+        },
+        "result_reference": {
+            "session_id": "redirect-test",
+            "scope": "tool",
+            "content_id": "fetch_redirect_1",
+            "sha256": hashlib.sha256(quote.encode()).hexdigest(),
+        },
+        "value": {
+            "ok": True,
+            "status": 200,
+            "url": final,
+            "requested_url": requested,
+            "title": "Reconnection at the Heliopause",
+            "content": quote,
+        },
+    }
+
+    records = evidence_mod.source_records([row], {"task_1"})
+    assert records["fetch_redirect_1"]["source_url"] == final
+    assert records["fetch_redirect_1"]["requested_url"] == requested
+
+    gated = quote_gate_mod.gate_claims(
+        [
+            {
+                "text": "Voyager 1 crossed the heliopause.",
+                "kind": "FACT",
+                "url": requested,
+                "quote": quote,
+            }
+        ],
+        records,
+    )
+    assert len(gated["bound"]) == 1
+    assert gated["unchecked"] == []
+
+    verified = flow_module.VerifiedClaim.model_validate(
+        {
+            "claim": "Voyager 1 crossed the heliopause.",
+            "evidence": [
+                {
+                    "task_handle": "fetch_redirect_1",
+                    "source_url": requested,
+                    "source_title": "Reconnection at the Heliopause",
+                    "quote": quote,
+                    "supports": "States Voyager 1 crossed the heliopause.",
+                }
+            ],
+        }
+    )
+    assert evidence_mod.diagnose_claims([verified], records) == []
