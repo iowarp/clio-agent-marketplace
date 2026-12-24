@@ -12,7 +12,7 @@ permissions:
 env:
   # The clio-agent the marketplace is proved against: develop, unless the PR's branch
   # also exists in clio-agent (a change made in both). Then that paired branch is used.
-  CLIO_AGENT_REF: develop
+  CLIO_AGENT_REF: jaimecernuda-sdk-and-code-integration
 
 jobs:
   static:
@@ -114,3 +114,9 @@ jobs:
             --with "pytetwild==0.4.2" \
             --with pytest \
             pytest plugins/*/tests -q
+      - name: deep-research verbose flow tests
+        run: |
+          uv run --python 3.14 --prerelease=allow \
+            --with "clio-agent @ git+https://github.com/iowarp/clio-agent@${{ env.CLIO_AGENT_REF }}" \
+            --with pytest \
+            pytest plugins/deep-research/tests -v
