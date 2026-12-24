@@ -14,7 +14,6 @@ class ClioCoder(AcpExternalAgent):
     args = ("acp",)
     launcher = {"module": "clio_coder.launcher", "attr": "CoderLauncher"}
     profile = "clio-coder"
-    model_proxy = True
     mcp_bridge = True
     workspace_mode = "worktree"
     surfaces = ("code",)

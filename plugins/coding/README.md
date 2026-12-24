@@ -5,11 +5,15 @@ Open **Code** on a Git repository to work directly with the installed
 needed. [ClioCoder](ai.iowarp.clio/peers/clio_coder.py) is the only peer that
 claims this view. If it is unavailable, Code does not switch to another peer.
 
+Sign in once in CLIO. Its first-party coding engine, `clio-coder`, uses that
+vault sign-in to call the session's selected provider directly, without a
+loopback model proxy. This requires the matching CLIO runtime and installed
+engine. Other ACP plugins do not gain access to the sign-in.
+
 The trusted plugin loads `clio_coder.launcher:CoderLauncher` on demand. It checks
 the installed executable and platform prerequisites; a separate `fx` binary is
-not a substitute. CLIO supplies its loopback model proxy and MCP bridge rather
-than handing provider credentials to the process. The peer's ACP configuration
-options appear in External Agent Settings.
+not a substitute. CLIO still provides the MCP bridge and handles approval
+requests. The peer's ACP configuration options appear in External Agent Settings.
 
 For delegation, add `coding` to a parent that has `delegation`. When `coder`
 is available, use the existing `spawn_agent_task` tool with `agent="coder"`.

@@ -44,9 +44,10 @@ def test_peer_install_trust_coexistence_and_removal(
     assert coder.subagent_id == "coder" and claude.subagent_id == "claude-code"
     assert coder.surfaces == ("code",) and not claude.surfaces
     assert coder.workspace_mode == claude.workspace_mode == "worktree"
-    assert coder.model_proxy and coder.mcp_bridge
+    assert not coder.model_proxy and coder.mcp_bridge
     assert not claude.model_proxy and not claude.mcp_bridge
     assert manager.get_agent("clio-coder").declaration == coder
+    assert manager.find_subagent_declaration("coder") == coder
 
     store.uninstall(removed)
     assert manager.get_declaration(remaining) == found[remaining]
