@@ -330,27 +330,50 @@ def merge_shards(shards: list[Audit], prior: Audit | None) -> Audit:
     return merged
 
 
-def ledger_scope(audit: Audit, claim_ids: set[str]) -> Audit:
-    """The part of the ledger a review disputes: those verified claims and their sources.
+def ledger_scope(
+    audit: Audit,
+    claim_ids: set[str],
+    gap_ids: set[str] | None = None,
+) -> Audit:
+    """The part of the ledger a review disputes: those verified claims, sources and gaps.
 
     The final evidence review re-checks named claims; sending the critic the whole
     ledger (2026-11-14: 245K characters for one disputed claim) is what made a
-    single critic slow. Gaps and rejections stay with the full ledger.
+    single critic slow. Gaps and rejections stay with the full ledger unless
+    specific ``gap_ids`` are also disputed.
     """
-    scope = Audit(verified=[claim for claim in audit.verified if claim.claim_id in claim_ids])
+    scope = Audit(
+        verified=[claim for claim in audit.verified if claim.claim_id in claim_ids],
+        gaps=[gap for gap in audit.gaps if gap.gap_id in gap_ids] if gap_ids else [],
+    )
     handles = {edge.task_handle for claim in scope.verified for edge in claim.evidence}
     scope._sources = {handle: audit._sources[handle] for handle in handles if handle in audit._sources}
     scope._papers = dict(audit._papers)
     return scope
 
 
-def with_scope(full: Audit, claim_ids: set[str], reviewed: Audit) -> Audit:
-    """The full ledger with its disputed claims replaced by the review's audit of them.
+def with_scope(
+    full: Audit,
+    claim_ids: set[str],
+    reviewed: Audit,
+    gap_ids: set[str] | None = None,
+) -> Audit:
+    """The full ledger with its disputed claims and gaps replaced by the review's audit.
 
     The review's verified claims replace the disputed ones (a claim it narrowed is
     a new proposition; one it carried stays); its rejections join the ledger's.
-    Everything the review was not asked about is unchanged.
+    Any disputed gap the review explicitly resolved is removed; untouched claims
+    and gaps stay as they were.
     """
+    closed = {row.gap_id for row in reviewed.resolved_gaps}
+    if gap_ids is not None:
+        closed &= gap_ids
+    gaps = [gap for gap in full.gaps if gap.gap_id not in closed]
+    known_gaps = {gap.gap_id for gap in gaps}
+    for gap in reviewed.gaps:
+        if gap.gap_id not in closed and gap.gap_id not in known_gaps:
+            gaps.append(gap)
+            known_gaps.add(gap.gap_id)
     merged = Audit(
         verified=merge_claims(
             [claim for claim in full.verified if claim.claim_id not in claim_ids]
@@ -359,7 +382,7 @@ def with_scope(full: Audit, claim_ids: set[str], reviewed: Audit) -> Audit:
         rejected=list(
             {(row.claim, row.source_url): row for row in [*full.rejected, *reviewed.rejected]}.values()
         ),
-        gaps=list(full.gaps),
+        gaps=gaps,
         resolved_gaps=list(reviewed.resolved_gaps),
     )
     merged._sources = {**full._sources, **reviewed._sources}

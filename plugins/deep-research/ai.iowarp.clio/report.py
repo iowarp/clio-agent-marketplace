@@ -386,6 +386,7 @@ class ReportSynthesis:
                     "outside": outside,
                     "operational_evidence": operational_evidence,
                 }
+            next_feedback = list(issues)
             if any(issue["owner"] == "audit" for issue in issues):
                 if not critics:
                     raise FlowStall(
@@ -394,13 +395,30 @@ class ReportSynthesis:
                         step="report",
                         observed={"draft": report, "reviews": reviews},
                     )
-                # Only the disputed claims and their pinned sources go to the critic;
-                # its audit of them replaces them in the ledger.
+                # Only the disputed claims and/or disputed gaps go to the critic when
+                # every audit issue names a known ID; otherwise send the full ledger.
                 disputed = [issue for issue in issues if issue["owner"] == "audit"]
-                named = {cid for issue in disputed for cid in issue.get("claim_ids") or []}
-                named &= {claim.claim_id for claim in audit.verified}
-                scope = ledger_scope(audit, named) if named else audit
+                verified_ids = {claim.claim_id for claim in audit.verified}
+                gap_ids = {gap.gap_id for gap in audit.gaps}
+                named = {
+                    cid for issue in disputed for cid in issue.get("claim_ids") or []
+                } & verified_ids
+                named_gaps = {
+                    gid for issue in disputed for gid in issue.get("gap_ids") or []
+                } & gap_ids
+                scoped = bool(named or named_gaps) and all(
+                    bool(
+                        (set(issue.get("claim_ids") or []) & verified_ids)
+                        or (set(issue.get("gap_ids") or []) & gap_ids)
+                    )
+                    for issue in disputed
+                )
+                scoped_claims = named if named else verified_ids
+                scope = (
+                    ledger_scope(audit, scoped_claims, named_gaps) if scoped else audit
+                )
                 before = {claim.claim_id for claim in audit.verified}
+                before_gaps = {gap.gap_id: gap for gap in audit.gaps}
                 reviewed, critic = await self.flow._verify(
                     self.ctx,
                     question,
@@ -410,13 +428,21 @@ class ReportSynthesis:
                     rounds,
                     evidence_review=disputed,
                 )
-                audit = with_scope(audit, named, reviewed) if named else reviewed
+                audit = (
+                    with_scope(audit, named, reviewed, named_gaps)
+                    if scoped
+                    else reviewed
+                )
                 critics.append(critic)
                 cited = {cid for row in blocks for cid in row.get("claim_ids") or []}
                 withdrawn = sorted((before - {c.claim_id for c in audit.verified}) & cited)
+                closed_gaps = [
+                    before_gaps[gid]
+                    for gid in sorted(set(before_gaps) - {gap.gap_id for gap in audit.gaps})
+                ]
                 # The writer's next draft starts from this one: name what it may no
-                # longer cite, so it does not keep a withdrawn claim's ID.
-                issues += [
+                # longer cite, and any gap closed by the evidence review.
+                next_feedback += [
                     ReviewIssue(
                         owner="report",
                         excerpt=claim_id,
@@ -426,9 +452,20 @@ class ReportSynthesis:
                     ).model_dump()
                     for claim_id in withdrawn
                 ]
+                next_feedback += [
+                    ReviewIssue(
+                        owner="report",
+                        excerpt=gap.question,
+                        reason="The evidence review closed this gap; remove any caveat that "
+                        "rested only on it while keeping verified findings and remaining "
+                        "genuine gaps.",
+                        gap_ids=[gap.gap_id],
+                    ).model_dump()
+                    for gap in closed_gaps
+                ]
                 resolutions += [
                     {"round": rounds, **row.model_dump()} for row in audit.resolved_gaps
                 ]
                 operational_evidence = await self.ctx.permission_receipts(refresh=True)
-            feedback = issues
+            feedback = next_feedback
         raise RuntimeError("Synthesis must return an accepted review or raise a typed stall")

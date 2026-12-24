@@ -68,7 +68,13 @@ class Coordinate(dspy.Signature):
 
     Finally, list in open_questions the material questions the evidence leaves
     open that no follow-up of yours will research, typed with their closure kind,
-    so the report states its limits.
+    so the report states its limits. Keep covered search-engine or search-source
+    failures (rate limits, CAPTCHAs, timeouts, unresponsive engines or rotation
+    where another engine or source returned adequate results) and covered fallback
+    retrieval attempts internal: do not copy them into across, follow_ups or
+    open_questions. Include search or retrieval degradation only when it leaves a
+    material evidence gap, materially reduces source diversity relevant to a
+    conclusion, or caused the aggregate search to fail.
     """
 
     question: str = dspy.InputField()

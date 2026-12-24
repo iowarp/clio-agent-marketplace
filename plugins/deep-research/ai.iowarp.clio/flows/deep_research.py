@@ -174,9 +174,18 @@ class WriteReport(dspy.Signature):
     clearly in the prose as well as the map. Every independently checkable clause
     needs its own supporting claim; do not merge facts while losing a document.
 
-    Where an unresolved gap limits a finding, say so at that finding. The flow
-    appends the unresolved questions and the rejected claims after your report, so
-    do not list them again. Do not cite a search page or an unverified source.
+    Where an unresolved gap limits a finding, say so at that finding. Keep covered
+    search-engine or search-source diagnostics internal: when an aggregate search
+    returned adequate results through another engine or source, individual
+    engine/source failures (rate limits, CAPTCHAs, timeouts, unresponsive engines
+    or source rotation) and covered fallback retrieval attempts are execution
+    metadata, not findings, executive caveats or source-audit notes. Mention search
+    degradation or retrieval failure only when it leaves a material evidence gap,
+    materially reduces source diversity relevant to a conclusion, or causes the
+    aggregate search to fail; never omit or downplay genuine unresolved evidence
+    gaps. The flow appends the unresolved questions and the rejected claims after
+    your report, so do not list them again. Do not cite a search page or an
+    unverified source.
 
     The report is where the verified evidence reaches the person: each part of the
     question that verified claims answer gets its findings, with those claims. When

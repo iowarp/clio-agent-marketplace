@@ -93,7 +93,8 @@ landing-page URL. A search snippet or inaccessible PDF is not a paper you read.
 ## The evidence packet
 
 Findings go in `workflow_state.packet.claims`, a list with one object per
-atomic finding:
+atomic finding about the direction (never search-engine or tool execution
+diagnostics):
 
 - `text`: the finding, stated on its own;
 - `kind`: `FACT` (the source says it) or `INFERENCE` (you conclude it);
@@ -125,11 +126,14 @@ empty one is omitted, and the findings themselves are already in `claims`.
 Model memory is not a citation, and an unfetched candidate is not a claim.
 Exact quotation matters where wording matters; elsewhere a faithful paraphrase
 reads better. A search is successful when it returned adequate relevant results.
-A search's `notes` (another source answered, a filter CLIO applied itself) are
-already preserved in the tool record; they matter in the answer only when they
+A search's `notes` and per-engine or per-source diagnostics (rate limits,
+CAPTCHAs, timeouts, unresponsive engines, another source answering, a filter
+CLIO applied itself) and covered fallback retrieval attempts are already
+preserved in the tool record; they matter in the answer only when they
 materially narrow the evidence, exclude a needed source family or perspective,
-make coverage unreliable, or made the whole search fail. Material negative
-results let the report state real limitations honestly.
+reduce source diversity relevant to a conclusion, make coverage unreliable, or
+made the whole search fail. Material negative results let the report state real
+limitations honestly.
 
 ## Task contract
 
