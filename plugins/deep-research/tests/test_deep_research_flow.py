@@ -1123,3 +1123,273 @@ def test_unscoped_audit_gap_issue_falls_back_to_full_ledger_scope() -> None:
     assert [g["gap_id"] for g in result["gaps_unresolved"]] == [real_gap["gap_id"]]
     assert covered_gap["question"] not in result["answer"]
     assert real_gap["question"] in result["answer"]
+
+
+def test_gap_only_review_cannot_reject_or_silently_change_undisputed_claim() -> None:
+    c1, c2, c3 = claim(1), claim(2), claim(3)
+    mutated_c2 = json.loads(json.dumps(c2))
+    mutated_c2["evidence"][0]["supports"] = "silently altered support text"
+    covered_gap = gap(
+        "Primary search engine hit rate limit before fallback answered",
+        closure_kind="design_limit",
+        required_tools=[],
+    )
+    real_gap = gap("Longitudinal 2026 replication measurements remain unpublished")
+
+    def script(target: str, payload: Any) -> dict[str, Any]:
+        if target == "researcher":
+            return {"answer": "packet"}
+        if target == "critic":
+            if payload.get("evidence_review"):
+                return {
+                    "answer": "closed covered gap and unexpectedly touched undisputed claims",
+                    "workflow_state": {
+                        "audit": {
+                            "verified": [mutated_c2, c3],
+                            "rejected": [
+                                {
+                                    "claim": c1["claim"],
+                                    "reason": "Unexpected rejection during gap-only review.",
+                                    "source_url": c1["evidence"][0]["source_url"],
+                                },
+                                {
+                                    "claim": "Paraphrased undisputed claim 1",
+                                    "reason": "Unrequested rejection during gap-only review.",
+                                    "source_url": c1["evidence"][0]["source_url"],
+                                },
+                            ],
+                            "gaps": [],
+                            "resolved_gaps": [
+                                {
+                                    "gap_id": covered_gap["gap_id"],
+                                    "basis": "scope_correction",
+                                    "reason": "Covered search diagnostic is internal metadata.",
+                                    "source_urls": [],
+                                    "receipt_ids": [],
+                                }
+                            ],
+                        }
+                    },
+                }
+            return audit([c1, c2], gaps=[covered_gap, real_gap])
+        raise AssertionError(f"unexpected target {target}")
+
+    reviewer = Reviewer(
+        [
+            [
+                {
+                    "owner": "audit",
+                    "excerpt": covered_gap["question"],
+                    "reason": "Covered search diagnostic is internal execution metadata.",
+                    "claim_ids": [],
+                    "gap_ids": [covered_gap["gap_id"]],
+                }
+            ],
+            [],
+        ]
+    )
+    ctx = ScriptedCtx(script)
+    result = run(make_flow(Planner(["Topic coverage"]), reviewer=reviewer, max_rounds=0), ctx)
+
+    assert result["verified"] == [c1, c2]
+    assert result["rejected"] == []
+    assert [g["gap_id"] for g in result["gaps_unresolved"]] == [real_gap["gap_id"]]
+    assert covered_gap["question"] not in result["answer"]
+    assert real_gap["question"] in result["answer"]
+    assert "## Unverified claims" not in result["answer"]
+
+
+def test_gap_only_review_preserves_new_evidence_for_genuine_gap_resolution() -> None:
+    c1, c2, c3 = claim(1), claim(2), claim(3)
+    real_gap = gap("Official 2026 benchmark table has not been verified yet")
+
+    def script(target: str, payload: Any) -> dict[str, Any]:
+        if target == "researcher":
+            return {"answer": "packet"}
+        if target == "critic":
+            if payload.get("evidence_review"):
+                return {
+                    "answer": "resolved genuine gap with new evidence while attempting extra edits",
+                    "workflow_state": {
+                        "audit": {
+                            "verified": [c2, c3],
+                            "rejected": [
+                                {
+                                    "claim": c1["claim"],
+                                    "reason": "Unexpected rejection during gap-only review.",
+                                    "source_url": c1["evidence"][0]["source_url"],
+                                }
+                            ],
+                            "gaps": [],
+                            "resolved_gaps": [
+                                {
+                                    "gap_id": real_gap["gap_id"],
+                                    "basis": "new_evidence",
+                                    "reason": "Verified from newly fetched 2026 source.",
+                                    "source_urls": [c2["evidence"][0]["source_url"]],
+                                    "receipt_ids": [],
+                                }
+                            ],
+                        }
+                    },
+                }
+            return audit([c1], gaps=[real_gap])
+        raise AssertionError(f"unexpected target {target}")
+
+    reviewer = Reviewer(
+        [
+            [
+                {
+                    "owner": "audit",
+                    "excerpt": real_gap["question"],
+                    "reason": "Verify whether the official 2026 table is now available.",
+                    "claim_ids": [],
+                    "gap_ids": [real_gap["gap_id"]],
+                }
+            ],
+            [],
+        ]
+    )
+    ctx = ScriptedCtx(script)
+    result = run(make_flow(Planner(["Topic coverage"]), reviewer=reviewer, max_rounds=0), ctx)
+
+    assert result["verified"] == [c1, c2]
+    assert result["rejected"] == []
+    assert result["gaps_unresolved"] == []
+    assert any(
+        row["gap_id"] == real_gap["gap_id"]
+        and row["basis"] == "new_evidence"
+        and row["source_urls"] == [c2["evidence"][0]["source_url"]]
+        for row in result["gap_resolutions"]
+    )
+    assert c1["evidence"][0]["source_url"] in result["answer"]
+    assert c2["evidence"][0]["source_url"] in result["answer"]
+    assert real_gap["question"] not in result["answer"]
+
+
+def test_controlled_end_to_end_search_fallback_excludes_covered_engine_diagnostic() -> None:
+    """Controlled synthetic search-fallback flow (distinct from live external web search)."""
+
+    c1 = claim(1)
+    covered_gap = gap(
+        "Engine A returned HTTP 429 rate limit and CAPTCHA before fallback Engine B answered",
+        closure_kind="design_limit",
+        required_tools=[],
+    )
+    real_gap = gap("Independent 2026 audit table remains unpublished")
+    diagnostic_prose = "Note: Engine A returned HTTP 429 rate limit and CAPTCHA during search."
+    critic_packets: list[dict[str, Any]] = []
+
+    class SearchFallbackCtx(ScriptedCtx):
+        async def tool_results(self, handle: str) -> list[dict[str, Any]]:
+            if handle == "task_1":
+                return [
+                    {
+                        "task": {
+                            "handle": "search_1",
+                            "kind": "MCP",
+                            "status": "completed",
+                            "tool": "search",
+                            "backend": {"server": "web"},
+                            "owner": {"assignment_id": handle},
+                            "terminal_at": "2026-01-01T00:00:00Z",
+                        },
+                        "value": {
+                            "ok": True,
+                            "engine_errors": [
+                                {
+                                    "engine": "engine_a",
+                                    "status": 429,
+                                    "error": "rate limit and CAPTCHA challenge",
+                                }
+                            ],
+                            "results": [
+                                {
+                                    "engine": "engine_b",
+                                    "url": "https://example.org/1",
+                                    "title": "Source 1",
+                                    "snippet": "passage 1",
+                                }
+                            ],
+                        },
+                    },
+                    source_fixture(1, handle),
+                ]
+            return []
+
+    def script(target: str, payload: Any) -> dict[str, Any]:
+        if target == "researcher":
+            return {
+                "answer": "Engine A returned 429; fallback Engine B returned Source 1.",
+                "workflow_state": {"packet": {"claims": [finding()]}},
+            }
+        if target == "critic":
+            if payload.get("evidence_review"):
+                return {
+                    "answer": "closed covered fallback diagnostic",
+                    "workflow_state": {
+                        "audit": {
+                            "verified": payload["earlier_audit"]["verified"],
+                            "rejected": [],
+                            "gaps": [],
+                            "resolved_gaps": [
+                                {
+                                    "gap_id": covered_gap["gap_id"],
+                                    "basis": "scope_correction",
+                                    "reason": "Covered search fallback returned adequate bound sources.",
+                                    "source_urls": [],
+                                    "receipt_ids": [],
+                                }
+                            ],
+                        }
+                    },
+                }
+            critic_packets.append(payload["packets"][0])
+            return audit([c1], gaps=[covered_gap, real_gap])
+        raise AssertionError(f"unexpected target {target}")
+
+    reviewer = Reviewer(
+        [
+            [
+                {
+                    "owner": "report",
+                    "excerpt": diagnostic_prose,
+                    "reason": "Covered per-engine search diagnostics are internal metadata.",
+                    "claim_ids": [],
+                    "gap_ids": [],
+                },
+                {
+                    "owner": "audit",
+                    "excerpt": covered_gap["question"],
+                    "reason": "Covered search fallback failure is not an open evidence gap.",
+                    "claim_ids": [],
+                    "gap_ids": [covered_gap["gap_id"]],
+                },
+            ],
+            [],
+        ]
+    )
+    writer = Writer(extra=diagnostic_prose, repairable=True)
+    ctx = SearchFallbackCtx(script)
+    result = run(
+        make_flow(Planner(["Topic coverage"]), writer=writer, reviewer=reviewer, max_rounds=0),
+        ctx,
+    )
+
+    assert len(critic_packets) == 1
+    assert [row["fetch"] for row in critic_packets[0]["claims"]] == ["fetch_1"]
+    assert any(
+        event.get("event") == "claims_gated"
+        and event.get("bound") == 1
+        and event.get("unchecked") == 0
+        for event in ctx.events
+    )
+    assert result["verified"] == [c1]
+    assert result["rejected"] == []
+    assert [g["gap_id"] for g in result["gaps_unresolved"]] == [real_gap["gap_id"]]
+    assert c1["evidence"][0]["source_url"] in result["answer"]
+    assert "rate limit" not in result["answer"].lower()
+    assert "captcha" not in result["answer"].lower()
+    assert covered_gap["question"] not in result["answer"]
+    assert real_gap["question"] in result["answer"]
+    assert result["report_reviews"][-1]["status"] == "accepted_by_reviewer"

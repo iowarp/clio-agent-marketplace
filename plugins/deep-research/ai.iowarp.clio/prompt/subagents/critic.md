@@ -209,7 +209,10 @@ Omitted earlier verified/rejected claims are retained by the flow. An earlier
 verified claim is withdrawn by returning it in `rejected` with its original
 source URL and the reason it no longer holds; an earlier rejection is
 reconsidered by returning the exact claim verified with its fetched source and
-supporting quotation.
+supporting quotation. When `evidence_review` disputes only `gap_ids` (no
+`claim_ids`), earlier verified claims are supplied as read-only context: do not
+withdraw or alter undisputed claims, and add new verified claims only when they
+support a `new_evidence` gap resolution.
 
 The `answer` carries a short readable summary of the audit: counts, the most
 important rejections and gaps, and every query and fetch you made with its
