@@ -79,6 +79,10 @@ MCP_CONFIGS = sorted(ROOT.glob("plugins/*/mcp.json")) + sorted(
 )
 TOOL_MANIFESTS = sorted(PLUGINS.glob("*/tools.json"))
 SHIPPED = {p.parent.name for p in PLUGINS.glob("*/plugin.json")}
+MARKETPLACE = _json(ROOT / CLIO / "marketplace.json")["name"]
+PLUGIN_NAMES = (
+    SHIPPED | {f"{MARKETPLACE}/{name}" for name in SHIPPED} | {"core", "orchestration"}
+)
 
 
 def _frontmatter(path: Path) -> dict[str, str]:
@@ -113,7 +117,7 @@ def test_plugin_manifest(path: Path) -> None:
     assert set(ext) <= EXTENSION_FIELDS, set(ext) - EXTENSION_FIELDS
     if path.is_relative_to(PLUGINS):
         for ref in [*ext.get("requires", []), *ext.get("members", [])]:
-            assert ref.split("@", 1)[0] in SHIPPED | {"core", "orchestration"}, ref
+            assert ref.split("@", 1)[0] in PLUGIN_NAMES, ref
     if ext.get("kind") == "pack":
         assert ext.get("members")
         assert not (path.parent / "skills").exists()

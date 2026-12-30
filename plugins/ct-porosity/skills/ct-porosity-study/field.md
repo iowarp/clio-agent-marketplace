@@ -1,0 +1,6 @@
+# Two field assignments after native masks
+Pass both frozen criteria, variant roster, read-only source, coordinates, support, air seeds, contact flags, components and masks, permitted resources and unique destination. Return evidence paths, status, exceptions, measures and criterion outcomes without tuning or deleting calls.
+- Boundaries → boundaries/: independently reconstruct exterior paths, cuts and 3D clearance. Check guards, connectivity, valid-zero sensitivity and component clipping. For otherwise eligible censored space C outside D compare N/(D+C) and (N+C)/(D+C) against nominal per plan, not physical bounds.
+- Candidate review → candidates/: inspect original orthogonal sections with labelled contours for approved sample plus changed, rejected and boundary cases. Check continuity, local shell contrast, rings, streaks and ambiguous links. Report coverage and results excluding flagged and unreviewed contributions from N with unchanged D. Compare normalized counts, intensity, noise and clipping by depth, radius and surface distance. Record unresolved indications; darkness alone is not independent truth.
+
+Run separately by delegation or approved equivalent isolated local checks. Keep distinct outputs and collect both results, even on failure.
