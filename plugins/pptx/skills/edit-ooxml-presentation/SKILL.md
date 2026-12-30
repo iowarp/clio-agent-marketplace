@@ -10,7 +10,7 @@ description: Use to create or revise .pptx decks, or review selected slides and 
 - `python-pptx` handles new decks and the edits it supports. Targeted slide XML edits keep an existing sophisticated deck's unsupported features, which a library save can drop.
 - Theme-based formatting, placeholder bindings, crop/fill settings, alt text, notes, and relationship IDs are part of the deck. Editable charts or diagrams flattened into images are no longer editable.
 - A package comparison that allows only the affected slide/comment/media parts shows any other drift.
-- A LibreOffice render shows changed slides and representative title/content/closing slides: text overflow, cropping, z-order, font substitution, contrast, and speaker notes.
+- A render (`prepare_document`, `action="render"`) shows changed slides and representative title/content/closing slides: text overflow, cropping, z-order and contrast. Its `replaced_fonts`, `omitted` and `missing_characters` name the fonts it substituted and what of the deck it could not draw. Speaker notes are not on its pages.
 - The real `.pptx` is canonical. PDF previews are derived and may not show animations or transitions.
 
 [presentation-ooxml.md](references/presentation-ooxml.md) covers PresentationML for direct package editing.
