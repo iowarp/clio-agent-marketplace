@@ -1,0 +1,17 @@
+{
+  "name": "ct-porosity",
+  "version": "0.1.1",
+  "description": "Private candidate for evidence-checked internal CT porosity studies and fraction audits.",
+  "author": {
+    "name": "CLIO"
+  },
+  "extensions": {
+    "ai.iowarp.clio": {
+      "requires": [
+        "clio/workspace",
+        "clio/delegation"
+      ]
+    }
+  },
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+}
