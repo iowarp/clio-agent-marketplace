@@ -18,8 +18,8 @@ SCHEMAS = ROOT / "schemas"
 AGENT_PLUGINS = SCHEMAS / "agent-plugins" / "1.0.0"
 CLIO = "ai.iowarp.clio"
 
-#: Keys of the ``ai.iowarp.clio`` extension clio-agent reads; an unknown key is ignored
-#: silently, so a typo here would ship a plugin without the setting.
+#: Keys of the ``ai.iowarp.clio`` extension clio-agent reads; it refuses a plugin with
+#: another key.
 EXTENSION_FIELDS = {
     "kind",
     "requires",
@@ -41,6 +41,14 @@ EXTENSION_FIELDS = {
     "category",
     "navigation",
     "setup",
+    "viewers",
+    "data",
+    "network",
+    "capabilities",
+    "requirements",
+    "runtimes",
+    "roles",
+    "settings",
 }
 #: Top-level keys outside agent-plugins 1.0.0 that clio-agent still reads.
 #: Exact, so a new one fails until it is reviewed.

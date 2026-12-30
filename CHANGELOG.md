@@ -6,6 +6,7 @@
 
 - barebone 1.1.0: carries no plugins (`without = ["core", "memory", "guide", "builder"]`) in place of `bare = True`, which CLIO removed. Its system prompt is now its role; it was none. For an agent whose model sees only the conversation, subclass it with `role = ""`. Needs a CLIO whose agents may drop `core`: raise `min_clio_version` to that release before this is published.
 - coding, coding-claude: the peers write `workspace_mode = PeerWorkspace.worktree`, a name of the `clio` package, in place of the text. What they do is unchanged. CLIO 0.9.7.8 does not have the name: raise `min_clio_version` to the release that does before this is published.
+- browser 1.1.1, document-runtime 1.0.2, latex 1.2.5, shell 1.0.2, workspace 1.2.3: each states the program its tools run on in `runtimes` (`chromium`, `documents`, `tectonic`, `github_cli`, `ripgrep`). CLIO had this in a table of its own. An older CLIO refuses a plugin with a key it does not know, so `min_clio_version` must name the first release that reads `runtimes`: 0.9.7.9, unless that is released without it.
 - The marketplace needs CLIO 0.9.7.9 or later (`min_clio_version`): the peers use names of the `clio` package that 0.9.7.8 does not have. An older CLIO keeps the last revision it can use.
 
 ## [0.12.2] - 2026-12-22
