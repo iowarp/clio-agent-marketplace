@@ -65,17 +65,27 @@ than decorative boxes.
 `python-docx` does not provide every OOXML feature. Tracked changes, complex
 fields, native comments and unsupported objects live in the package XML and
 relationships, where `lxml` or `defusedxml` make scoped changes. A successful
-library save does not show that revisions or comments survived. Legacy `.doc`
-files need an explicit LibreOffice conversion to a new `.docx`, which can affect
-fidelity.
+library save does not show that revisions or comments survived. A legacy `.doc`,
+an `.rtf` or an `.odt` renders to pages, but nothing here turns one into a
+`.docx`: an editable version is a new document written from its content, or a
+copy the person saves as `.docx` in Word.
 
 Output written to a new workspace file leaves the source unchanged; reopening it
 shows the text, tables, sections and images.
-`prepare_document(output_path, action="render")` needs LibreOffice on the
-execution host; Clio uses its bundled renderer or provisions a private verified
-copy automatically. The runtime inventory reports its status and accepts
-`CLIO_DOCUMENT_SOFFICE` for an installed portable executable. Rendering uses a
-fresh profile and produces a separate PDF and page PNGs.
+`prepare_document(output_path, action="render")` produces a separate PDF and page
+PNGs with Clio's own converter, which brings its fonts; an Office suite on the
+host is not used. The pages are that converter's layout: a line or page break can
+fall elsewhere in Word.
+
+The render also says what its pages cannot show. `omitted` lists parts of the
+document that are not drawn, with their pages; `missing_characters` those drawn
+as a question mark because no font has them; `replaced_fonts` each font the
+document names and the one used instead. These are limits of the render, not
+faults in the document. The host's fonts come first. Carlito, Caladea, Gelasio
+and Liberation stand in, at the same widths, for Calibri, Cambria, Georgia,
+Arial, Times New Roman and Courier New, so their line breaks hold. Any other
+replaced font can move them, and a script such as Chinese or Arabic is drawn only
+with a font installed on the host.
 
 The render returns both full page `images` and labelled `contact_sheets` with up
 to six pages in a two-column, three-row grid. The sheets show consistency and

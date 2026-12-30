@@ -15,6 +15,6 @@ The comparison matters most for files created outside CLIO, whose parts a librar
    `scripts/package_guard.py compare before.json OUTPUT --allow 'word/document.xml' --allow 'docProps/core.xml'`
 
 - A removed, added, or unexpectedly changed part outside the allowlist is drift the edit caused. An allowlist entry is justified by the requested edit and format semantics for that exact part.
-- LibreOffice, when available, opens, recalculates or renders the real result. Package parity is necessary but not sufficient.
+- Package parity is necessary but not sufficient. `prepare_document` renders the real result, and recalculates an `.xlsx` or `.xlsm`; a render's `omitted` lists what of the file it could not draw.
 
 Unzip-and-rezip is not a neutral normalization: package metadata, relationship integrity, and untouched compressed parts are part of compatibility.

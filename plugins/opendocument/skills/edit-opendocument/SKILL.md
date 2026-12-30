@@ -9,9 +9,9 @@ description: Use to create or revise ODT, ODS or ODP files natively, or apply Op
 - An anchor resolves against `content.xml` plus the relevant text, table/cell, draw/page, or annotation identity.
 - `odfpy` handles supported creation and edits. A localized edit in a complex file can patch the narrow XML subtree and leave all other ZIP members as they were.
 - Automatic and named style references stay stable only when untouched. Formulas, namespaces, RDF metadata, signatures, macros, embedded objects, tracked changes, annotations, and media are part of the file.
-- Headless LibreOffice, when available, recalculates ODS and renders all formats, showing the affected pages/slides/sheets.
+- `prepare_document` (`action="render"`) shows the affected pages/slides/sheets of all three formats; its `omitted`, `missing_characters` and `replaced_fonts` name what it could not draw and which fonts it substituted. It does not recalculate ODS: cached values stay as stored until the person's spreadsheet application opens the file.
 - A package comparison with a narrow allowlist shows drift. Normalizing unsupported features away removes them; an edit that would do so is blocked by that incompatibility.
 - ODF is canonical. An exported OOXML or PDF is a derived compatibility rendition, not a replacement unless the person asked for conversion.
-- `create_artifact` registers the ODF file. It gets a version-bound PDF preview for Clio's viewer automatically, kept in lineage rather than as another deliverable (`pdf_preview=false` omits it). Registering or listing that PDF separately makes it another deliverable. `pdf_previews` reports a missing converter, which leaves the source registered.
+- `create_artifact` registers the ODF file. It gets a version-bound PDF preview for Clio's viewer automatically, kept in lineage rather than as another deliverable (`pdf_preview=false` omits it). Registering or listing that PDF separately makes it another deliverable. `pdf_previews` reports a failed conversion, which leaves the source registered, and what a preview could not draw.
 
 [opendocument-package.md](references/opendocument-package.md) covers ODF-specific package facts.

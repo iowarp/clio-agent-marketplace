@@ -37,9 +37,9 @@ as a percentage does not change its value: fifteen percent is stored as `0.15`.
 Cross-sheet names containing spaces are quoted.
 
 `openpyxl` writes formulas but does not evaluate them.
-`prepare_document(output_path, action="recalculate")` creates a new XLSX copy
-using an isolated LibreOffice profile, preserves the input file and checks every
-formula cache plus error cells. It reports `status`, `formula_count`,
+`prepare_document(output_path, action="recalculate")` creates a new copy of an
+`.xlsx` or `.xlsm` with every formula calculated by Clio's own engine, preserves
+the input file and checks every formula cache plus error cells. It reports `status`, `formula_count`,
 `issue_count`, and a bounded issue list. A failed manifest is not a checked
 workbook. The returned recalculated path holds the checked bytes, which are the
 ones to place at the final workspace destination outside `.tmp`; resaving that
@@ -48,17 +48,20 @@ copy with `openpyxl` clears the calculated caches.
 Recalculation evaluates the workbook but does not prove its formulas are correct.
 An error-free result can still reference the wrong cells; representative totals
 and edge cases compared with the task's intended calculation show that.
-External-linked files are refused by automatic recalculation because conversion
-can lose their cached values and relationships. Macro-enabled files are also
-refused by this helper; a silent conversion would drop what makes them
-macro-enabled.
+A workbook that takes values from other workbooks is refused (`external_links`),
+since those are not there to calculate with. The macros of an `.xlsm` stay in the
+copy and are not run, so a value a macro writes is not refreshed.
 
-Clio uses bundled LibreOffice or provisions a private verified copy for rendering
-and recalculation; either can fail, and the result says so. Print areas and page
-settings shape `prepare_document(path, action="render")`, whose sheet pages show
-through `view_image` or `view_pdf`. Rendering reflects print layout, not the
-entire interactive workbook. Without the converter or a visual tool, only what
-was actually checked is known; the editable workbook remains the deliverable.
+Print areas and page settings shape `prepare_document(path, action="render")`,
+whose sheet pages show through `view_image` or `view_pdf`. Rendering reflects
+print layout, not the entire interactive workbook. Its result names what the
+pages cannot show: `omitted` (parts that are not drawn, such as a chart, with
+their sheets), `missing_characters` (drawn as a question mark because no font has
+them) and `replaced_fonts`. These are limits of the render, not faults in the
+workbook. Both actions use Clio's own converter, not an Office suite on the host;
+either can fail, and the result gives the reason. Without a render or a visual
+tool, only what was actually checked is known; the editable workbook remains the
+deliverable.
 
 `create_artifact(path=output_path, kind="report", pdf_preview=true)` designates
 the final XLSX. It registers the editable workbook and its version-bound PDF

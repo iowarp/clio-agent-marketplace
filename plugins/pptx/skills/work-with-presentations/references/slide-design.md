@@ -65,5 +65,6 @@ as small chart labels or a suspected problem. Bounds checks cannot detect all
 text overflow. Weak slides are worth revising as well as broken ones, and a
 revision shows only in a new preview.
 
-The editable deck publishes with its version-bound preview. Local LibreOffice
-rendering is not a check in Microsoft PowerPoint.
+The editable deck publishes with its version-bound preview. A local render is not
+a check in Microsoft PowerPoint: its `omitted` and `missing_characters` name what
+of the deck it could not draw, and `replaced_fonts` where text fit is uncertain.

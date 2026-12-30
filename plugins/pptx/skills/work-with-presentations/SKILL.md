@@ -78,20 +78,29 @@ editing an existing deck. Unsupported objects need scoped OOXML edits or a
 preservation-aware tool. Reopening the generated file shows its slide count,
 content, notes and objects.
 
-`prepare_document(output_path, action="render")` produces a LibreOffice PDF and
-slide PNGs; a long deck renders in explicit page ranges. The render returns
+`prepare_document(output_path, action="render")` produces a PDF and slide PNGs
+with Clio's own converter; a long deck renders in explicit page ranges. The render returns
 `contact_sheets` with up to six slides in a two-column, three-row grid alongside
 full `images`. The sheets show theme and compositional consistency across the
 deck. Individual slides, through `view_image` or `view_pdf` when available,
 resolve what the overviews leave unclear: text or chart labels too small to
 assess, or uncertain overlap, cropping, text fit, contrast or image proportions.
 When the overview provides enough evidence, individual slides add nothing. A fix
-belongs in the native source, and only a new render shows it. PDF conversion may
-differ from PowerPoint, so local rendered review is not acceptance in PowerPoint.
+belongs in the native source, and only a new render shows it. The conversion can
+differ from PowerPoint and shows no animation or transition, so local rendered
+review is not acceptance in PowerPoint.
 
-Clio uses bundled LibreOffice or provisions a private verified copy when rendering.
-When provisioning fails or the model cannot receive images, the deck has not been
-visually reviewed. Successful generation, shape-bound checks and text extraction
+The render also says what its slides cannot show. `omitted` lists parts of the
+deck that are not drawn, with their slides; `missing_characters` those drawn as a
+question mark because no font has them; `replaced_fonts` each font the deck names
+and the one used instead. These are limits of the render, not faults in the deck.
+The host's fonts come first. Carlito, Caladea, Gelasio and Liberation stand in, at
+the same widths, for Calibri, Cambria, Georgia, Arial, Times New Roman and Courier
+New; text fit in any other replaced font is not proven. A script such as Chinese
+or Arabic is drawn only with a font installed on the host.
+
+When the conversion fails or the model cannot receive images, the deck has not
+been visually reviewed. Successful generation, shape-bound checks and text extraction
 do not establish visual quality.
 `create_artifact(path=output_path, kind="report", pdf_preview=true)` registers the
 requested editable `.pptx` with a version-bound PDF preview for Clio's viewer.
