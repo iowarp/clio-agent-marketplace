@@ -13,7 +13,9 @@
         "spack-mcp"
       ],
       "env": {
-        "SPACK_MCP_PROFILE": "user"
+        "SPACK_MCP_PROFILE": "user",
+        "SPACK_ROOT": "${SPACK_ROOT}",
+        "SPACK_MCP_COMMAND": "${SPACK_MCP_COMMAND}"
       }
     }
   }
