@@ -1,5 +1,5 @@
 {
-  "plugin_version": "1.0.2",
+  "plugin_version": "1.0.3",
   "tools": [
     {
       "name": "image_to_smiles",

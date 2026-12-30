@@ -7,7 +7,11 @@
       "args": [
         "mcp-server",
         "weather"
-      ]
+      ],
+      "env": {
+        "TEMPESTEXTREMES_BIN": "${TEMPESTEXTREMES_BIN}",
+        "WEATHER_MCP_WORKER_ENVS": "${WEATHER_MCP_WORKER_ENVS}"
+      }
     }
   }
 }

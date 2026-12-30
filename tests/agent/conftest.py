@@ -21,8 +21,7 @@ os.environ.update(
         "CLIO_AGENT_HOME": str(HOME / "home"),
         "CLIO_PLUGIN_STORE": str(HOME / "plugins"),
         "CLIO_DEFAULT_MARKETPLACE": str(ROOT),
-        "CLIO_SECRET_BENCH_SEED": "marketplace-ci",
-        "CLIO_SECRET_WORDLE_SEED": "marketplace-ci",
+        "CLIO_SECRET_STORE": "memory",
         "FASTMCP_SHOW_CLI_BANNER": "false",
     }
 )
@@ -37,6 +36,11 @@ def installed() -> tuple[Any, dict[str, Any]]:
     service = PluginService()
     summary = service.ensure_default_marketplace()
     assert summary is not None, "the default marketplace was not installed"
+    # What the person gives where CLIO shows the plugin; no server reads CLIO's environment.
+    from clio_agent.plugins.plugin_secrets import set_plugin_secret
+
+    set_plugin_secret("clio", "hidden-law-bench", "BENCH_SECRET_SEED", "marketplace-ci")
+    set_plugin_secret("clio", "wordle-demo", "WORDLE_SECRET_SEED", "marketplace-ci")
     return service, summary
 
 

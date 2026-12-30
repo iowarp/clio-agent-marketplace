@@ -7,7 +7,10 @@
       "args": [
         "mcp-server",
         "decimer"
-      ]
+      ],
+      "env": {
+        "DECIMER_MCP_CACHE": "${DECIMER_MCP_CACHE}"
+      }
     }
   }
 }
