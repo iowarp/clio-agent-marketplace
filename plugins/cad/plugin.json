@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cad",
-  "version": "0.1.2",
-  "description": "Parametric CAD with CadQuery: model a part (a wing section, a duct, a body, a bracket) as a script, run it on CLIO's own uv and Python with a CadQuery release that has wheels for that Python, and export STEP and a checked, watertight STL, for example as geometry for a simulation.",
+  "version": "0.2.0",
+  "description": "Parametric CAD with CadQuery: model a part (a wing section, a duct, a body, a bracket) as a script, run it on CLIO's own uv and Python with a CadQuery release that has wheels for that Python, and export STEP and a checked, watertight STL, for example as geometry for a simulation. A viewer opens 3D files (STEP, STL, 3MF, OBJ, PLY, glTF) for the person: the parts, measuring, sections and an exploded view.",
   "author": {
     "name": "IoWarp Team"
   },
@@ -12,11 +12,36 @@
     "cadquery",
     "step",
     "stl",
-    "geometry"
+    "geometry",
+    "3d"
   ],
   "extensions": {
     "ai.iowarp.clio": {
-      "title": "Parametric CAD"
+      "title": "Parametric CAD",
+      "viewers": [
+        {
+          "id": "model",
+          "title": "3D model",
+          "titles": {
+            "es": "Modelo 3D",
+            "el": "Τρισδιάστατο μοντέλο",
+            "ja": "3Dモデル"
+          },
+          "icon": "box",
+          "files": [
+            "*.step",
+            "*.stp",
+            "*.stl",
+            "*.3mf",
+            "*.obj",
+            "*.ply",
+            "*.glb",
+            "*.gltf"
+          ],
+          "page": "views/model.html",
+          "default": true
+        }
+      ]
     }
   }
 }
