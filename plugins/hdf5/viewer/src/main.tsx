@@ -454,7 +454,7 @@ async function open(element: HTMLElement): Promise<void> {
         await view.unsupported(words.classic);
         return;
       }
-      say(element, `${words.failed} ${reasonOf(error)}`, {
+      say(element, `${words.failed}: ${reasonOf(error)}`, {
         label: words.retry,
         run: () => {
           element.replaceChildren();

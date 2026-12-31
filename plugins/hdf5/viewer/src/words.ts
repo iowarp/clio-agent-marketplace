@@ -13,7 +13,7 @@ const WORDS = {
     picture: 'What you see, as a picture',
     classic: 'This is a classic NetCDF file; the array viewer reads NetCDF-4, which is HDF5.',
     preparing: 'Getting ready. The first time, CLIO installs what reads HDF5 files.',
-    failed: 'This file cannot be shown.',
+    failed: 'This file cannot be shown',
     retry: 'Try again',
   },
   es: {
@@ -30,7 +30,7 @@ const WORDS = {
     classic:
       'Este es un archivo NetCDF clásico; el visor de matrices lee NetCDF-4, que es HDF5.',
     preparing: 'Preparando. La primera vez, CLIO instala lo que lee los archivos HDF5.',
-    failed: 'Este archivo no se puede mostrar.',
+    failed: 'Este archivo no se puede mostrar',
     retry: 'Reintentar',
   },
   el: {
@@ -47,7 +47,7 @@ const WORDS = {
     classic:
       'Αυτό είναι κλασικό αρχείο NetCDF· το πρόγραμμα προβολής πινάκων διαβάζει NetCDF-4, που είναι HDF5.',
     preparing: 'Προετοιμασία. Την πρώτη φορά, το CLIO εγκαθιστά ό,τι διαβάζει αρχεία HDF5.',
-    failed: 'Αυτό το αρχείο δεν μπορεί να εμφανιστεί.',
+    failed: 'Αυτό το αρχείο δεν μπορεί να εμφανιστεί',
     retry: 'Δοκιμή ξανά',
   },
   ja: {
@@ -64,7 +64,7 @@ const WORDS = {
     classic:
       'これはクラシックNetCDFファイルです。配列ビューアーが読み取るのはNetCDF-4（HDF5）です。',
     preparing: '準備中です。初回は、HDF5ファイルを読み取るものをCLIOがインストールします。',
-    failed: 'このファイルは表示できません。',
+    failed: 'このファイルは表示できません',
     retry: '再試行',
   },
 };
