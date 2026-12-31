@@ -1,7 +1,7 @@
 {
   "name": "hdf5",
   "version": "1.3.0",
-  "description": "Open and inspect HDF5 files through clio-kit's hdf5 MCP server, with the HDF5 team's `hdf5` skill: how to use the tools with bounded reads, and reference guides on layout, chunking, filters, cloud and parallel access, drivers and clio-core ingest. A viewer opens the files for the person: the tree, tables, plots, images, slices and attributes.",
+  "description": "Open and inspect HDF5 files through clio-kit's hdf5 MCP server, with the HDF5 team's `hdf5` skill: how to use the tools with bounded reads, and reference guides on layout, chunking, filters, cloud and parallel access, drivers and clio-core ingest. A viewer opens the files for the person: the tree, tables, plots, images, slices and attributes. `@` names an object inside a file, as in `@run.h5::/entry/data`.",
   "author": {
     "name": "IoWarp Team"
   },

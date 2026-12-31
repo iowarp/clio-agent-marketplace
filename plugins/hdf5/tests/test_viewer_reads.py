@@ -108,6 +108,15 @@ def test_links_ask_when_they_are_opened(workspace) -> None:
     assert (kinds["near"], kinds["far"], kinds["lost"]) == ("group", "external_link", "soft_link")
     assert kinds["round"] == "soft_link"
     assert not reading.follow(file, workspace.linked, "/lost")
+    # What ``@run.h5::/`` lists, and what the agent reads of the one that is picked.
+    rows = {row["id"]: row for row in reading.places(file, workspace.linked, "/")}
+    assert rows["/near"]["inside"] and rows["/far"]["detail"] == "link to another file"
+    assert [row["id"] for row in reading.places(file, workspace.linked, "/near/LI")] == [
+        "/near/light"
+    ]
+    assert '"shape": [5, 70, 90]' in reading.place(file, workspace.linked, "/stack")
+    with pytest.raises(reading.CannotRead, match="cannot be followed"):
+        reading.place(file, workspace.linked, "/far")
     assert not workspace.asked
     # Through a file of the workspace into one beyond it, and the files of a virtual dataset.
     for path in ("/far", "/near/on", "/joined"):

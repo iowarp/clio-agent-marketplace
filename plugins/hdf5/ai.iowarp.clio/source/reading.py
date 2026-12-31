@@ -1,4 +1,4 @@
-"""Reading one piece of an HDF5 file for the viewer.
+"""Reading one piece of an HDF5 file, for the viewer and for ``@run.h5::/entry/data``.
 
 h5grove's content classes give the shapes h5web expects; this module owns how a path inside a
 file is resolved, because HDF5 would otherwise follow links by itself:
@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import math
 import posixpath
 from collections.abc import Callable, Iterator
@@ -46,6 +47,15 @@ MAX_TEXT = 16 * 1024 * 1024
 #: One answer to the page.
 PART = 16 * 1024 * 1024
 MAX_LINK_HOPS = 32
+#: The most objects one list for ``@`` holds: what is typed after the group narrows it down.
+MAX_LISTED = 1000
+#: What the agent is told of an object's attributes: the first ones, each a short text at most.
+MAX_ATTRIBUTES = 20
+MAX_ATTRIBUTE_TEXT = 200
+#: Attributes the netCDF library and dimension scales keep for themselves.
+_BOOKKEEPING = frozenset(
+    {"DIMENSION_LIST", "REFERENCE_LIST", "CLASS", "NAME", "_Netcdf4Dimid", "_Netcdf4Coordinates"}
+)
 
 #: ``linked(holder, name, ask)``: the path of the file ``name`` that ``holder`` names. It raises
 #: when that is not there, or may not be read.
@@ -201,9 +211,7 @@ def attributes(path: Path, linked: Linked, paths: list[str]) -> bytes:
     return _each(path, linked, paths, lambda file, inner: _resolved(file, inner).attributes())
 
 
-def _each(
-    path: Path, linked: Linked, paths: list[str], read: Callable[[_File, str], Any]
-) -> bytes:
+def _each(path: Path, linked: Linked, paths: list[str], read: Callable[[_File, str], Any]) -> bytes:
     """What ``read`` gives of each object: ``{"value": ...}``, or ``{"error": why}``.
 
     h5web asks for every group of a list at once, and the page sends those requests together: one
@@ -234,6 +242,96 @@ def follow(path: Path, linked: Linked, inner: str) -> bool:
     """Whether the link at ``inner`` leads to an object, asking for a file elsewhere."""
     with _opened(path, linked) as file:
         return not isinstance(file.entity(inner, ask=True), h5py.SoftLink | h5py.ExternalLink)
+
+
+# -- what ``@`` asks for ---------------------------------------------------------------------
+
+
+def places(path: Path, linked: Linked, typed: str) -> list[dict[str, Any]]:
+    """The objects of the group ``typed`` is in whose name has its last part in it."""
+    folder, _, name = typed.rpartition("/")
+    wanted = name.casefold()
+    with _opened(path, linked) as file:
+        group = file.entity(folder or "/")
+        if not isinstance(group, h5py.Group):
+            raise CannotRead(f"{folder} is not a group")
+        found = [child for child in group if wanted in child.casefold()][:MAX_LISTED]
+        rows = []
+        for child in found:
+            inner = f"{folder}/{child}"
+            kind, detail = _described(file.entity(inner))
+            rows.append({"id": inner, "detail": detail, "inside": kind == "group"})
+        return rows
+
+
+def place(path: Path, linked: Linked, inner: str) -> str:
+    """What the object at ``inner`` is: its kind, shape, type and first attributes."""
+    with _opened(path, linked) as file:
+        found = file.entity(inner)
+        if isinstance(found, h5py.SoftLink | h5py.ExternalLink):
+            raise CannotRead(f"{inner} is a link that cannot be followed")
+        kind, _ = _described(found)
+        said: dict[str, Any] = {"path": inner, "kind": kind}
+        if isinstance(found, h5py.Dataset):
+            said |= {"shape": list(found.shape or ()), "dtype": str(found.dtype)}
+        elif isinstance(found, h5py.Group):
+            said["children"] = len(found)
+        said["attributes"] = _short_attributes(found.attrs)
+        return f"It is this object of the HDF5 file: {json.dumps(said, ensure_ascii=False)}"
+
+
+def _described(entity: Any) -> tuple[str, str]:
+    """The kind of an object, and the words that tell it apart in a list."""
+    if isinstance(entity, h5py.Dataset):
+        shape = "×".join(map(str, entity.shape or ())) or "scalar"
+        return "dataset", f"dataset, {shape}, {_type_name(entity.dtype)}"
+    if isinstance(entity, h5py.Group):
+        return "group", "group"
+    if isinstance(entity, h5py.ExternalLink):
+        return "external_link", "link to another file"
+    if isinstance(entity, h5py.SoftLink):
+        return "soft_link", "link"
+    return "datatype", "datatype"
+
+
+def _type_name(dtype: np.dtype) -> str:
+    if dtype.names:
+        return "compound"
+    return "string" if h5py.check_string_dtype(dtype) is not None else str(dtype.newbyteorder("="))
+
+
+def _short_attributes(attrs: h5py.AttributeManager) -> dict[str, Any]:
+    found: dict[str, Any] = {}
+    for name in [name for name in attrs if name not in _BOOKKEEPING][:MAX_ATTRIBUTES]:
+        try:
+            value = _plain(attrs[name])
+        except (OSError, TypeError, ValueError):  # a type h5py cannot read
+            found[name] = "<unreadable>"
+            continue
+        if isinstance(value, list) and len(value) == 1:
+            value = value[0]
+        if isinstance(value, str) and len(value) > MAX_ATTRIBUTE_TEXT:
+            value = f"{value[: MAX_ATTRIBUTE_TEXT - 1]}…"
+        found[name] = value
+    return found
+
+
+def _plain(value: Any) -> Any:
+    """An attribute as JSON: nested arrays, references and bytes made plain."""
+    if isinstance(value, bytes):
+        return value.decode("utf-8", "replace")
+    if isinstance(value, np.ndarray):
+        if value.size > 8:
+            return f"<array {list(value.shape)}>"
+        return [_plain(item) for item in value.ravel().tolist()]
+    if isinstance(value, np.generic):
+        return _plain(value.item())
+    if isinstance(value, list | tuple):
+        return [_plain(item) for item in value]
+    return value if isinstance(value, str | int | float | bool | None) else str(value)
+
+
+# -- the values the page draws --------------------------------------------------------------
 
 
 def values(

@@ -4,7 +4,7 @@
 
 ### Added
 
-- hdf5 1.3.0: the viewer for HDF5 files, which was part of the CLIO app: the tree, tables, plots, images, slices, attributes and search, with copy, exports and a dataset sent to the agent. It opens `.h5`, `.hdf5`, `.he5`, `.nxs`, `.nc` and `.nc4`. It reads with h5py and h5grove in an environment of its own, which CLIO installs at the first use, a part of one slice at a time and at most 256 MB for a slice. A link into a file outside the workspace asks the person. Needs CLIO 0.9.7.9.
+- hdf5 1.3.0: the viewer for HDF5 files, which was part of the CLIO app: the tree, tables, plots, images, slices, attributes and search, with copy, exports and a dataset sent to the agent. It opens `.h5`, `.hdf5`, `.he5`, `.nxs`, `.nc` and `.nc4`. It reads with h5py and h5grove in an environment of its own, which CLIO installs at the first use, a part of one slice at a time and at most 256 MB for a slice. A link into a file outside the workspace asks the person. `@run.h5::/entry/data` in the message box names an object inside a file (`mentions`), which CLIO's server read by itself before. Needs CLIO 0.9.7.9.
 
 ### Changed
 
