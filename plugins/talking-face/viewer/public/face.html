@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Talking face</title>
+    <link rel="stylesheet" href="@clio/view-kit.css" />
+    <link rel="stylesheet" href="face.css" />
+    <script type="module" src="face.js"></script>
+  </head>
+  <body data-state="off">
+    <main>
+      <div class="stage">
+        <video id="face" autoplay playsinline></video>
+        <svg class="nobody" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="24" r="12" />
+          <path d="M10 58c2-13 11-19 22-19s20 6 22 19z" />
+        </svg>
+        <p id="caption"></p>
+      </div>
+      <div class="below">
+        <p id="status" role="status"></p>
+        <div class="buttons">
+          <button id="start" type="button"></button>
+          <button id="enlarge" type="button"></button>
+          <span id="time"></span>
+        </div>
+        <label>
+          <input id="thinking" type="checkbox" role="switch" />
+          <span data-say>Read its visible thinking too</span>
+        </label>
+      </div>
+    </main>
+  </body>
+</html>
