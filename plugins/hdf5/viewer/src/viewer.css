@@ -14,11 +14,16 @@ body {
 /* What the page says itself, over or in place of h5web. */
 .viewer-says {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.25rem 0.75rem;
   margin: 0;
   padding: 0.75rem 1rem;
   font: 0.875rem/1.25rem var(--font-sans, system-ui, sans-serif);
+}
+
+.viewer-says span {
+  color: var(--color-text-secondary);
 }
 
 .viewer-says button {

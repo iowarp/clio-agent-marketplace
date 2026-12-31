@@ -43,7 +43,7 @@ export interface View {
   data(
     name: string,
     args: { [key: string]: Json },
-    options?: { signal?: AbortSignal },
+    options?: { signal?: AbortSignal; progress?: (at: { message?: string }) => void },
   ): Promise<{ value?: Json; bytes?: ArrayBuffer; start?: number; size?: number }>;
   read(start: number, length: number): Promise<{ bytes: ArrayBuffer }>;
   controls(controls: Controls): Promise<void>;

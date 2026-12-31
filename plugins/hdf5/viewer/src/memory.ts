@@ -18,8 +18,6 @@ const SLICE_LABEL = (dimension: number) => `#h5w-slider-${dimension}-label`;
 const THUMB = '[role="slider"]';
 /** Longest wait for the restored object's visualization to render. */
 const RESTORE_TIMEOUT = 8000;
-/** Quiet time before a change is reported, so a slider drag reports once. */
-const REPORT_DELAY = 150;
 
 function axisRadios(root: ParentNode, axis: 'x' | 'y'): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(`${AXIS_GROUP(axis)} [role="radio"]`)];
@@ -58,17 +56,15 @@ export function readMemory(root: Element, locator: string): ViewMemory {
   };
 }
 
-/** Report the reader's view as it changes, once it settles. */
+/** Report the reader's view each time it is another. */
 export function observeMemory(
   root: Element,
   locator: () => string,
   onChange: (memory: ViewMemory) => void,
 ) {
-  let timer: ReturnType<typeof setTimeout> | undefined;
   let lastKey = '';
   let paused = false;
   const report = () => {
-    timer = undefined;
     if (paused) return;
     const memory = readMemory(root, locator());
     const key = JSON.stringify(memory);
@@ -76,11 +72,7 @@ export function observeMemory(
     lastKey = key;
     onChange(memory);
   };
-  const schedule = () => {
-    if (timer !== undefined) clearTimeout(timer);
-    timer = setTimeout(report, REPORT_DELAY);
-  };
-  const observer = new MutationObserver(schedule);
+  const observer = new MutationObserver(report);
   observer.observe(root, {
     subtree: true,
     childList: true,
@@ -88,15 +80,14 @@ export function observeMemory(
     attributeFilter: ['aria-valuenow', 'aria-checked', 'aria-selected', 'data-explorer'],
   });
   return {
+    /** The object is another now, which h5web's elements may have shown before `locator` said it. */
+    report,
     /** Hold reports while a restore steps through intermediate states. */
     pause(value: boolean) {
       paused = value;
-      if (!value) schedule();
+      if (!value) report();
     },
-    dispose() {
-      observer.disconnect();
-      if (timer !== undefined) clearTimeout(timer);
-    },
+    dispose: () => observer.disconnect(),
   };
 }
 

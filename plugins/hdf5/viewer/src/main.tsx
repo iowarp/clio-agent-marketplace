@@ -23,6 +23,7 @@ import {
 import { createRoot } from 'react-dom/client';
 import { connect, type Handlers, type Json, type View } from './@clio/view-kit.js';
 import { exportsOf, fetcherOf, readObjects, readValues, reasonOf, type Offer } from './data';
+import { keeper } from './keep';
 import { observeMemory, restoreMemory } from './memory';
 import {
   dtypeName,
@@ -152,6 +153,7 @@ function Viewer({
   const locatorNow = useRef(locator);
   locatorNow.current = locator;
   const frame = useRef<ReturnType<typeof observeView>>(undefined);
+  const memory = useRef<ReturnType<typeof observeMemory>>(undefined);
   // The object the reader picked in the tree last; the one that opens first is no pick.
   const picked = useRef<string | null>(undefined);
 
@@ -175,32 +177,37 @@ function Viewer({
     frame.current = observed;
     const stopSlicers = observeSlicers(element);
     const stopTicks = observeTicks(element);
-    const memory = observeMemory(
+    const keep = keeper(view);
+    const remembering = observeMemory(
       element,
       () => locatorNow.current,
       (now) => {
         const value: Kept = { requested: requested.current, view: now };
-        void view.remember(value as unknown as Json);
+        keep(value as unknown as Json);
       },
     );
+    memory.current = remembering;
     let stopRestoring: (() => void) | undefined;
     if (before) {
-      memory.pause(true);
+      remembering.pause(true);
       const done = () => {
         kept.current = undefined;
-        memory.pause(false);
+        remembering.pause(false);
       };
       stopRestoring = restoreMemory(element, before, (mode) => observed.show({ mode }), done);
     }
     return () => {
       stopRestoring?.();
       frame.current = undefined;
-      memory.dispose();
+      memory.current = undefined;
+      remembering.dispose();
       stopSlicers();
       stopTicks();
       observed.dispose();
     };
   }, [view]);
+
+  useEffect(() => memory.current?.report(), [locator]);
 
   const onEntity = useCallback(
     (entity: ProvidedEntity) => {
@@ -401,12 +408,17 @@ class ReportBoundary extends Component<{ children: ReactNode }, { failed: boolea
 }
 
 /** Shown before h5web: what is being waited for, or why the file cannot be read. */
-function say(element: HTMLElement, text: string, again?: { label: string; run: () => void }) {
+function say(
+  element: HTMLElement,
+  text: string,
+  { detail, again }: { detail?: string; again?: { label: string; run: () => void } },
+) {
   const line = Object.assign(document.createElement('p'), {
     className: 'viewer-says',
     textContent: text,
   });
   line.setAttribute('role', 'status');
+  if (detail) line.append(Object.assign(document.createElement('span'), { textContent: detail }));
   if (again) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -416,9 +428,6 @@ function say(element: HTMLElement, text: string, again?: { label: string; run: (
   }
   element.replaceChildren(line);
 }
-
-/** How long the first answer may take before the page says what it waits for. Unit: ms. */
-const PREPARING_MS = 2500;
 
 async function open(element: HTMLElement): Promise<void> {
   const handlers: Handlers = {
@@ -439,13 +448,13 @@ async function open(element: HTMLElement): Promise<void> {
   const magic = view.read(0, 4).catch(() => undefined); // the reader says what is wrong
   const begin = async () => {
     let rootGroup: unknown;
-    const waiting = setTimeout(() => {
-      say(element, words.preparing);
+    // CLIO says how far it is while it installs what reads HDF5, for the first file of a computer.
+    const preparing = ({ message: detail }: { message?: string }) => {
+      say(element, words.preparing, { detail });
       view.ready();
-    }, PREPARING_MS);
+    };
     try {
-      // The first read also starts what reads HDF5, or says why it cannot run.
-      const [row] = await readObjects(view, 'objects', ['/']);
+      const [row] = await readObjects(view, 'objects', ['/'], preparing);
       if (!row || 'error' in row) throw new Error(row?.error);
       rootGroup = row.value;
     } catch (error) {
@@ -455,16 +464,16 @@ async function open(element: HTMLElement): Promise<void> {
         return;
       }
       say(element, `${words.failed}: ${reasonOf(error)}`, {
-        label: words.retry,
-        run: () => {
-          element.replaceChildren();
-          void begin();
+        again: {
+          label: words.retry,
+          run: () => {
+            element.replaceChildren();
+            void begin();
+          },
         },
       });
       view.ready();
       return;
-    } finally {
-      clearTimeout(waiting);
     }
     element.replaceChildren();
     keepSettings(view);
