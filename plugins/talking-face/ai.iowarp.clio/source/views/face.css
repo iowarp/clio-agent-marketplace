@@ -1,0 +1,157 @@
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: var(--space-4);
+}
+
+.stage {
+  background: var(--color-background-tertiary);
+  border-radius: 0.75rem;
+  flex: 0 1 auto;
+  min-height: 8rem;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-height: 62vh;
+}
+
+video {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  visibility: hidden;
+  width: 100%;
+}
+
+[data-state='on'] video {
+  visibility: visible;
+}
+
+.nobody {
+  bottom: 0;
+  fill: var(--color-border-secondary);
+  height: 70%;
+  left: 0;
+  margin: auto;
+  position: absolute;
+  right: 0;
+}
+
+[data-state='on'] .nobody {
+  display: none;
+}
+
+[data-state='starting'] .nobody {
+  animation: waits 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes waits {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* Over the picture, whatever its colours: the same in both themes. */
+#caption {
+  background: rgb(0 0 0 / 65%);
+  border-radius: var(--border-radius-md);
+  bottom: var(--space-3);
+  color: #fff;
+  left: 50%;
+  margin: 0;
+  max-width: calc(100% - var(--space-6));
+  padding: var(--space-1) var(--space-3);
+  position: absolute;
+  text-align: center;
+  translate: -50% 0;
+  width: max-content;
+}
+
+#caption:empty,
+#status:empty {
+  display: none;
+}
+
+.below {
+  display: grid;
+  gap: var(--space-3);
+}
+
+#status {
+  margin: 0;
+}
+
+.buttons {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.buttons button {
+  min-height: 2.25rem;
+  padding-inline: var(--space-4);
+}
+
+#start,
+button[aria-pressed='true'] {
+  background: var(--color-text-primary);
+  border-color: transparent;
+  color: var(--color-background-primary);
+}
+
+#start:hover:not(:disabled),
+button[aria-pressed='true']:hover {
+  background: var(--color-text-secondary);
+}
+
+#time {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}
+
+label {
+  align-items: center;
+  color: var(--color-text-secondary);
+  display: flex;
+  gap: var(--space-2);
+  width: fit-content;
+}
+
+/* The whole view: the face, and under it one row. */
+[data-enlarged='true'] main {
+  max-width: none;
+}
+
+[data-enlarged='true'] .stage {
+  aspect-ratio: auto;
+  flex: 1;
+  max-height: none;
+}
+
+[data-enlarged='true'] video {
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
+[data-enlarged='true'] #caption {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+}
+
+[data-enlarged='true'] .below {
+  align-items: center;
+  grid-template-columns: 1fr auto auto;
+}
+
+@media (max-width: 40rem) {
+  [data-enlarged='true'] .below {
+    grid-template-columns: 1fr;
+  }
+}

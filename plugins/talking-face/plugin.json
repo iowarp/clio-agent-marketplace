@@ -1,0 +1,94 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "talking-face",
+  "version": "0.1.0",
+  "description": "A voice and a face for CLIO: a tab reads the agent's answers aloud as they are written, and you can talk to it with CLIO's own dictation. The face is a service of Anam (anam.ai) and needs your own key; a free one has 30 minutes. What is read aloud goes to Anam.",
+  "author": {
+    "name": "IoWarp Team"
+  },
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "voice",
+    "avatar",
+    "speech",
+    "accessibility"
+  ],
+  "extensions": {
+    "ai.iowarp.clio": {
+      "title": "Talking face",
+      "tabs": [
+        {
+          "id": "face",
+          "title": "Face",
+          "titles": {
+            "es": "Cara",
+            "el": "Πρόσωπο",
+            "ja": "顔"
+          },
+          "icon": "audio-lines",
+          "page": "views/face.html"
+        }
+      ],
+      "data": [
+        "limits",
+        "session",
+        "turn"
+      ],
+      "settings": [
+        {
+          "name": "avatar",
+          "title": "Face",
+          "description": "The id of an avatar, from lab.anam.ai.",
+          "default": "071b0286-4cce-4808-bee2-e642f1062de3"
+        },
+        {
+          "name": "avatar_model",
+          "title": "Model of the face",
+          "description": "The Anam model that draws it. Leave it empty for the avatar's own.",
+          "default": "cara-4.1-express"
+        },
+        {
+          "name": "voice",
+          "title": "Voice",
+          "description": "The id of a voice, from lab.anam.ai.",
+          "default": "de23e340-1416-4dd8-977d-065a7ca11697"
+        },
+        {
+          "name": "minutes",
+          "title": "Longest session, in minutes",
+          "description": "Anam counts the minutes of a session, also the silent ones.",
+          "default": 5
+        },
+        {
+          "name": "idle_seconds",
+          "title": "Stop after this silence, in seconds",
+          "description": "A session ends by itself when nobody has said anything for this long.",
+          "default": 60
+        }
+      ],
+      "sign_ins": [
+        {
+          "name": "anam",
+          "title": "Anam API key",
+          "description": "From your account at lab.anam.ai. A free account has one.",
+          "hosts": [
+            "api.anam.ai"
+          ]
+        }
+      ],
+      "network": [
+        "api.anam.ai",
+        "connect.anam.ai"
+      ],
+      "capabilities": [
+        "live_connections",
+        "answer",
+        "thinking",
+        "send_messages",
+        "session",
+        "settings",
+        "web"
+      ]
+    }
+  }
+}
