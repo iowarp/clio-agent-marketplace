@@ -1,0 +1,25 @@
+{
+  "name": "@clio-marketplace/science-log-viewer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The page of the science-log plugin's tab, built into ai.iowarp.clio/source/views",
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "build": "tsc && vite build"
+  },
+  "dependencies": {
+    "lucide-react": "1.77.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.8"
+  }
+}

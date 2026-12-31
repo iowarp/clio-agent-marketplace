@@ -1,8 +1,23 @@
-"""The study log. Its tools are built into CLIO: entries are written through its task history."""
+"""The Science log: a study as its agent writes it, a page that shows it, and its report.
 
-from clio import Plugin, native_tool
+An entry is a record of this plugin (``log.py``), so a study is read and written with what every
+plugin has. The rules of the log are in ``entries.py``, ``checks.py`` and ``runs.py``. The page
+``views/study.html`` is built from ``viewer/`` of this plugin.
+"""
 
-from .study_recorded import study_recorded
+from clio import Capability, Plugin, Role, Tab
+
+from .stopping import plan_checks, study_recorded
+from .tools import (
+    export_measurements,
+    link,
+    list_studies,
+    log_entry,
+    query_log,
+    set_status,
+    write_report,
+)
+from .view import call, study, study_rows
 
 
 class ScienceLog(Plugin):
@@ -10,18 +25,44 @@ class ScienceLog(Plugin):
     what was run, which checks held, where results disagree and the evidence behind each claim.
     """
 
-    version = "1.5.3"
+    version = "2.0.0"
     author = "IoWarp Team"
     license = "BSD-3-Clause"
     keywords = ["science", "study", "hypotheses", "provenance"]
     requires = ["delegation", "orchestration"]
-    tools = [
-        # The log's own tools stay listed whenever science-log is active; exports stay deferred.
-        native_tool("log_entry", defer=False),
-        native_tool("link", defer=False),
-        native_tool("set_status", defer=False),
-        native_tool("query_log", defer=False),
-        native_tool("list_studies", defer=False),
-        native_tool("export_measurements"),
+    capabilities = [
+        Capability.session,
+        Capability.records,
+        Capability.calls,
+        Capability.tasks,
+        Capability.artifacts,
+        Capability.questions,
+        Capability.models,
     ]
-    hooks = [study_recorded]
+    tools = [
+        log_entry,
+        link,
+        set_status,
+        query_log,
+        list_studies,
+        export_measurements,
+        write_report,
+    ]
+    hooks = [study_recorded, plan_checks]
+    roles = {"report": Role("Writes the report of a study from its log", title="Study report")}
+    data = [study, call, study_rows]
+    tabs = [
+        Tab(
+            "study",
+            title="Science log",
+            titles={
+                "es": "Registro científico",
+                "el": "Επιστημονικό ημερολόγιο",
+                "ja": "サイエンスログ",
+            },
+            icon="flask-conical",
+            page="views/study.html",
+            links=["science-entry"],
+            sources={"study": study_rows},
+        )
+    ]
