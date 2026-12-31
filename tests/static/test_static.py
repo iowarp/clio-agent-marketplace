@@ -49,6 +49,7 @@ EXTENSION_FIELDS = {
     "runtimes",
     "roles",
     "settings",
+    "sign_ins",
 }
 #: Top-level keys outside agent-plugins 1.0.0 that clio-agent still reads.
 #: Exact, so a new one fails until it is reviewed.

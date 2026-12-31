@@ -87,6 +87,11 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = push ] || [ "${{ steps.changed.outputs.servers }}" = true ]; then
             echo "CLIO_D2_SERVERS=all" >> "$GITHUB_ENV"
           fi
+      - name: Every generated package is what its class makes
+        run: |
+          uv run --python 3.14 --prerelease=allow \
+            --with "clio-agent @ git+https://github.com/iowarp/clio-agent@${{ env.CLIO_AGENT_REF }}" \
+            clio-agent plugin export plugins --check
       - name: Install, servers and catalogs in clio-agent
         env:
           CLIO_TOOLS_ARTIFACT_DIR: ${{ runner.temp }}/tools
