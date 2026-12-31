@@ -24,6 +24,8 @@ import {
   resolveThemeColor,
   useThemeKey,
 } from './@clio/view-kit-react.js';
+import { dimensionLines, type Dimensions } from './dimensions';
+import { DimensionsPanel } from './dimensions-panel';
 import { explodeOffsets } from './explode';
 import { binaryStl, glbOf } from './export';
 import { AxisGizmo } from './gizmo';
@@ -115,19 +117,30 @@ function partAt(facts: readonly PartFacts[], locator: string): number | undefine
  */
 export function ModelView({
   view,
-  mesh,
+  mesh: saved,
+  dimensions,
   name,
   format,
   kept,
   onKeep,
+  onSaved,
 }: {
   view: View;
+  /** What the open file holds. */
   mesh: ParsedFeaMesh;
+  dimensions: Dimensions;
   name: string;
   format: MeshFormat;
   kept?: KeptView;
   onKeep: (now: KeptView) => void;
+  /** The person saved the part they changed, and this is it. */
+  onSaved: (mesh: ParsedFeaMesh, version: string) => void;
 }) {
+  // A part with other dimensions stands in for the saved one, and the person can look at both.
+  const [showsSaved, setShowsSaved] = useState(false);
+  const { mesh: rebuilt } = dimensions;
+  const mesh = (!showsSaved && rebuilt) || saved;
+  useEffect(() => setShowsSaved(false), [rebuilt]);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState<CadScene>();
   const theme = useThemeKey();
@@ -199,15 +212,18 @@ export function ModelView({
     };
   }, []);
   const camera = useRef(kept?.camera);
+  const drew = useRef<CadScene>(undefined);
   useEffect(() => {
     if (!scene) return;
+    // The first model starts whole, from the isometric view, or as the person left it. One that
+    // takes its place, with other dimensions, is looked at from where the camera is.
+    const pose = drew.current === scene ? scene.pose() : camera.current;
+    drew.current = scene;
     scene.setModel(mesh, colors, edgeColorForTheme());
-    // A new model starts whole, from the isometric view; one the person left, as it was.
     scene.frameIsometric(mesh.bounds, up);
-    if (!camera.current) return;
+    if (!pose) return;
     scene.setProjection(projection);
-    scene.setPose(camera.current);
-    camera.current = undefined;
+    scene.setPose(pose);
     // Colours follow the theme through setColors below, and the projection its own effect.
   }, [scene, mesh, up]);
   useEffect(() => {
@@ -244,6 +260,14 @@ export function ModelView({
     [scene, measure.shapes, measure.pendingPoint, accent],
   );
   useEffect(() => scene?.requestRender(), [scene, measure.shapes, measure.pending]);
+
+  // Measured on a part that is another now, they would be wrong.
+  const measuredOn = useRef(mesh);
+  const { clear } = measure;
+  useEffect(() => {
+    if (measuredOn.current !== mesh) clear();
+    measuredOn.current = mesh;
+  }, [clear, mesh]);
 
   // The exploded view eases open and shut, at once when motion is reduced.
   const animation = useRef(0);
@@ -380,6 +404,16 @@ export function ModelView({
   // What CLIO's frame shows for the view: its buttons, the rows of its menu, the size, the formats.
   const controls: Controls = {
     buttons: [
+      ...(dimensions.available
+        ? [
+            {
+              id: 'dimensions',
+              label: say('Dimensions'),
+              icon: 'pencil',
+              pressed: dimensions.open,
+            },
+          ]
+        : []),
       { id: 'measure', label: say('Measure'), icon: 'ruler', pressed: measureOpen },
       { id: 'section', label: say('Section'), icon: 'scissors', pressed: Boolean(section) },
       ...(multipart
@@ -426,6 +460,7 @@ export function ModelView({
           ]),
       { id: 'png', label: say('PNG image of this view') },
     ],
+    unsaved: dimensions.changes.length > 0,
   };
   const declared = JSON.stringify(controls);
   useEffect(() => void view.controls(JSON.parse(declared) as Controls), [declared, view]);
@@ -433,6 +468,7 @@ export function ModelView({
   const stem = name.replace(/\.[^.]+$/u, '') || 'model';
   useEffect(() => {
     const used: Record<string, () => void> = {
+      dimensions: () => dimensions.setOpen(!dimensions.open),
       measure: toggleMeasure,
       section: toggleSection,
       explode: toggleExplode,
@@ -516,6 +552,7 @@ export function ModelView({
       focus,
       measurements: measure.items,
       measuring: Boolean(measure.pending),
+      dimensions: dimensionLines(dimensions),
     });
     if (now.join('\n') !== lines.current) void view.state(now);
     lines.current = now.join('\n');
@@ -536,6 +573,7 @@ export function ModelView({
     });
   }, [
     cameraMoves,
+    dimensions,
     edges,
     explode,
     explodeOpen,
@@ -581,7 +619,9 @@ export function ModelView({
     ['front', say('Front')],
     ['right', say('Right')],
   ];
-  const anyPanel = measureOpen || Boolean(section) || explodeOpen || Boolean(selectedFacts);
+  const dimensionsShown = dimensions.open && dimensions.available;
+  const anyPanel =
+    dimensionsShown || measureOpen || Boolean(section) || explodeOpen || Boolean(selectedFacts);
   return (
     <div className="view" onKeyDown={onKeyDown}>
       <div
@@ -633,6 +673,14 @@ export function ModelView({
       ) : null}
       {anyPanel ? (
         <ToolColumn onCover={setCover}>
+          {dimensionsShown ? (
+            <DimensionsPanel
+              dimensions={dimensions}
+              onSaved={onSaved}
+              onShowSaved={setShowsSaved}
+              saved={showsSaved}
+            />
+          ) : null}
           {selectedFacts ? (
             <SelectionPanel
               focus={focus}

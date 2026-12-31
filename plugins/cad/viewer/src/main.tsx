@@ -1,7 +1,7 @@
 import './model.css';
 
 import { EyeIcon } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Json, View } from './@clio/view-kit.js';
 import {
@@ -11,6 +11,7 @@ import {
   type ParsedFeaMesh,
 } from './@clio/view-kit-mesh.js';
 import { StateView, ViewKitProvider } from './@clio/view-kit-react.js';
+import { useDimensions, type Values } from './dimensions';
 import { formatBytes, formatOf } from './format';
 import { ModelView, type KeptView } from './model-view';
 import { asked, connectPage, keeper } from './page';
@@ -22,6 +23,7 @@ const ASK_ABOVE_BYTES = 8 * 1024 * 1024;
 
 /** What the page keeps of a file: that it was read although it is large, and how it was left. */
 interface Kept {
+  dimensions?: { open: boolean; values: Values };
   /** Of which version of the file `view` is. */
   version: string;
   anyway: boolean;
@@ -37,18 +39,29 @@ type Reading =
 function Model({ view, format }: { view: View; format: MeshFormat }) {
   const [file, setFile] = useState(view.file!);
   const [kept] = useState(() => view.context.memory as unknown as Kept | undefined);
+  const dimensions = useDimensions(view, format, kept?.dimensions);
+  const { fileChanged, open, values } = dimensions;
   const [anyway, setAnyway] = useState(kept?.anyway ?? false);
   const [reading, setReading] = useState<Reading>({ step: 'reading' });
   const keep = useMemo(() => keeper(view), [view]);
+  const left = useRef<KeptView>(undefined);
   const onKeep = useCallback(
     (now: KeptView) => {
-      const value: Kept = { version: file.version, anyway, view: now };
+      left.current = now;
+      const value: Kept = {
+        version: file.version,
+        anyway,
+        view: now,
+        dimensions: { open, values },
+      };
       keep(value as unknown as Json);
     },
-    [anyway, file.version, keep],
+    [anyway, file.version, keep, open, values],
   );
 
   const asks = file.size > ASK_ABOVE_BYTES && !anyway;
+  /** The version the person saved from here, whose model is on screen already. */
+  const held = useRef('');
   const read = useCallback(() => {
     if (asks) return setReading({ step: 'asking' });
     let over = false;
@@ -67,10 +80,13 @@ function Model({ view, format }: { view: View; format: MeshFormat }) {
     };
   }, [asks, format, view]);
   // A new version is read while the one before it stays on screen.
-  useEffect(read, [read, file.version]);
+  useEffect(() => (held.current === file.version ? undefined : read()), [read, file.version]);
   useEffect(() => {
-    asked.fileChanged = () => setFile(view.file!);
-  }, [view]);
+    asked.fileChanged = () => {
+      setFile(view.file!);
+      fileChanged();
+    };
+  }, [fileChanged, view]);
 
   const { step } = reading;
   useEffect(() => {
@@ -82,11 +98,25 @@ function Model({ view, format }: { view: View; format: MeshFormat }) {
   if (reading.step === 'shown')
     return (
       <ModelView
+        dimensions={dimensions}
         format={format}
         kept={kept?.version === file.version ? kept.view : undefined}
         mesh={reading.mesh}
         name={file.name}
         onKeep={onKeep}
+        onSaved={(mesh, version) => {
+          held.current = version;
+          setReading({ step: 'shown', mesh });
+          setFile((now) => ({ ...now, version }));
+          // A version of a result is shown by a page of its own, which starts from this at once.
+          const next: Kept = {
+            version,
+            anyway,
+            view: left.current,
+            dimensions: { open, values: {} },
+          };
+          void view.remember(next as unknown as Json).catch(() => undefined);
+        }}
         view={view}
       />
     );
