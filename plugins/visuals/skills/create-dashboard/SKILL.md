@@ -105,7 +105,7 @@ A dashboard can follow data that keeps changing. A chart or table whose `dataUri
 study as it is now and shows new entries as they arrive, so a dashboard that is a
 study's view (attached with `log_entry`, `type: view`, `dashboard_id`) needs no
 republishing to stay current. A source with no rows yet is accepted and reported in
-the result as `study_sources_unchecked`: its columns are checked once rows exist.
+the result as `data_sources_unchecked`: its columns are checked once rows exist.
 
 A source can also be a file or a stream. `artifact://artifact_<id>` shows one fixed
 version. `artifact://<workspace>/<name>@latest` follows the newest version of that
