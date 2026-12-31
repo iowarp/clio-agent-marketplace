@@ -91,7 +91,9 @@ def made_in(into: Path, held: Mapping[str, tuple[int, int]], script: str) -> lis
 
 def _named(objects: Iterable[tuple[str, Any]], cq: ModuleType, stem: str) -> Any:
     """The shown objects as one assembly of named parts, or ``None`` when nothing is solid."""
-    whole, taken = cq.Assembly(name=stem), set()
+    # The whole is one of the names, and a single part has the script's.
+    root = f"{stem} model"
+    whole, taken = cq.Assembly(name=root), {root}
 
     def add(name: str, shape: Any, color: Any = None) -> None:
         wanted, number = name, 2
@@ -107,7 +109,7 @@ def _named(objects: Iterable[tuple[str, Any]], cq: ModuleType, stem: str) -> Any
                 solids = shape.Solids() or [shape]
                 for number, solid in enumerate(solids, start=1):
                     add(f"{name} {number}" if len(solids) > 1 else name, solid)
-    return whole if taken else None
+    return whole if len(taken) > 1 else None
 
 
 def _model(found: dict[str, Any], shown: list, exported: list, cq: ModuleType, stem: str) -> Any:
