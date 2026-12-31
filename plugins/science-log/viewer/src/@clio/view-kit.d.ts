@@ -47,6 +47,8 @@ export interface ToolResult {
 export interface View {
   readonly context: Context;
   ready(): void;
+  /** Whether CLIO answers a request here. Tools are off in an exported conversation. */
+  offers(request: string): boolean;
   data(name: string, args?: { [key: string]: Json }): Promise<DataResult>;
   follow(
     name: string,

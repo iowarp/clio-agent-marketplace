@@ -1,14 +1,16 @@
-"""What the Science log's page and the charts of a study read. Nothing here changes anything."""
+"""What the Science log's page, the charts of a study and an export of its conversation read.
+Nothing here changes anything."""
 
 from typing import Any
 
 from clio import PluginHost, view_data
-from clio.host import ConversationInfo, ConversationOrigin, HostError, TaskSort
+from clio.host import CallRecord, ConversationInfo, ConversationOrigin, HostError, TaskSort
 
 from .labels import human_entry_labels
 from .log import Log, Reading, dashboards, stops_of
 from .report import report_status
 from .rows import STUDY_URI, rows_of_checks, rows_of_entries, rows_of_measurements, summary_of
+from .study_text import text_of_study
 
 _RELATIONS = {
     ConversationOrigin.fork: "fork",
@@ -21,6 +23,10 @@ _RELATIONS = {
 async def study(request: dict, host: PluginHost) -> dict[str, Any]:
     """The study of the conversation: its entries, conversations, views, report and what waits."""
 
+    return await _study(host)
+
+
+async def _study(host: PluginHost) -> dict[str, Any]:
     log, here = Log(host), host.session.id
     name = await log.study_of()
     if not name:
@@ -147,20 +153,65 @@ async def call(request: dict, host: PluginHost) -> dict[str, Any]:
     ref, conversation = str(request["ref"]), str(request.get("conversation") or "")
     for found in await host.calls.query(conversation=conversation):
         if found.ref == ref or found.ref.endswith("/" + ref):
-            return {
-                "environment": dict(found.environment),
-                "files": [
-                    {
-                        "direction": str(use.edge),
-                        "artifact_id": use.artifact,
-                        "path": use.path,
-                        "sha256": use.sha256,
-                        "command": use.command,
-                    }
-                    for use in found.artifacts
-                ],
-            }
+            return _facts(found)
     raise LookupError("The call is not in the conversation any more.")
+
+
+def _facts(call: CallRecord) -> dict[str, Any]:
+    return {
+        "environment": dict(call.environment),
+        "files": [
+            {
+                "direction": str(use.edge),
+                "artifact_id": use.artifact,
+                "path": use.path,
+                "sha256": use.sha256,
+                "command": use.command,
+            }
+            for use in call.artifacts
+        ],
+    }
+
+
+@view_data("calls")
+async def calls(request: dict, host: PluginHost) -> dict[str, Any]:
+    """`call` for every call the study cites, by its id: what a saved copy of the page reads."""
+
+    return await _cited(host, (await _study(host)).get("entries") or [])
+
+
+async def _cited(host: PluginHost, entries: list[dict[str, Any]]) -> dict[str, Any]:
+    wanted: dict[str, set[str]] = {}
+    for entry in entries:
+        fields = entry["fields"]
+        named = [(row.get("call_id"), row.get("session")) for row in fields.get("lineage") or ()]
+        named += [(row.get("analysis_call"), "") for row in (fields, *(fields.get("claims") or ()))]
+        for name, where in named:
+            conversation, _, one = str(name or "").removeprefix("call:").rpartition("/")
+            if one:
+                wanted.setdefault(conversation or where or entry["branch"], set()).add(one)
+    found = {}
+    for conversation, names in wanted.items():
+        try:
+            ran = await host.calls.query(conversation=conversation)
+        except HostError:
+            continue  # the conversation is gone, and what it wrote is read all the same
+        by_id = {call.ref.rpartition("/")[2]: call for call in ran}
+        found |= {name: _facts(by_id[name]) for name in names if name in by_id}
+    return found
+
+
+@view_data("export")
+async def export(request: dict, host: PluginHost) -> dict[str, Any] | None:
+    """What an exported conversation has of its study: the text to read, and all of it as data."""
+
+    found = await _study(host)
+    if not found["in_study"]:
+        return None
+    return {
+        "text": text_of_study(found),
+        "data": {**found, "calls": await _cited(host, found["entries"])},
+    }
 
 
 @view_data("rows")
@@ -207,4 +258,4 @@ async def study_rows(request: dict, host: PluginHost) -> list[dict[str, Any]]:
     ]
 
 
-__all__ = ["call", "study", "study_rows"]
+__all__ = ["call", "calls", "export", "study", "study_rows"]

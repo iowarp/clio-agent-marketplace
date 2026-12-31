@@ -17,7 +17,7 @@ from .tools import (
     set_status,
     write_report,
 )
-from .view import call, study, study_rows
+from .view import call, calls, export, study, study_rows
 
 
 class ScienceLog(Plugin):
@@ -50,7 +50,7 @@ class ScienceLog(Plugin):
     ]
     hooks = [study_recorded, plan_checks]
     roles = {"report": Role("Writes the report of a study from its log", title="Study report")}
-    data = [study, call, study_rows]
+    data = [study, call, calls, study_rows, export]
     tabs = [
         Tab(
             "study",

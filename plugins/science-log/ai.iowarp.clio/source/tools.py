@@ -58,7 +58,7 @@ def _still_open(reading: Reading, branch: str) -> dict[str, Any]:
     return {"unsettled": rows, "not_closed": said(rows)} if rows else {}
 
 
-@tool(title="Log entry", bookkeeping=True, defer=False)
+@tool(title="Record log entry", subject="type", bookkeeping=True, defer=False)
 async def log_entry(
     type: Kind,
     fields: Annotated[
@@ -156,7 +156,7 @@ async def log_entry(
     return result
 
 
-@tool(title="Link entries", bookkeeping=True, defer=False)
+@tool(title="Link log entries", subject="relation", bookkeeping=True, defer=False)
 async def link(from_id: str, relation: Relation, to_id: str, host: PluginHost) -> dict[str, Any]:
     """Add a relation between two entries of the study, such as evidence that supports another branch's
     hypothesis. ran links an experiment to a run of it: to_id is the call: reference its tool
@@ -171,7 +171,7 @@ async def link(from_id: str, relation: Relation, to_id: str, host: PluginHost) -
         return refused.to_dict()
 
 
-@tool(title="Set entry status", bookkeeping=True, defer=False)
+@tool(title="Update log status", subject="status", bookkeeping=True, defer=False)
 async def set_status(entry_id: str, status: str, reason: str, host: PluginHost) -> dict[str, Any]:
     """Record a status change of an entry (for a question: answered or superseded; for a hypothesis:
     supported, refuted or superseded; for a dropped, unrun or superseded experiment: abandoned
@@ -235,7 +235,7 @@ async def _selected(
     return reading, found[-limit:] if limit > 0 else found
 
 
-@tool(title="Query study log", read_only=True, defer=False)
+@tool(title="Query science log", read_only=True, defer=False)
 async def query_log(host: PluginHost, filter: dict[str, Any] | None = None) -> dict[str, Any]:
     """Read the study's entries, every branch's, with sources and current status. filter may hold type
     (question, hypothesis, experiment, observation, evidence, reframe, conclusion, conflict,
