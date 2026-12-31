@@ -17,15 +17,23 @@ export function connectPage(languageChanged: (locale: string) => void): Promise<
   });
 }
 
-/** Unit: ms. */
-const KEEP_AFTER_MS = 300;
-
-/** Keeps a value for the page's next load, once it holds still. */
+/**
+ * Keeps a value for the page's next load, at once: the person may open another file right after
+ * the change, and the page is gone then. While CLIO takes one, only the newest waits.
+ */
 export function keeper(view: View): (value: Json) => void {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  return (value) => {
-    clearTimeout(timer);
-    // What is too much to keep is only not found again.
-    timer = setTimeout(() => void view.remember(value).catch(() => undefined), KEEP_AFTER_MS);
+  let newest: Json | undefined;
+  let keeping = false;
+  return async (value) => {
+    newest = value;
+    if (keeping) return;
+    keeping = true;
+    while (newest !== undefined) {
+      const now = newest;
+      newest = undefined;
+      // What is too much to keep is only not found again.
+      await view.remember(now).catch(() => undefined);
+    }
+    keeping = false;
   };
 }
