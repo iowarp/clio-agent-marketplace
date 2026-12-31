@@ -1,4 +1,5 @@
-import type { Json, View } from './@clio/view-kit.js';
+import type { View } from './@clio/view-kit.js';
+import { keeper } from './keep';
 
 /**
  * h5web keeps the reader's settings (color map, scales, notation, the tree's width) in the
@@ -15,14 +16,8 @@ export function keepSettings(view: View): void {
   if (!kept.has('h5web:heatmap'))
     kept.set('h5web:heatmap', JSON.stringify({ state: { keepRatio: false }, version: 12 }));
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const keep = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      const value: Json = Object.fromEntries(kept);
-      void view.remember(value, { everywhere: true });
-    }, 300);
-  };
+  const take = keeper(view, { everywhere: true });
+  const keep = () => take(Object.fromEntries(kept));
   const storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = {
     getItem: (name) => kept.get(name) ?? null,
     setItem: (name, value) => {

@@ -60,8 +60,13 @@ export async function readValues(
 type Row = { value: unknown } | { error: string };
 
 /** What one of the functions of {@link TOGETHER} says of some objects. */
-export async function readObjects(view: View, name: string, paths: string[]): Promise<Row[]> {
-  const { bytes } = await answered(view.data(name, { paths }));
+export async function readObjects(
+  view: View,
+  name: string,
+  paths: string[],
+  progress?: (at: { message?: string }) => void,
+): Promise<Row[]> {
+  const { bytes } = await answered(view.data(name, { paths }, { progress }));
   if (!bytes) throw new Error(`The plugin gave no ${name}.`);
   return jsonOf(bytes) as Row[];
 }
