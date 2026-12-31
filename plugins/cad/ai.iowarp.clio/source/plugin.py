@@ -51,7 +51,6 @@ async def _run(
     script: Path,
     values: Mapping[str, float],
     into: Path,
-    scratch: Path,
     *,
     output: str = "",
     limit: float = 0,
@@ -78,7 +77,7 @@ async def _run(
         "output": output,
         "limit": limit,
     }
-    return await BUILDER.build(job, scratch)
+    return await BUILDER.build(job)
 
 
 def _size(lengths: list[float]) -> str:
@@ -118,11 +117,10 @@ async def cad_build(
         raise BuildFailed(f"There is no script {path} in the workspace")
     if output and (Path(output).name != output or output.startswith(".")):
         raise BuildFailed(f"output is a name such as bracket-3mm, with no folder; got {output!r}")
-    scratch = await host.paths.scratch()
-    into = scratch / "tool" / uuid.uuid4().hex
+    into = await host.paths.scratch() / "tool" / uuid.uuid4().hex
     try:
         try:
-            answer = await _run(script, values or {}, into, scratch, output=output)
+            answer = await _run(script, values or {}, into, output=output)
         except BuildFailed as failed:
             printed = str(failed.about.get("printed") or "")[-500:]
             said = f". The script printed: {printed}" if printed else ""
@@ -235,7 +233,7 @@ async def part_dimensions(request: dict, host: PluginHost) -> dict[str, Any]:
     except DimensionError as exc:
         return {"failed": {"message": f"{source.script.name}, {exc}"}}
     if rows:  # the first change then takes the time of the script
-        warming = asyncio.create_task(BUILDER.warm(await host.paths.scratch()))
+        warming = asyncio.create_task(BUILDER.warm())
         _WARMING.add(warming)
         warming.add_done_callback(_warmed)
     known = source.listed.get("script_sha256")
@@ -258,8 +256,8 @@ async def build(request: dict, host: PluginHost) -> dict[str, Any]:
     """Run the script with `values` for some of its dimensions. Nothing of the person's changes:
     `built` gives the files it made, and those to save are named with what each one is."""
     open_name = (await host.file.info()).name
-    scratch = await host.paths.scratch()
-    kept = scratch / "views" / hashlib.sha256(str(await host.file.path()).encode()).hexdigest()[:16]
+    kept = await host.paths.scratch() / "views"
+    kept /= hashlib.sha256(str(await host.file.path()).encode()).hexdigest()[:16]
     name = uuid.uuid4().hex
     try:
         source = await _source(host.file)
@@ -268,7 +266,6 @@ async def build(request: dict, host: PluginHost) -> dict[str, Any]:
             source.script,
             values,
             kept / name,
-            scratch,
             output=source.output,
             limit=_VIEW_SECONDS,
             kept=not source.variant,
