@@ -236,6 +236,8 @@ def _evidence(check: dict[str, Any]) -> str:
     id="plan-checks",
     title="Keeps a plan open while its study's checks are",
     may=(Power.deny, Power.change),
+    # A fault in this bookkeeping must not keep the agent from updating its plan.
+    fail_closed=False,
 )
 async def plan_checks(ev, host: PluginHost):
     """Give the items of the checklist that are checks their evidence from the log, and refuse to
