@@ -34,6 +34,7 @@ EXTENSION_FIELDS = {
     "kernel_bindings",
     "follows",
     "tabs",
+    "mentions",
     "accounts",
     "elicitation",
     "title",
