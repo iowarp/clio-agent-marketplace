@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hdf5",
-  "version": "1.2.3",
-  "description": "Open and inspect HDF5 files through clio-kit's hdf5 MCP server, with the HDF5 team's `hdf5` skill: how to use the tools with bounded reads, and reference guides on layout, chunking, filters, cloud and parallel access, drivers and clio-core ingest.",
+  "version": "1.3.0",
+  "description": "Open and inspect HDF5 files through clio-kit's hdf5 MCP server, with the HDF5 team's `hdf5` skill: how to use the tools with bounded reads, and reference guides on layout, chunking, filters, cloud and parallel access, drivers and clio-core ingest. A viewer opens the files for the person: the tree, tables, plots, images, slices and attributes.",
   "author": {
     "name": "IoWarp Team"
   },
@@ -13,7 +13,40 @@
   ],
   "extensions": {
     "ai.iowarp.clio": {
-      "title": "HDF5"
+      "title": "HDF5",
+      "viewers": [
+        {
+          "id": "arrays",
+          "title": "Data arrays",
+          "titles": {
+            "es": "Matrices de datos",
+            "el": "Πίνακες δεδομένων",
+            "ja": "データ配列"
+          },
+          "icon": "table",
+          "files": [
+            "*.h5",
+            "*.hdf5",
+            "*.he5",
+            "*.nxs",
+            "*.nc",
+            "*.nc4"
+          ],
+          "page": "views/arrays.html",
+          "default": true
+        }
+      ],
+      "data": [
+        "objects",
+        "attributes",
+        "names",
+        "values",
+        "link"
+      ],
+      "requirements": [
+        "h5py>=3.14",
+        "h5grove>=4,<5"
+      ]
     }
   }
 }
