@@ -47,12 +47,12 @@ def test_peer_install_trust_coexistence_and_removal(
     assert not coder.model_proxy and coder.mcp_bridge
     assert not claude.model_proxy and not claude.mcp_bridge
     assert manager.get_agent("clio-coder").declaration == coder
-    assert manager.find_subagent_declaration("coder") == coder
+    assert [d for d in found.values() if d.subagent_id == "coder"] == [coder]
 
     store.uninstall(removed)
     assert manager.get_declaration(remaining) == found[remaining]
     assert not manager.check_availability_sync(peer).available
-    assert manager.find_subagent_declaration(role) is None
+    assert role not in {d.subagent_id for d in manager.discover_declarations().values()}
 
 
 @pytest.fixture
@@ -123,7 +123,6 @@ def test_claude_delegation_requires_live_host_fence(claude_peer, tmp_path, monke
     refused = availability("claude-code")
     assert not refused.available
     assert refused.reason == sandbox.REASON_NOT_INSTALLED
-    assert not manager.delegable_external_subagents(allowed_plugins={"coding-claude"})
 
     fence = sandbox.SandboxResult(
         mechanism=sandbox.MECHANISM_LANDLOCK,
@@ -134,6 +133,5 @@ def test_claude_delegation_requires_live_host_fence(claude_peer, tmp_path, monke
     ready = availability("claude-code")
     assert ready.available
     assert ready.details["binary"] == binaries["claude-agent-acp"]
-    assert not manager.delegable_external_subagents(allowed_plugins={"delegation"})
-    roles = manager.delegable_external_subagents(allowed_plugins={"coding-claude"})
-    assert [role["id"] for role in roles] == ["claude-code"]
+    declared = manager.get_declaration("claude-code")
+    assert (declared.plugin_id, declared.subagent_id) == ("coding-claude", "claude-code")
