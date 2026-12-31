@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import type { View } from './@clio/view-kit.js';
 import { StateView, ViewKitProvider } from './@clio/view-kit-react.js';
 import { LogView, type KeptLog } from './log-view';
-import { asked } from './page';
+import { asked, isSavedCopy, readCalls } from './page';
 import type { ScienceLog } from './types';
 import { say } from './words';
 
@@ -36,7 +36,12 @@ function Study({ view, first }: { view: View; first?: string }) {
     [again, view],
   );
   useEffect(() => {
-    if (log || failed) view.ready();
+    // The export keeps what was read until the page is ready.
+    if (log && isSavedCopy(view))
+      void readCalls(view)
+        .catch(() => undefined)
+        .then(() => view.ready());
+    else if (log || failed) view.ready();
   }, [failed, log, view]);
 
   if (!log)

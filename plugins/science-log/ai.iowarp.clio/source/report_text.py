@@ -252,7 +252,7 @@ def _resolved_check_outcome(
     return "pending"
 
 
-def _format_actor(raw: Any) -> str:
+def actor_name(raw: Any) -> str:
     """Human label for a ``status_by`` / ``answered_by`` actor (dict or str)."""
 
     if isinstance(raw, dict):
@@ -286,7 +286,7 @@ def check_result_label(
     cid = str(check.get("id") or "")
 
     if status == "waived":
-        by = _format_actor(check.get("status_by"))
+        by = actor_name(check.get("status_by"))
         reason = str(check.get("status_reason") or "").strip()
         if by and reason:
             return f"Waived (by {by}: {reason})"
@@ -348,8 +348,22 @@ def _standing_target_map(entries: list[dict[str, Any]]) -> dict[str, dict[str, A
     return {}
 
 
-def build_checks_markdown(entries: list[dict[str, Any]]) -> str:
-    """The ``## Checks`` section, from the study's effective ``entries``."""
+def criterion_text(fields: dict[str, Any]) -> str:
+    """Where a check's criterion is from, and what it asks for."""
+
+    asked = fields.get("criterion")
+    spec = ""
+    if isinstance(asked, dict):
+        value = asked.get("expected", "")
+        if "min" in asked or "max" in asked:
+            value = f"{asked.get('min', '')}..{asked.get('max', '')}"
+        spec = " ".join(f"{asked.get('field', '')} {asked.get('operator', '')} {value}".split())
+    return "; ".join(filter(None, (str(fields.get("basis") or "").strip(), spec)))
+
+
+def build_checks_markdown(entries: list[dict[str, Any]], *, basis: bool = False) -> str:
+    """The ``## Checks`` section, from the study's effective ``entries``. ``basis`` adds where
+    each check's criterion is from."""
 
     found = [entry for entry in entries if entry.get("type") == "check"]
     if not found:
@@ -362,8 +376,8 @@ def build_checks_markdown(entries: list[dict[str, Any]]) -> str:
         "",
         "*Filled in from the log. The agent did not write this table.*",
         "",
-        "| Check | Kind | Results | Result |",
-        "| --- | --- | ---: | --- |",
+        "| Check | Kind | Results | Result |" + (" Basis |" if basis else ""),
+        "| --- | --- | ---: | --- |" + (" --- |" if basis else ""),
     ]
     for check in found:
         derived = check.get("derived") or _checks.check_facts(study, check)
@@ -374,12 +388,13 @@ def build_checks_markdown(entries: list[dict[str, Any]]) -> str:
             _escape_cell(
                 check_result_label(entries, check, derived=derived, standing_targets=standing)
             ),
+            *([_escape_cell(criterion_text(check.get("fields") or {}))] if basis else []),
         )
         lines.append(f"| {' | '.join(cells)} |")
     return "\n".join(lines)
 
 
-def _normalize_citations(body: str, study: str, labels: dict[str, str]) -> str:
+def cited_in_words(body: str, study: str, labels: dict[str, str]) -> str:
     """Normalize ``science-entry://`` links and scrub bare ``e_...`` ids from visible prose."""
 
     def _replace_link(match: re.Match[str]) -> str:
@@ -428,7 +443,7 @@ def compile_study_report(
 
     # Strip any prior header comment if the draft repeated one.
     body = _HEADER_RE.sub("", draft_markdown or "").strip()
-    body = _normalize_citations(body, study, labels)
+    body = cited_in_words(body, study, labels)
 
     # Strip any model-authored ``## Checks`` section before inserting the authoritative table.
     had_placeholder = CHECKS_PLACEHOLDER in body

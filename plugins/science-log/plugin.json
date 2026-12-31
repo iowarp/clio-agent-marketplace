@@ -42,7 +42,9 @@
       "data": [
         "study",
         "call",
-        "rows"
+        "calls",
+        "rows",
+        "export"
       ],
       "roles": {
         "report": {
