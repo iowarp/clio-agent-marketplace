@@ -133,7 +133,7 @@ export interface Offer {
  * instead. `offered` hears the formats of one drawing together.
  */
 export function exportsOf(view: View, offered: (offers: Offer[]) => void): GetExportURL {
-  let drawing: Offer[] | undefined;
+  let drawing: Map<string, Offer> | undefined;
   return (format, dataset, selection, builtIn) => {
     if (!builtIn) {
       // Same offer as h5web's own: files of numeric arrays only.
@@ -146,13 +146,14 @@ export function exportsOf(view: View, offered: (offers: Offer[]) => void): GetEx
         ? bytesOf(builtIn())
         : readValues(view, { path, selection, form: format });
     if (!drawing) {
-      const all: Offer[] = (drawing = []);
+      const all = (drawing = new Map<string, Offer>());
       queueMicrotask(() => {
         drawing = undefined;
-        offered(all);
+        offered([...all.values()]);
       });
     }
-    drawing.push({ format, path, selection, bytes });
+    // Drawn twice in a row, the last says what is there.
+    drawing.set(format, { format, path, selection, bytes });
     return async () => new Blob([await bytes()]);
   };
 }

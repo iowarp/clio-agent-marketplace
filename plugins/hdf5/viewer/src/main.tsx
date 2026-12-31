@@ -242,7 +242,6 @@ function Viewer({
   useEffect(() => {
     if (!state) return;
     const { modes, mode, explorer } = state;
-    if (modes.length && !mode) return; // h5web is between two of them
     void view.controls({
       facts: facts.map((text) => ({ text })),
       modes: modes.length
@@ -250,7 +249,7 @@ function Viewer({
             {
               id: 'mode',
               label: words.showAs,
-              value: mode!,
+              value: mode ?? 'none',
               options: modes.map((id) => ({ id, label: words[id], icon: ICONS[id] })),
             },
           ]
@@ -273,7 +272,7 @@ function Viewer({
     const at = saved[0]?.selection;
     void view.state([
       `${view.file?.name}: ${facts.join(', ') || 'the whole file'}`,
-      `Shown as ${mode ?? 'its attributes'}${at ? `, at the slice [${at}]` : ''}`,
+      mode ? `Shown as ${mode}${at ? `, at the slice [${at}]` : ''}` : 'There is nothing to show of it',
       explorer ? 'The tree of the file is open' : 'The tree of the file is closed',
     ]);
   }, [facts, pictured, saved, state, view, words]);
