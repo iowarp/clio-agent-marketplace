@@ -47,6 +47,18 @@ jobs:
             )
             echo "::endgroup::"
           done
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: plugins/hdf5/viewer/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The page of a viewer is what its sources build
+        run: |
+          for viewer in plugins/*/viewer; do
+            (cd "$viewer" && pnpm install --frozen-lockfile && pnpm build)
+          done
+          git diff --exit-code -- plugins
       - name: spotter pyright
         working-directory: plugins/spotter/impl
         run: uv run --no-sync pyright
@@ -113,7 +125,7 @@ jobs:
           uv run --python 3.14 --prerelease=allow \
             --with "clio-agent @ git+https://github.com/iowarp/clio-agent@${{ env.CLIO_AGENT_REF }}" \
             --with "numpy>=1.24" --with "jsonschema>=4.18" --with pyarrow --with trimesh \
-            --with h5py --with adios2 --with netCDF4 \
+            --with h5py --with "h5grove>=4,<5" --with adios2 --with netCDF4 \
             --with pynrrd --with scipy --with scikit-image --with tifffile --with pillow \
             --with "zarr>=3" --with xarray --with psutil --with matplotlib \
             --with "pytetwild==0.4.2" \

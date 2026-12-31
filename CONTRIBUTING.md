@@ -33,6 +33,12 @@ This marketplace uses the native Agent Plugins 1.0.0 format with CLIO's
   a parent plugin replaces the list with a literal one that names `core`
   (`plugins = ["core", "spotter"]`).
 
+A page a plugin shows (`Tab`, `Viewer`) is served from `source/views/`. A page written by hand
+is kept there. One that needs a build has its sources in `plugins/<id>/viewer/`, with a
+`package.json` and a `pnpm-lock.yaml`, and `pnpm build` there writes `source/views/`. The built
+files are committed, because a plugin is installed as it is in this repository; CI builds them
+again and fails where they differ. See [hdf5](plugins/hdf5/viewer/).
+
 An external ACP peer is a plugin capability, not an `agents/*.py` entry.
 Define one `clio.AcpExternalAgent` subclass in `ai.iowarp.clio/source/peer.py`,
 with literal identity and subagent alias attributes for SDK generation, and list it in
@@ -58,8 +64,8 @@ python scripts/check_model_pins.py .
 python scripts/check_skill_literals.py .
 ```
 
-plus ruff and the end-to-end tests of the plugin MCP server packages
-(`plugins/*/impl`), and `scripts/repin_clio_relay.py --check` when
+plus the build of each viewer's page (`plugins/*/viewer`), ruff and the end-to-end tests of the
+plugin MCP server packages (`plugins/*/impl`), and `scripts/repin_clio_relay.py --check` when
 `plugins/clio-relay/` changes.
 
 `agent` runs against a real clio-agent:
