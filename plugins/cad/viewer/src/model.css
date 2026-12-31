@@ -1,0 +1,382 @@
+/* What lies over the model. The colours are the theme's tokens, from CLIO's view kit. */
+
+#root {
+  height: 100%;
+}
+
+.view {
+  background: color-mix(in oklab, var(--muted) 40%, transparent);
+  container-type: inline-size;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.view p,
+.view h3,
+.view ul {
+  margin: 0;
+  padding: 0;
+}
+
+.view ul {
+  list-style: none;
+}
+
+.canvas {
+  cursor: grab;
+  inset: 0;
+  outline: none;
+  position: absolute;
+}
+
+.canvas:active {
+  cursor: grabbing;
+}
+
+.canvas[data-measuring] {
+  cursor: crosshair;
+}
+
+.canvas:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.quiet,
+.panel-title h3,
+.size,
+.percent {
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.name {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fill {
+  flex: 1;
+}
+
+.at-end {
+  margin-left: auto;
+}
+
+.at-start {
+  align-self: flex-start;
+}
+
+/* A panel: the parts, a tool's, the selected part's. */
+
+.panel {
+  background: color-mix(in oklab, var(--popover) 95%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  box-shadow: 0 1px 2px var(--shadow-color);
+  color: var(--popover-foreground);
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  pointer-events: auto;
+}
+
+.panel-title {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.panel-title h3 {
+  font-weight: 500;
+}
+
+.small-icon {
+  height: 1.5rem;
+  width: 1.5rem;
+}
+
+.view .small-icon svg,
+.view .glyph {
+  height: 0.875rem;
+  width: 0.875rem;
+}
+
+.panel li {
+  align-items: center;
+  border-radius: 0.25rem;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.125rem 0.25rem;
+}
+
+.panel li:hover,
+.panel li[data-selected] {
+  background: var(--accent);
+}
+
+.found > li {
+  align-items: flex-start;
+}
+
+/* The choice in use stands out on a panel, whose ground is nearly the choice's own. */
+.panel [data-slot='toggle-group-item'][data-state='on'] {
+  background: var(--menu-highlight);
+  border-color: var(--ring);
+}
+
+.spread {
+  width: 100%;
+}
+
+.spread > * {
+  flex: 1 1 auto;
+  padding-inline: 0.375rem;
+}
+
+.percent {
+  text-align: right;
+  width: 2.5rem;
+}
+
+.parts {
+  gap: 0.25rem;
+  left: 0.5rem;
+  max-height: calc(100% - 1rem);
+  max-width: calc(100% - 1rem);
+  overflow: auto;
+  position: absolute;
+  top: 0.5rem;
+  width: 14rem;
+}
+
+.parts button:not([data-slot]) {
+  background: none;
+  border: 0;
+  border-radius: 0.25rem;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.125rem 0;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.parts li[data-selected] button {
+  font-weight: 500;
+}
+
+.parts button:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.parts button:disabled {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+.parts .quiet {
+  gap: 0.25rem;
+}
+
+.swatch {
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  flex: none;
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+/* The open tools: a sheet along the bottom, or a column at the right (`SHEET_BELOW_PX`). */
+
+.tools {
+  bottom: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  left: 0.5rem;
+  max-height: 48%;
+  overflow-y: auto;
+  pointer-events: none;
+  position: absolute;
+  right: 0.5rem;
+}
+
+.size {
+  background: color-mix(in oklab, var(--background) 80%, transparent);
+  border-radius: 0.25rem;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  pointer-events: none;
+  position: absolute;
+}
+
+.view .size {
+  padding: 0.125rem 0.375rem;
+}
+
+/* The standard views, and the axes as the camera sees them. */
+
+.turning {
+  align-items: center;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.25rem;
+  position: absolute;
+  right: 0.5rem;
+  top: 0.5rem;
+}
+
+.gizmo {
+  background: color-mix(in oklab, var(--background) 60%, transparent);
+  border-radius: 999px;
+  position: relative;
+}
+
+.gizmo svg {
+  color: var(--muted-foreground);
+  inset: 0;
+  position: absolute;
+}
+
+.gizmo button {
+  align-items: center;
+  background: var(--background);
+  border: 1px solid color-mix(in oklab, var(--foreground) 40%, transparent);
+  border-radius: 999px;
+  display: flex;
+  font-size: 0.625rem;
+  font-weight: 600;
+  height: 1.25rem;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 1.25rem;
+}
+
+.gizmo button.behind {
+  background: color-mix(in oklab, var(--background) 80%, transparent);
+  border: 1px dashed color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+  color: var(--muted-foreground);
+  font-size: 0.5rem;
+  font-weight: 400;
+  height: 1rem;
+  width: 1rem;
+}
+
+.gizmo button:hover {
+  background: var(--accent);
+}
+
+@container (min-width: 672px) {
+  .size {
+    display: none;
+  }
+
+  .tools {
+    bottom: auto;
+    left: auto;
+    max-height: calc(100% - 8rem);
+    top: 0.5rem;
+    width: 18rem;
+  }
+
+  .turning {
+    bottom: 0.5rem;
+    flex-direction: column;
+    top: auto;
+  }
+}
+
+/* The measurements' labels, on their lines, and what the pointer would snap to. */
+
+.labels {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+}
+
+.label {
+  background: color-mix(in oklab, var(--background) 90%, transparent);
+  border: 1px solid color-mix(in oklab, var(--primary) 40%, transparent);
+  border-radius: 0.25rem;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  left: 0;
+  line-height: 1.35;
+  padding: 0.125rem 0.375rem;
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.label small {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+
+.snap {
+  align-items: center;
+  display: flex;
+  gap: 0.25rem;
+  left: 0;
+  position: absolute;
+  top: 0;
+}
+
+.snap > :first-child {
+  background: var(--background);
+  border: 2px solid var(--primary);
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+.snap > [data-kind='vertex'] {
+  border-radius: 999px;
+}
+
+.snap > [data-kind='edge'] {
+  transform: rotate(45deg);
+}
+
+.snap > [data-kind='face'] {
+  background: none;
+  border-radius: 0.25rem;
+  border-width: 1px;
+}
+
+.snap > :last-child {
+  background: var(--primary);
+  border-radius: 0.25rem;
+  color: var(--primary-foreground);
+  font-size: 0.625rem;
+  font-weight: 500;
+  padding: 0 0.25rem;
+}

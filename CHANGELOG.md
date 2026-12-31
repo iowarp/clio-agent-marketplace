@@ -4,6 +4,7 @@
 
 ### Added
 
+- cad 0.2.0: the viewer for 3D files, which was part of the CLIO app: `.step`, `.stp`, `.stl`, `.3mf`, `.obj`, `.ply`, `.glb` and `.gltf` with their parts, measuring, sections, an exploded view, standard views and exports to STL, GLB and PNG. How a file was left is found again when it is opened again, and a part that is picked can go into the message. The page is built from CLIO's view kit and needs nothing of Python. It reads STEP with OpenCASCADE as WebAssembly (`occt-import-js` 0.0.23, LGPL-2.1), which is in the plugin unmodified (7.6 MB) and loads when the first STEP opens. Needs a CLIO that serves the view kit's React parts and 3D viewport to a page: raise `min_clio_version` to that release before this is published.
 - hdf5 1.3.0: the viewer for HDF5 files, which was part of the CLIO app: the tree, tables, plots, images, slices, attributes and search, with copy, exports and a dataset sent to the agent. It opens `.h5`, `.hdf5`, `.he5`, `.nxs`, `.nc` and `.nc4`. It reads with h5py and h5grove in an environment of its own, which CLIO installs at the first use, a part of one slice at a time and at most 256 MB for a slice. A link into a file outside the workspace asks the person. Needs CLIO 0.9.7.9.
 
 ### Changed
