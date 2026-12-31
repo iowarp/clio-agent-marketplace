@@ -1,5 +1,5 @@
 {
-  "plugin_version": "0.5.4",
+  "plugin_version": "0.5.5",
   "tools": [
     {
       "name": "query_tasks",

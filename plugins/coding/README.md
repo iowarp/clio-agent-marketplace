@@ -2,7 +2,7 @@
 
 Open **Code** on a Git repository to work directly with the installed
 `clio-coder acp`. No parent agent, delegation tools or Claude installation are
-needed. [ClioCoder](ai.iowarp.clio/peers/clio_coder.py) is the only peer that
+needed. [ClioCoder](ai.iowarp.clio/source/peer.py) is the only peer that
 claims this view. If it is unavailable, Code does not switch to another peer.
 
 Sign in once in CLIO. Its first-party coding engine, `clio-coder`, uses that

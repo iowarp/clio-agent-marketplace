@@ -3,7 +3,7 @@
 
 Skills, prompt fragments and subagent prompts should encode checks, not facts
 about one dataset or experiment. Every plugin under ``plugins/`` is scanned:
-its ``skills/`` tree and its ``ai.iowarp.clio/prompt/`` Markdown. Two
+its ``skills/`` tree and the Markdown of its prompts. Two
 mechanisms catch leaked facts:
 
 * ``plugins/<id>/lint-denylist.txt`` -- one literal per line (``#`` starts a
@@ -31,7 +31,8 @@ STRICT_MARKER = ".lint-l3"
 ALLOW_MARKER = "lint: allow-literal"
 
 PLUGINS_DIR = "plugins"
-PROMPT_DIR = ("ai.iowarp.clio", "prompt")
+#: Prompt fragments, and in a plugin with a class the prompts of its subagents.
+PROMPT_DIRS = (("ai.iowarp.clio", "prompt"), ("ai.iowarp.clio", "source", "prompt"))
 # Directories inside a plugin that hold test data rather than shipped prompts.
 _SKIPPED_PACK_DIRS = frozenset({"tests", "evals", "fixtures", "fixture", "__pycache__"})
 _BINARY_PROBE_BYTES = 8192
@@ -129,9 +130,10 @@ def vendored_files(pack: Path) -> set[Path]:
 
 def iter_scanned_files(pack: Path) -> Iterator[Path]:
     """Yield the plugin files whose text is checked for leaked literals."""
-    prompt = pack.joinpath(*PROMPT_DIR)
-    if prompt.is_dir():
-        yield from sorted(p for p in prompt.rglob("*.md") if p.is_file())
+    for parts in PROMPT_DIRS:
+        prompt = pack.joinpath(*parts)
+        if prompt.is_dir():
+            yield from sorted(p for p in prompt.rglob("*.md") if p.is_file())
     skills = pack / "skills"
     if skills.is_dir():
         vendored = vendored_files(pack)
@@ -168,7 +170,7 @@ def _body_start(lines: Sequence[str]) -> int:
 
 def prompt_file(path: Path, pack: Path) -> bool:
     """Whether ``path`` is a prompt fragment or subagent prompt (frontmatter is not scanned)."""
-    return path.is_relative_to(pack.joinpath(*PROMPT_DIR))
+    return any(path.is_relative_to(pack.joinpath(*parts)) for parts in PROMPT_DIRS)
 
 
 def _strict_hits(line: str) -> Iterator[tuple[str, str]]:

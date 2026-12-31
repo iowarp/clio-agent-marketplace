@@ -32,16 +32,18 @@ from clio_agent.flows.outcomes import (
     TaskStateUncertain,
 )
 from clio_agent.flows.values import CallResult, FlowWorkspace, render_input
-from clio_agent.plugins.loader import import_plugin_module
+from clio_agent.plugins.code import import_file
+from clio_agent.plugins.source import PluginSource
 
 PLUGIN = Path(__file__).resolve().parents[1]
 
 
-def _load_flow_module() -> Any:
-    return import_plugin_module(PLUGIN, "flows/deep_research.py")
+def _module(name: str) -> Any:
+    source = PluginSource.at(PLUGIN)
+    return import_file(source, source.python_root / name)
 
 
-flow_module = _load_flow_module()
+flow_module = _module("flows/deep_research.py")
 DeepResearch = flow_module.DeepResearch
 
 
@@ -1398,8 +1400,8 @@ def test_controlled_end_to_end_search_fallback_excludes_covered_engine_diagnosti
 def test_redirected_web_fetch_binds_claims_cited_by_requested_url() -> None:
     """Live clio-agent web_fetch reports redirects via ``requested_url`` + ``url``."""
 
-    evidence_mod = import_plugin_module(PLUGIN, "evidence.py")
-    quote_gate_mod = import_plugin_module(PLUGIN, "quote_gate.py")
+    evidence_mod = _module("evidence.py")
+    quote_gate_mod = _module("quote_gate.py")
 
     requested = "https://doi.org/10.1088/1742-6596/1620/1/012004"
     final = "https://iopscience.iop.org/article/10.1088/1742-6596/1620/1/012004"
@@ -1468,7 +1470,7 @@ def test_redirected_web_fetch_binds_claims_cited_by_requested_url() -> None:
 def test_pagination_and_empty_titles_use_leading_heading_without_dropping_numeric_titles() -> None:
     """Observed Gurnett PDF pagination/empty titles, plain numeric titles, and bad paper title."""
 
-    evidence_mod = import_plugin_module(PLUGIN, "evidence.py")
+    evidence_mod = _module("evidence.py")
 
     url = (
         "https://space.physics.uiowa.edu/~dag/publications/"
@@ -1597,7 +1599,7 @@ def test_pagination_and_empty_titles_use_leading_heading_without_dropping_numeri
 def test_consistent_source_titles_across_blocks_wrapped_headings_and_redirects() -> None:
     """Consistent order-independent titles per cited source, wrapped H1s, and DOI redirects."""
 
-    evidence_mod = import_plugin_module(PLUGIN, "evidence.py")
+    evidence_mod = _module("evidence.py")
 
     gurnett_url = (
         "https://space.physics.uiowa.edu/~dag/publications/"

@@ -12,11 +12,20 @@ This marketplace uses the native Agent Plugins 1.0.0 format with CLIO's
   installed CLIO, CLIO keeps the last compatible version instead of breaking.
 - `plugins/<id>/` is one plugin: `plugin.json`, portable `skills/<name>/SKILL.md`
   (the `name` equals the folder: lowercase letters, digits and hyphens) and
-  `mcp.json`, plus `ai.iowarp.clio/` for CLIO parts: `tools/` (built-in tool
-  claims), `prompt/` (fragments with `id: <plugin>.<name>` and a `section`;
-  files without a section are plain prompts such as `prompt/subagents/<id>.md`),
-  `subagents/`, `peers/`, `hooks/` and `a2ui/<catalog>/`. MCP launchers reference the
-  plugin folder as `${PLUGIN_ROOT}`.
+  `mcp.json`, plus `ai.iowarp.clio/` for CLIO parts: `source/` (below), `prompt/`
+  (fragments with `id: <plugin>.<name>` and a `section`), `injections/`, `kernel/` and
+  `a2ui/<catalog>/`. MCP launchers reference the plugin folder as `${PLUGIN_ROOT}`.
+- A plugin with Python parts (tools, behaviors, subagents, flows, peers, data functions)
+  is a class: `ai.iowarp.clio/source/plugin.py` holds one `clio.Plugin` subclass that lists
+  them and states the version, author, license, requirements, settings and runtimes. Its
+  other Python files and its subagents' prompts are beside it in `source/`, where a path in
+  the class starts. `plugin.json` is generated from the class, and committed because other
+  hosts read this repository. Change the class, then run
+  `clio-agent plugin export plugins` ([Generated packages](#generated-packages)).
+  Keys that no attribute of the class has (`connections`, `follows`, `kernel_bindings`, ...)
+  are written in `plugin.json` by hand and kept, as are `skills/` and the text files around
+  `source/`. A plugin of only skills and an MCP server has no class: all its files are
+  written by hand.
 - `agents/*.py` holds one Python class per agent (`clio.Agent`, or
   `StandardAgent`/`ScienceAgent` from `agents/standard.py`). An agent owns only
   its identity (`id`, `version`, `name`, `role`, `description`) and its plugin
@@ -25,11 +34,10 @@ This marketplace uses the native Agent Plugins 1.0.0 format with CLIO's
   (`plugins = ["core", "spotter"]`).
 
 An external ACP peer is a plugin capability, not an `agents/*.py` entry.
-Define one `clio.AcpExternalAgent` subclass in `ai.iowarp.clio/peers/*.py`
-with literal identity and subagent alias attributes for SDK generation. Keep
-only metadata such as title and platforms in `plugin.json`. Launchers resolve
-executables at use time, never while importing a declaration. A plugin-local
-launcher path is relative to `ai.iowarp.clio/`. See [coding](plugins/coding/)
+Define one `clio.AcpExternalAgent` subclass in `ai.iowarp.clio/source/peer.py`,
+with literal identity and subagent alias attributes for SDK generation, and list it in
+`peers` of the plugin's class. Launchers resolve executables at use time, never while
+importing a declaration. A plugin-local launcher path starts in `source/`. See [coding](plugins/coding/)
 and [coding-claude](plugins/coding-claude/). When advancing clio-agent's
 marketplace pin, regenerate its SDK names with `scripts/generate_marketplace_module.py`
 in that repository; do not maintain a second declaration here.
@@ -57,6 +65,7 @@ plus ruff and the end-to-end tests of the plugin MCP server packages
 `agent` runs against a real clio-agent:
 
 ```sh
+clio-agent plugin export plugins --check  # each package is what its class makes
 pytest tests/agent           # install, MCP servers and A2UI catalogs
 pytest plugins/*/tests       # one end-to-end run per skill script
 ```
@@ -68,6 +77,14 @@ path and requires each one's live tools to equal the plugin's `tools.json`; set
 live `tools.json` as the `tools-json` artifact. It also checks each A2UI catalog
 against the Basic and clio-workspace kernels its components implement, and the
 examples in its `instructions.md`.
+
+### Generated packages
+
+`clio-agent plugin export plugins` writes the files each plugin's class makes
+(`plugin.json`; for a class with MCP servers also `mcp.json` and
+`.claude-plugin/plugin.json`), and `--check` fails where a committed one differs. Run it
+after every change to a class, the version included. When the plugin has a `tools.json`,
+its `plugin_version` changes with the version.
 
 ### No unjustified model pins
 
@@ -83,8 +100,8 @@ A station id, a row count, or a measured ratio ("values are ~40× too small")
 copied from a run the plugin was tuned on is L3 leakage: the agent then asserts
 it for every other dataset.
 
-`check_skill_literals.py` scans each plugin's `ai.iowarp.clio/prompt/` Markdown
-(fragment bodies and subagent prompts) and every text file under `skills/`
+`check_skill_literals.py` scans the Markdown of each plugin's `ai.iowarp.clio/prompt/` and
+`ai.iowarp.clio/source/prompt/` (fragment bodies and subagent prompts) and every text file under `skills/`
 (SKILL.md, bundled scripts and references). It skips `tests/`, `evals/` and
 `fixtures/` directories.
 

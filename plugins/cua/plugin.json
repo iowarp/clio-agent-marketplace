@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cua",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Operate desktop applications in the background with the Cua Driver connector, while the person keeps working: the driver's own skill pack for its tools, its accessibility and pixel actions, background and foreground delivery, and each operating system's limits. It belongs to the Cua Driver connector: add it to a conversation while that connector is enabled.",
   "author": {
     "name": "IoWarp Team"
