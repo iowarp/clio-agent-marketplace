@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cad",
-  "version": "0.2.0",
-  "description": "Parametric CAD with CadQuery: model a part (a wing section, a duct, a body, a bracket) as a script, run it on CLIO's own uv and Python with a CadQuery release that has wheels for that Python, and export STEP and a checked, watertight STL, for example as geometry for a simulation. A viewer opens 3D files (STEP, STL, 3MF, OBJ, PLY, glTF) for the person: the parts, measuring, sections and an exploded view.",
+  "version": "0.3.0",
+  "description": "Parametric CAD with CadQuery: model a part (a wing section, a duct, a body, a bracket) as a script, build it with a tool that has CadQuery, and get a STEP, an STL and a checked list of its parts, for example as geometry for a simulation. A viewer opens 3D files (STEP, STL, 3MF, OBJ, PLY, glTF) for the person: the parts, measuring, sections and an exploded view, and the dimensions of a part a script made, to change and save.",
   "author": {
     "name": "IoWarp Team"
   },
@@ -38,9 +38,31 @@
             "*.glb",
             "*.gltf"
           ],
+          "companions": [
+            "*.py",
+            "*.parts.json",
+            "*.step",
+            "*.stp",
+            "*.stl",
+            "*.3mf"
+          ],
           "page": "views/model.html",
+          "edits": true,
           "default": true
         }
+      ],
+      "data": [
+        "dimensions",
+        "build",
+        "built"
+      ],
+      "capabilities": [
+        "session",
+        "paths"
+      ],
+      "requirements": [
+        "cadquery>=2.8",
+        "trimesh>=4.5"
       ]
     }
   }

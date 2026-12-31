@@ -30,6 +30,8 @@ export interface StateInput {
   measurements: readonly Measurement[];
   /** A distance or angle whose first pick is placed. */
   measuring?: boolean;
+  /** Of the script that made the part (`dimensionLines`). */
+  dimensions: readonly string[];
 }
 
 const AXES = ['X', 'Y', 'Z'] as const;
@@ -177,6 +179,7 @@ function allLines(input: StateInput): string[] {
   } else lines.push('Selected part: none');
   input.measurements.forEach((item, index) => lines.push(measurementLine(item, index, input)));
   if (!input.measurements.length) lines.push('Measurements: none');
+  lines.push(...input.dimensions);
   if (input.measuring) lines.push('Measuring: a first point is placed, the second is not');
   return lines;
 }

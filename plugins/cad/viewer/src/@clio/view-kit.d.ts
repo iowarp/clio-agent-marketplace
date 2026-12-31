@@ -12,6 +12,20 @@ export interface Controls {
   menu?: (Control & { checked?: boolean })[];
   facts?: { text: string }[];
   exports?: { id: string; label: string; description?: string }[];
+  /** The person has edits that are not saved. */
+  unsaved?: boolean;
+}
+
+export interface FileFacts {
+  name: string;
+  size: number;
+  version: string;
+}
+
+export interface EditedFile {
+  target: { kind: 'open' } | { kind: 'companion'; name: string };
+  bytes: ArrayBuffer;
+  version?: string;
 }
 
 export interface Context {
@@ -38,8 +52,20 @@ export interface Handlers {
 
 export interface View {
   readonly context: Context;
-  readonly file: { name: string; size: number; version: string } | undefined;
+  readonly file: FileFacts | undefined;
+  readonly companions: readonly FileFacts[];
+  offers(request: 'clio/file/propose'): boolean;
   ready(): void;
+  data<T = Json>(
+    name: string,
+    args?: { [name: string]: Json },
+    options?: { signal?: AbortSignal; progress?: (at: { message?: string }) => void },
+  ): Promise<{ value?: T; bytes?: ArrayBuffer }>;
+  propose(
+    files: EditedFile[],
+    summary: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<{ state: 'saved' | 'discarded' | 'failed'; files: FileFacts[]; message: string }>;
   readAll(): Promise<ArrayBuffer>;
   controls(controls: Controls): Promise<void>;
   state(lines: string[]): Promise<void>;
