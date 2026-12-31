@@ -6,7 +6,6 @@ import asyncio
 import collections
 import contextlib
 import json
-import os
 import re
 import sys
 from pathlib import Path
@@ -39,16 +38,14 @@ class Builder:
         self._said: collections.deque[str] = collections.deque(maxlen=200)
         self._draining: asyncio.Task[None] | None = None
 
-    async def build(self, job: dict[str, Any], scratch: Path) -> dict[str, Any]:
+    async def build(self, job: dict[str, Any]) -> dict[str, Any]:
         """The answer of :func:`part_build.build`. Cancelling this ends the script.
-
-        ``scratch`` is the plugin's scratch folder, for what CadQuery's packages keep.
 
         Raises:
             BuildFailed: The script raised, made no part, crashed CadQuery or passed ``limit``.
         """
         async with self._turn:
-            process = await self._running(scratch)
+            process = await self._running()
             assert process.stdin is not None and process.stdout is not None
             self._said.clear()
             process.stdin.write(json.dumps(job).encode() + b"\n")
@@ -67,26 +64,21 @@ class Builder:
             raise BuildFailed(failed["message"], printed=answer["printed"], **about)
         return answer
 
-    async def warm(self, scratch: Path) -> None:
+    async def warm(self) -> None:
         """Have CadQuery loaded for the first build."""
         async with self._turn:
-            await self._running(scratch)
+            await self._running()
 
-    async def _running(self, scratch: Path) -> asyncio.subprocess.Process:
+    async def _running(self) -> asyncio.subprocess.Process:
         if self._process is not None and self._process.returncode is None:
             return self._process
         self._said.clear()
-        # ezdxf and matplotlib look for a cache as they load. The one of the person's computer is
-        # closed to a view's process, and Python before 3.14 raises where it may not look.
-        cache = scratch / "cache"
-        cache.mkdir(parents=True, exist_ok=True)
         process = self._process = await asyncio.create_subprocess_exec(
             sys.executable,
             *("-I", "-B", str(_SERVE)),
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
-            env={**os.environ, "XDG_CACHE_HOME": str(cache), "MPLCONFIGDIR": str(cache)},
             limit=_ANSWER_BYTES,
         )
         self._draining = asyncio.create_task(self._drain(process))
