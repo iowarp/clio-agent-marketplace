@@ -13,6 +13,7 @@ import asyncio
 import json
 import os
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -93,16 +94,23 @@ def _render(payload: dict[str, Any]) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
+@pytest.fixture
+def scratch(plugin: str) -> Iterator[Path]:
+    with tempfile.TemporaryDirectory(
+        prefix=f"d2-{plugin}-",
+        dir=os.environ.get("RUNNER_TEMP"),
+        ignore_cleanup_errors=True,
+    ) as folder:
+        yield Path(folder)
+
+
 @pytest.mark.parametrize("plugin", _selected())
 def test_servers_start_and_offer_exactly_the_shipped_tools(
-    plugin: str, records
+    plugin: str, scratch: Path, records
 ) -> None:
     from clio_agent.tools import mcp_prepare
 
     record = records[plugin]
-    scratch = Path(
-        tempfile.mkdtemp(prefix=f"d2-{plugin}-", dir=os.environ.get("RUNNER_TEMP"))
-    )
     specs = _specs(record, scratch)
     declared = list(_mcp(plugin))
     assert sorted(specs) == sorted(declared)

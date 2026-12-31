@@ -3,7 +3,9 @@ the way a person's first start installs it. Set before clio_agent is imported.""
 
 from __future__ import annotations
 
+import atexit
 import os
+import shutil
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -12,6 +14,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 HOME = Path(tempfile.mkdtemp(prefix="clio-home-", dir=os.environ.get("RUNNER_TEMP")))
+# After the session, however it ends: a server a test started may still use it until then.
+atexit.register(shutil.rmtree, HOME, ignore_errors=True)
 
 for key in list(os.environ):
     if key.startswith(("CLIO_AGENT_", "CLIO_PLUGIN", "CLIO_DEFAULT_MARKETPLACE")):
