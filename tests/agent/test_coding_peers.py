@@ -38,7 +38,7 @@ def test_peer_install_trust_coexistence_and_removal(
         }
         store.trust(plugin)
 
-    found = manager.discover_declarations()
+    found = {d.id: d for d in manager.discover_declarations().values()}
     coder = found["clio-coder"]
     claude = found["claude-code"]
     assert coder.subagent_id == "coder" and claude.subagent_id == "claude-code"
@@ -75,7 +75,7 @@ def test_native_adapter_availability_and_launch_plan(
     )
 
     manager, binaries = claude_peer
-    launcher = load_launcher(manager.discover_declarations()["claude-code"])
+    launcher = load_launcher(manager.get_declaration("claude-code"))
     assert launcher is not None
     binaries["claude"] = str(tmp_path / "claude")
     binaries["claude-code-acp"] = str(tmp_path / "legacy")
