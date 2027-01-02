@@ -35,8 +35,10 @@ or an unrelated table style substituted to avoid a missing-style error breaks
 the document's structure. The rendered overview shows whether an inserted
 heading, explanation and table landed in the intended order.
 
-Section breaks change orientation or headers. A multi-page document has page
-numbers. Headings kept with the following paragraph, widow control and captions
+Section breaks change orientation. A report has no header or footer, page
+numbers included, unless the user asks for one or the document already has it:
+running text at the top or bottom of every page reads as clutter. The title has
+no subtitle line under it for the same reason. Headings kept with the following paragraph, widow control and captions
 beside their figures prevent stranded lines. A deliberate page break helps a
 specific page; blank paragraphs are not a spacing system.
 

@@ -25,7 +25,7 @@ short sample content is a library check, not a completed report.
 ```javascript
 import { writeFile } from 'node:fs/promises';
 import {
-  Document, Footer, HeadingLevel, Packer, PageNumber, Paragraph,
+  Document, HeadingLevel, Packer, Paragraph,
   Table, TableCell, TableRow, TextRun, WidthType,
 } from 'docx';
 
@@ -60,12 +60,6 @@ const document = new Document({
         size: { width: 12240, height: 15840 }, // US Letter; use A4 if appropriate.
         margin: { top: 1080, right: 1080, bottom: 1080, left: 1080 },
       },
-    },
-    footers: {
-      default: new Footer({ children: [new Paragraph({
-        alignment: 'right',
-        children: [new TextRun({ children: ['Page ', PageNumber.CURRENT] })],
-      })] }),
     },
     children: [
       new Paragraph({ text: 'Evidence review', heading: HeadingLevel.TITLE }),

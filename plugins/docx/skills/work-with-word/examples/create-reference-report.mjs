@@ -2,8 +2,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
-import { Document, Footer, HeadingLevel, ImageRun, Packer,
-  PageNumber, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
+import { Document, HeadingLevel, ImageRun, Packer,
+  Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
 
 const output = resolve(process.argv[2] ?? 'reference-output');
 await mkdir(output, { recursive: true });
@@ -54,13 +54,8 @@ const document = new Document({
   sections: [{
     properties: { page: { size: { width: 12240, height: 15840 },
       margin: { top: 1080, right: 1080, bottom: 1080, left: 1080 } } },
-    footers: { default: new Footer({ children: [new Paragraph({ alignment: 'right',
-      children: [new TextRun({ text: 'Illustrative reference · ', size: 18 }),
-        new TextRun({ children: ['Page ', PageNumber.CURRENT], size: 18 })],
-    })] }) },
     children: [
       p('Sensor field review', { heading: HeadingLevel.TITLE }),
-      p('Illustrative reference report · fictional data for a layout example'),
       heading('Executive summary'),
       p('Station B has the highest follow-up mean in this fictional sample: 24 arbitrary units, compared with 19 at Station C and 16 at Station A. These are descriptive summaries. They do not establish a treatment effect, statistical significance or sensor reliability.'),
       p('The useful next decision is to verify calibration and recover the underlying paired observations before interpreting the differences. Equal observation counts make the summary easier to compare, but do not establish equivalent sampling conditions.'),

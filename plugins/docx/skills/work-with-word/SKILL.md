@@ -54,8 +54,12 @@ outline or placeholder is not a completed report. Results invented to fill pages
 are fabrication.
 
 A well-set report has a coherent heading hierarchy, readable body text around
-11–12 points, deliberate paragraph spacing, and page numbers when it runs to
-several pages. Figure captions stay with their figures, images keep their
+11–12 points and deliberate paragraph spacing. The title stands alone: the line
+under it is the first paragraph, and there is no subtitle, byline, date or
+source line beneath the title, and no header or footer. Where the data came from
+and what period it covers is a sentence in the text. A subtitle, a header, a
+footer or page numbers are added when the user asks for them, and kept when the
+document being changed already has them. Figure captions stay with their figures, images keep their
 proportions, and source images have enough detail. Quantitative evidence carries
 its units and source identifiers. Table headers repeat across pages; isolated
 headings and large accidental blank gaps are layout defects. A restrained report
