@@ -10,7 +10,8 @@
     await page.wait_for_load_state()
     shot = await page.screenshot(full_page=True)    # a path; look at it with view_image
 
-``browser.open(url)`` opens a page for this conversation, ``browser.pages()`` lists them and
+``browser.open(url)`` opens a page for this conversation, from an address or the path of a
+local file (``browser.open("report.html")``), ``browser.pages()`` lists them and
 ``browser.page("p2")`` returns one by id, so a page opened in an earlier script, or by the
 person in the shared tab, is reachable after the kernel restarts.
 ``browser.open(url, label="Decay rates", presentation="app")`` shows a page that is content
@@ -455,6 +456,13 @@ class Page:
         if width is not None:
             args["width"] = width
         result = await self._run("browser_screenshot", **args)
+        shot = result["screenshot"]
+        page, window = shot.get("page_height") or 0, shot.get("window_height") or 0
+        if not full_page and page > window:
+            _notice(
+                f"the picture shows {window} of the page's {page} pixels in height; "
+                "full_page=True takes all of it"
+            )
         return _saved(result)
 
     async def evaluate(self, expression: str, arg: Any = None) -> Any:
@@ -495,7 +503,7 @@ class Browser:
     async def open(
         self, url: str | None = None, *, label: str = "", presentation: str | None = None
     ) -> Page:
-        """Open a page, loading ``url`` when given.
+        """Open a page, loading ``url`` when given: an address, or the path of a local file.
 
         ``presentation="app"`` shows the page as content the person reads and operates,
         under ``label`` with no address row; ``"browser"`` shows it as a website. Left out,

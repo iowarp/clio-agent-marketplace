@@ -6,7 +6,7 @@ venue: IEEE journal
 class: IEEEtran
 options: [journal]
 entry: main.tex
-files: [main.tex, sections/body.tex, refs.bib]
+files: [main.tex, sections/body.tex, refs.bib, tuptm.fd, tuphv.fd, tupcr.fd]
 # The rules below are this kind of venue's usual defaults. Set them from the
 # call for papers of the venue the paper goes to.
 rules:

@@ -21,7 +21,8 @@ so a page survives a stopped script or a restarted kernel.
 
 ## Reading a page
 
-- A page comes from `page = await browser.open(url)` or `await browser.page(id)`.
+- A page comes from `page = await browser.open(url)` or `await browser.page(id)`. A local
+  file opens by its path: `await browser.open("report.html")`.
 - `print(await page.snapshot())` shows its structure. Each element has a ref
   (`[ref=f9e14]`); `page.get_by_ref("f9e14")` addresses it until the page changes.
 - Locators by role and name (`page.get_by_role("button", name="Save")`), label
@@ -67,7 +68,8 @@ so a page survives a stopped script or a restarted kernel.
 - When a result says `person_acted`, the person used the page since your last call, so
   what you saw before may have changed.
 - `await page.screenshot()` returns a PNG path in the scratch folder; `view_image` shows
-  it when the layout matters; `await page.screenshot(width=390)` lays the page out at a
+  it when the layout matters. It has what the window shows; the script's output says when
+  the page is longer, and `full_page=True` takes all of it. `await page.screenshot(width=390)` lays the page out at a
   phone's width for the shot and puts it back. The script prints the screenshot's `artifact://` link,
   which shows the image in an answer.
 - Downloads land in the session's scratch folder; the call that triggered one lists it
