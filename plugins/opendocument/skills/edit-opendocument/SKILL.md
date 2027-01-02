@@ -1,17 +1,15 @@
 ---
 name: edit-opendocument
-description: Use to create or revise ODT, ODS or ODP files natively, or apply OpenDocument review comments, preserving metadata, styles, formulas, comments and media.
+description: Use to read an ODT, ODS or ODP file, or to change one or apply its review comments through the modern Office copy CLIO makes of it.
 ---
 
-# Edit OpenDocument Files
+# Read and change OpenDocument files
 
-- `$inspect-office-package` inventories an existing ODT/ODS/ODP and compares it after an edit. The uncompressed first `mimetype` entry and `META-INF/manifest.xml` make the file a valid package.
-- An anchor resolves against `content.xml` plus the relevant text, table/cell, draw/page, or annotation identity.
-- `odfpy` handles supported creation and edits. A localized edit in a complex file can patch the narrow XML subtree and leave all other ZIP members as they were.
-- Automatic and named style references stay stable only when untouched. Formulas, namespaces, RDF metadata, signatures, macros, embedded objects, tracked changes, annotations, and media are part of the file.
-- `prepare_document` (`action="render"`) shows the affected pages/slides/sheets of all three formats; its `omitted`, `missing_characters` and `replaced_fonts` name what it could not draw and which fonts it substituted. It does not recalculate ODS: cached values stay as stored until the person's spreadsheet application opens the file.
-- A package comparison with a narrow allowlist shows drift. Normalizing unsupported features away removes them; an edit that would do so is blocked by that incompatibility.
-- ODF is canonical. An exported OOXML or PDF is a derived compatibility rendition, not a replacement unless the person asked for conversion.
-- `create_artifact` registers the ODF file. It gets a version-bound PDF preview for Clio's viewer automatically, kept in lineage rather than as another deliverable (`pdf_preview=false` omits it). Registering or listing that PDF separately makes it another deliverable. `pdf_previews` reports a failed conversion, which leaves the source registered, and what a preview could not draw.
+- CLIO reads `.odt`, `.ods` and `.odp` and writes none of them (`old_format`): a change goes into a `.docx`, `.xlsx` or `.pptx` beside the file, and the original stays as it is.
+- `prepare_document(path, action="modernize")` makes that copy, with the file's pages, styles and objects, and returns its path. `not_carried_over` lists what of this file is not in it, such as form fields, an updating table of contents, speaker notes or links on slides, and is empty when nothing is missing. The person hears of a loss that matters for what they asked. The skill of the copy's format covers the change itself.
+- `prepare_document` (`action="render"`) shows the pages, slides or sheets of all three formats; its `omitted`, `missing_characters` and `replaced_fonts` name what it could not draw and which fonts it substituted. An ODS shows the values stored in it, which nothing here calculates again.
+- `odfpy` reads content, metadata, annotations and tracked changes that a render does not show. `$inspect-office-package` inventories the package.
+- An anchor resolves against `content.xml` plus the relevant text, table/cell, draw/page, or annotation identity; the same place in the copy is found by its text.
+- A person whose own work needs OpenDocument can save the finished copy as one from their office application.
 
 [opendocument-package.md](references/opendocument-package.md) covers ODF-specific package facts.

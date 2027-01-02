@@ -19,7 +19,7 @@ with its pages, styles and objects, and returns its path; the change is made the
 lists, conditional formats or labels over a chart, and is empty when nothing is
 missing. The copy is an `.xlsm` when the macros could be kept. The list is worth
 reading before the change, and the person hears of a loss that matters for what they
-asked. CLIO refuses to write an `.xls` at all (`old_format`).  An old workbook is read
+asked. CLIO refuses to write an `.xls` at all (`old_format`). An old workbook is read
 through its rendered pages, or cell by cell in its copy.
 
 `prepare_document_runtime` returns the prepared Python environment, which

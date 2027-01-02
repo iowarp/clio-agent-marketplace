@@ -17,7 +17,7 @@ with its pages, styles and objects, and returns its path; the change is made the
 `not_carried_over` lists what of this file is not in the copy, such as speaker notes
 or slide transitions, and is empty when nothing is missing. It is worth reading before
 the change, and the person hears of a loss that matters for what they asked. CLIO
-refuses to write a `.ppt` at all (`old_format`).  An old deck is read through its
+refuses to write a `.ppt` at all (`old_format`). An old deck is read through its
 rendered pages, or shape by shape in its copy.
 
 `prepare_document_runtime` returns the execution-host commands and library
