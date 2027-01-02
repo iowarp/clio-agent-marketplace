@@ -8,8 +8,16 @@ description: Create, edit and inspect Word documents and templates, preserving e
 
 "A doc" or "a Word document" means the current format, `.docx`: people leave out the
 last letter when they speak, and the file written is a `.docx`. The `.doc` format from
-before 2007 is only read: when such a file has to change, the change goes into a
-new `.docx` beside it, and the old file stays as it is.
+before 2007 is only read, and so are `.rtf` and `.odt`: when such a file has to change,
+the change goes into a new `.docx` beside it, and the old file stays as it is.
+
+`prepare_document(path, action="modernize")` makes that `.docx` beside the old file,
+with its pages, styles and objects, and returns its path; the change is made there. A
+`.docx` made earlier from the same old file is the one to go on with.
+`not_carried_over` lists what of this file is not in the copy, such as form fields or
+where a comment starts, and is empty when nothing is missing. It is worth reading
+before the change, and the person hears of a loss that matters for what they asked.
+CLIO refuses to write a `.doc` at all (`old_format`).
 
 `prepare_document_runtime` returns this session's paths, packages, fonts and
 execution-host facts, with a prepared `python_argv` command. A Python project
@@ -74,10 +82,10 @@ than decorative boxes.
 `python-docx` does not provide every OOXML feature. Tracked changes, complex
 fields, native comments and unsupported objects live in the package XML and
 relationships, where `lxml` or `defusedxml` make scoped changes. A successful
-library save does not show that revisions or comments survived. A `.doc` or an `.rtf`
-renders to pages, which is how its content is read here. Its new `.docx` is written
-from that content, or is a copy the person saves from Word; no tool here carries
-the old file's styles and objects over.
+library save does not show that revisions or comments survived. A `.doc`, an `.rtf` or
+an `.odt` renders to pages, and `inspect` reads the text of its modern copy. Tracked
+changes of a `.doc` are accepted in both, and the answer says how many there were, or
+that they could not be checked and deleted words may stand there as ordinary text.
 
 Output written to a new workspace file leaves the source unchanged; reopening it
 shows the text, tables, sections and images.
