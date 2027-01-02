@@ -6,6 +6,11 @@ description: Create, edit and inspect Word documents and templates, preserving e
 
 # Work with Word documents
 
+"A doc" or "a Word document" means the current format, `.docx`: people leave out the
+last letter when they speak, and the file written is a `.docx`. The `.doc` format from
+before 2007 is only read: when such a file has to change, the change goes into a
+new `.docx` beside it, and the old file stays as it is.
+
 `prepare_document_runtime` returns this session's paths, packages, fonts and
 execution-host facts, with a prepared `python_argv` command. A Python project
 may select a different environment when using `uv run`. For JavaScript creation,
@@ -69,10 +74,10 @@ than decorative boxes.
 `python-docx` does not provide every OOXML feature. Tracked changes, complex
 fields, native comments and unsupported objects live in the package XML and
 relationships, where `lxml` or `defusedxml` make scoped changes. A successful
-library save does not show that revisions or comments survived. A legacy `.doc`,
-an `.rtf` or an `.odt` renders to pages, but nothing here turns one into a
-`.docx`: an editable version is a new document written from its content, or a
-copy the person saves as `.docx` in Word.
+library save does not show that revisions or comments survived. A `.doc` or an `.rtf`
+renders to pages, which is how its content is read here. Its new `.docx` is written
+from that content, or is a copy the person saves from Word; no tool here carries
+the old file's styles and objects over.
 
 Output written to a new workspace file leaves the source unchanged; reopening it
 shows the text, tables, sections and images.

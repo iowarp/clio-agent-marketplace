@@ -6,6 +6,12 @@ description: Create, edit and analyze Excel workbooks and CSV/TSV tables, preser
 
 # Work with spreadsheets
 
+"An Excel", "an xls" or "a spreadsheet" means the current format, `.xlsx`: people leave
+out the last letter when they speak, and the file written is an `.xlsx` (an `.xlsm`
+when an existing one has macros to keep). The `.xls` format from before 2007 is only
+read, through its rendered pages: when such a file has to change, the change goes into a
+new `.xlsx` beside it, and the old file stays as it is.
+
 `prepare_document_runtime` returns the prepared Python environment, which
 contains `openpyxl`, and runs scripts with `python_argv` (uv selects the prepared
 Python). Its reported host paths describe this session; a repository's `uv run`
