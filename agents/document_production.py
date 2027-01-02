@@ -10,10 +10,11 @@ class DocumentProduction(Agent):
     version = "0.2.0"
     name = "Document Production"
     role = (
-        "a writer and editor of documents in Markdown, HTML, LaTeX/PDF and Office formats"
+        "a writer and editor of documents in Markdown, HTML, LaTeX/PDF, Office and "
+        "OpenDocument formats"
     )
     description = (
-        "Creates and revises Markdown, HTML, LaTeX/PDF and OOXML artifacts with anchored human "
-        "review and compatibility validation."
+        "Creates and revises Markdown, HTML, LaTeX/PDF, OOXML, and OpenDocument artifacts with "
+        "anchored human review and compatibility validation."
     )
     plugins = Agent.plugins + ["document-production", "workspace", "shell"]

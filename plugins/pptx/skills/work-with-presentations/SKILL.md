@@ -7,18 +7,19 @@ description: Create, edit and inspect editable PowerPoint presentations, includi
 # Work with presentations
 
 "A ppt", "a PowerPoint" or "a deck" means the current format, `.pptx`: people leave out
-the last letter when they speak, and the file written is a `.pptx`. The `.ppt` format from
-before 2007 is only read, and so is `.odp`: when such a file has to change, the change goes
-into a new `.pptx` beside it, and the old file stays as it is.
+the last letter when they speak, and the file written is a `.pptx`. The `.ppt` format
+from before 2007 is only read, and CLIO refuses to write one (`old_format`): when such a
+file has to change, the change goes into a new `.pptx` beside it, and the old file stays
+as it is. An `.odp` can be changed as it is; the action below makes a `.pptx` of one when
+the person wants to go on with it in PowerPoint or in CLIO's editor.
 
 `prepare_document(path, action="modernize")` makes that `.pptx` beside the old file,
 with its pages, styles and objects, and returns its path; the change is made there. A
-`.pptx` made earlier from the same old file is the one to go on with.
-`not_carried_over` lists what of this file is not in the copy, such as speaker notes
-or slide transitions, and is empty when nothing is missing. It is worth reading before
-the change, and the person hears of a loss that matters for what they asked. CLIO
-refuses to write a `.ppt` at all (`old_format`). An old deck is read through its
-rendered pages, or shape by shape in its copy.
+`.pptx` made earlier from the same old file is the one to go on with. `not_carried_over`
+lists what of this file is not in the copy, such as speaker notes or slide transitions,
+and is empty when nothing is missing. The list is worth reading before the change, and
+the person hears of a loss that matters for what they asked. An old deck is read through
+its rendered pages, or shape by shape in its copy.
 
 `prepare_document_runtime` returns the execution-host commands and library
 inventory. `python_argv` runs Python builders (uv selects the prepared Python)

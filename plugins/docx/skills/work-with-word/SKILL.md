@@ -8,16 +8,17 @@ description: Create, edit and inspect Word documents and templates, preserving e
 
 "A doc" or "a Word document" means the current format, `.docx`: people leave out the
 last letter when they speak, and the file written is a `.docx`. The `.doc` format from
-before 2007 is only read, and so are `.rtf` and `.odt`: when such a file has to change,
-the change goes into a new `.docx` beside it, and the old file stays as it is.
+before 2007 is only read, and CLIO refuses to write one (`old_format`): when such a file
+has to change, the change goes into a new `.docx` beside it, and the old file stays as
+it is. An `.rtf` or an `.odt` can be changed as it is; the action below makes a `.docx`
+of one when the person wants to go on with it in Word or in CLIO's editor.
 
 `prepare_document(path, action="modernize")` makes that `.docx` beside the old file,
 with its pages, styles and objects, and returns its path; the change is made there. A
-`.docx` made earlier from the same old file is the one to go on with.
-`not_carried_over` lists what of this file is not in the copy, such as form fields or
-where a comment starts, and is empty when nothing is missing. It is worth reading
-before the change, and the person hears of a loss that matters for what they asked.
-CLIO refuses to write a `.doc` at all (`old_format`).
+`.docx` made earlier from the same old file is the one to go on with. `not_carried_over`
+lists what of this file is not in the copy, such as form fields or where a comment
+starts, and is empty when nothing is missing. The list is worth reading before the
+change, and the person hears of a loss that matters for what they asked.
 
 `prepare_document_runtime` returns this session's paths, packages, fonts and
 execution-host facts, with a prepared `python_argv` command. A Python project
@@ -35,7 +36,7 @@ ID and `file` argument; they are supporting guidance, not a required template or
 a substitute for the user's evidence.
 
 `examples/create-reference-report.mjs` is a runnable, fictional two-page report
-with a chart, native table, headings and page numbers. It loads with the same
+with a chart, native table, headings and page numbers. It loads with the
 skill ID and `file` argument and runs from the prepared JavaScript workspace;
 its sample data demonstrate composition, not user findings. A whole report
 builder embedded in one shell command exceeds launcher limits; a builder saved

@@ -7,20 +7,21 @@ description: Create, edit and analyze Excel workbooks and CSV/TSV tables, preser
 # Work with spreadsheets
 
 "An Excel", "an xls" or "a spreadsheet" means the current format, `.xlsx`: people leave
-out the last letter when they speak, and the file written is an `.xlsx` (an `.xlsm`
-when an existing one has macros to keep). The `.xls` format from before 2007 is only
-read, and so is `.ods`: when such a file has to change, the change goes into a new `.xlsx`
-beside it, and the old file stays as it is.
+out the last letter when they speak, and the file written is an `.xlsx` (an `.xlsm` when
+an existing one has macros to keep). The `.xls` format from before 2007 is only read,
+and CLIO refuses to write one (`old_format`): when such a file has to change, the change
+goes into a new `.xlsx` beside it, and the old file stays as it is. An `.ods` can be
+changed as it is; the action below makes an `.xlsx` of one when the person wants to go on
+with it in Excel or in CLIO's editor.
 
 `prepare_document(path, action="modernize")` makes that `.xlsx` beside the old file,
 with its pages, styles and objects, and returns its path; the change is made there. An
-`.xlsx` made earlier from the same old file is the one to go on with.
-`not_carried_over` lists what of this file is not in the copy, such as drop-down
-lists, conditional formats or labels over a chart, and is empty when nothing is
-missing. The copy is an `.xlsm` when the macros could be kept. The list is worth
-reading before the change, and the person hears of a loss that matters for what they
-asked. CLIO refuses to write an `.xls` at all (`old_format`). An old workbook is read
-through its rendered pages, or cell by cell in its copy.
+`.xlsx` made earlier from the same old file is the one to go on with. `not_carried_over`
+lists what of this file is not in the copy, such as drop-down lists, conditional formats
+or labels over a chart, and is empty when nothing is missing. The copy is an `.xlsm`
+when the macros could be kept. The list is worth reading before the change, and the
+person hears of a loss that matters for what they asked. An old workbook is read through
+its rendered pages, or cell by cell in its copy.
 
 `prepare_document_runtime` returns the prepared Python environment, which
 contains `openpyxl`, and runs scripts with `python_argv` (uv selects the prepared
