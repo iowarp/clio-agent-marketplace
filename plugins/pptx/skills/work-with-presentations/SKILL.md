@@ -6,6 +6,11 @@ description: Create, edit and inspect editable PowerPoint presentations, includi
 
 # Work with presentations
 
+"A ppt", "a PowerPoint" or "a deck" means the current format, `.pptx`: people leave out
+the last letter when they speak, and the file written is a `.pptx`. The `.ppt` format from
+before 2007 is only read, through its rendered pages: when such a file has to change, the
+change goes into a new `.pptx` beside it, and the old file stays as it is.
+
 `prepare_document_runtime` returns the execution-host commands and library
 inventory. `python_argv` runs Python builders (uv selects the prepared Python)
 and `javascript.script_argv` runs JavaScript builders (pnpm executes managed

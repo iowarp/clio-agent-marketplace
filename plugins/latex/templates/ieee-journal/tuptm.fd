@@ -1,0 +1,18 @@
+\ProvidesFile{tuptm.fd}[2027/01/02 Times for IEEEtran in XeTeX and LuaTeX: TeX Gyre Termes]
+% IEEEtran asks for Times by its PostScript name, ptm. pdfLaTeX has it under that name;
+% XeTeX and LuaTeX, and so Tectonic, do not, and would set the paper in Latin Modern
+% without bold. LaTeX reads this file by itself when it is beside the paper.
+\DeclareFontFamily{TU}{ptm}{}
+\DeclareFontShape{TU}{ptm}{m}{n}{<->\UnicodeFontFile{texgyretermes-regular}{\UnicodeFontTeXLigatures}}{}
+\DeclareFontShape{TU}{ptm}{m}{it}{<->\UnicodeFontFile{texgyretermes-italic}{\UnicodeFontTeXLigatures}}{}
+\DeclareFontShape{TU}{ptm}{m}{sl}{<->ssub * ptm/m/it}{}
+\DeclareFontShape{TU}{ptm}{m}{sc}{<->\UnicodeFontFile{texgyretermes-regular}{\UnicodeFontTeXLigatures+smcp;}}{}
+\DeclareFontShape{TU}{ptm}{b}{n}{<->\UnicodeFontFile{texgyretermes-bold}{\UnicodeFontTeXLigatures}}{}
+\DeclareFontShape{TU}{ptm}{b}{it}{<->\UnicodeFontFile{texgyretermes-bolditalic}{\UnicodeFontTeXLigatures}}{}
+\DeclareFontShape{TU}{ptm}{b}{sl}{<->ssub * ptm/b/it}{}
+\DeclareFontShape{TU}{ptm}{b}{sc}{<->\UnicodeFontFile{texgyretermes-bold}{\UnicodeFontTeXLigatures+smcp;}}{}
+\DeclareFontShape{TU}{ptm}{bx}{n}{<->ssub * ptm/b/n}{}
+\DeclareFontShape{TU}{ptm}{bx}{it}{<->ssub * ptm/b/it}{}
+\DeclareFontShape{TU}{ptm}{bx}{sl}{<->ssub * ptm/b/it}{}
+\DeclareFontShape{TU}{ptm}{bx}{sc}{<->ssub * ptm/b/sc}{}
+\endinput

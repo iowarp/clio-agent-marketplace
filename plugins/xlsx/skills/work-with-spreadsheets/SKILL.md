@@ -6,6 +6,12 @@ description: Create, edit and analyze Excel workbooks and CSV/TSV tables, preser
 
 # Work with spreadsheets
 
+"An Excel", "an xls" or "a spreadsheet" means the current format, `.xlsx`: people leave
+out the last letter when they speak, and the file written is an `.xlsx` (an `.xlsm`
+when an existing one has macros to keep). The `.xls` format from before 2007 is only
+read, through its rendered pages: when such a file has to change, the change goes into a
+new `.xlsx` beside it, and the old file stays as it is.
+
 `prepare_document_runtime` returns the prepared Python environment, which
 contains `openpyxl`, and runs scripts with `python_argv` (uv selects the prepared
 Python). Its reported host paths describe this session; a repository's `uv run`
@@ -53,7 +59,9 @@ since those are not there to calculate with. The macros of an `.xlsm` stay in th
 copy and are not run, so a value a macro writes is not refreshed.
 
 Print areas and page settings shape `prepare_document(path, action="render")`,
-whose sheet pages show through `view_image` or `view_pdf`. Rendering reflects
+whose sheet pages show through `view_image` or `view_pdf`. `sheet` draws the pages
+of one sheet, and `cell_range` a part of it such as `A1:H40` (`.xlsx` and `.xlsm`),
+which keeps the cells of a wide sheet large enough to read. Rendering reflects
 print layout, not the entire interactive workbook. Its result names what the
 pages cannot show: `omitted` (parts that are not drawn, such as a chart, with
 their sheets), `missing_characters` (drawn as a question mark because no font has
